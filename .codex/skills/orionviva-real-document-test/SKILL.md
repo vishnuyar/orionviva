@@ -9,23 +9,13 @@ Run the whole acceptance journey as a user would. Completion means all 19 docume
 
 ## Establish the run
 
-1. Locate the OrionViva repository and read `WORKFLOW.md`, applicable `AGENTS.md`, and `.codex/skills/orionviva-acceptance-repair/SKILL.md`. Apply the repository repair roles and approval boundaries. Do not assume a prior context's commit, branch, app build or test result is current.
+1. Locate the OrionViva repository and read `AGENTS.md` and `.codex/skills/orionviva-acceptance-repair/SKILL.md`. Follow that contract. Do not assume a prior context's commit, branch, app build or test result is current.
 2. Use the document directory supplied by the user and locate the current OrionViva repository. If continuing a prior campaign, recover its authorized locations from the private manifest. Inspect filenames and count documents without treating the environment file as an upload. Expect 19 financial documents; investigate a different count instead of silently dropping or inventing files. Respect a different location or count explicitly supplied by the user.
 3. Establish authorization for the actual documents, destination/model provider and spending budget from the user's request. An environment file's presence does not itself authorize a provider or spending. For an explicitly resumed campaign preserve the user's existing scope, provider and spending instructions; do not treat historical permission as blanket authorization for unrelated future data or spending. Ask only for genuinely missing authorization. Keep keys/passphrases in memory, never in output or committed files.
-4. Use a dedicated private run directory outside every repository, normally `~/.viva-runs/<run-id>/`, for document copies, hashes, source extracts, vaults, exact answers, screenshots, provider records and cost records. Use `runs/<run-id>/` only for scrubbed verdicts and machine facts. Read the repository Witness role before handling real data. Source originals remain untouched.
+4. Use a dedicated private run directory outside every repository, normally `~/.viva-runs/<run-id>/`, for document copies, hashes, source extracts, vaults, exact answers, screenshots, provider records and cost records. Use `runs/<run-id>/` only for scrubbed verdicts and machine facts. Follow the real-data boundary in `AGENTS.md` and `.claude/agents/witness.md` before handling real data. Source originals remain untouched.
 5. For a continuation, inspect the latest scrubbed status and private manifest before acting. Verify which vault is open, what build serves it, and whether a repair requires a new vault. A stale “passed” or “done” note does not establish current state. Never rely on process IDs, browser tabs, temporary helper scripts or vault paths from an old session without checking them.
 
-Owner amendment, 2026-10-25: automatic paid retries are permitted within the
-approved campaign's existing provider, data scope and total spending ceiling.
-Account for previous spending and unresolved holds before every attempt. Retain
-failed evidence and state the diagnostic purpose or tested repair; do not retry
-merely to select a pass. The existing funding and three-cycle repair stops remain.
-This permission does not grant additional funding or a broader destination/data
-scope. The agent may generate and use a strong unique passphrase for a disposable
-test vault, subject to applicable tool security requirements. Keep it in memory
-or an authorized protected credential store, never in plaintext files, reports,
-tool output or source control. Existing personal vault credentials and source
-originals remain unchanged.
+Paid retries, disposable test-vault passphrases, and the three-cycle stop are in the acceptance-repair skill. Follow that section. It does not add funding or widen the data scope. Existing personal vault credentials and source originals stay unchanged.
 
 For an owner-authorized continuation on an already uploaded vault, begin with its latest question checkpoint and current candidate. Verify retained inventory, review dispositions, independent source oracles and required qualification, then resume the pending question sequence when eligible. Do not turn continuation into a new ingestion campaign or a broad repair exercise. The restart rule below still applies when a repair invalidates ingested financial state. Classify a qualification-tooling blocker separately and use the acceptance-repair skill's measured blocker procedure. Report document verification, current-candidate question dispositions and qualification as separate counts; a supporting repair is not a financial-question pass.
 
@@ -33,7 +23,7 @@ For an owner-authorized continuation on an already uploaded vault, begin with it
 
 Use multiple agents when the user requests this workflow with delegation or the applicable repository instructions require it. The parent owns the real browser, documents, credentials and Witness evidence. Give repair agents only synthetic reproductions and scrubbed predicates.
 
-Separate diagnosis/design, factual checking, authorized scope ruling, implementation, fresh verification and interface review according to `WORKFLOW.md`. A builder never grades its own fix. Parallelize independent bounded investigations or reviews; keep browser uploads and dependent repair steps sequential. Coordinate expensive full suites, builds and performance measurements so contention does not contaminate results.
+Follow `AGENTS.md`. A change is checked by someone who did not write it. Parallelize independent investigations. Keep browser uploads and dependent repair steps sequential. Coordinate expensive full suites, builds, and performance measurements so contention does not contaminate results.
 
 ## Inventory and independent truth
 
@@ -81,9 +71,9 @@ Do not batch uploads, skip review because the importer says “Resolved,” or c
 
 A surprising outcome first earns evidence, not an immediate patch. A suspicious account name or expense label prompts inspection of the underlying financial role; the label alone is not proof of a defect. Preserve the private exact reproduction and derive a synthetic case that reproduces the same boundary without private values. Distinguish a wrong financial fact, wrong target/scope, unsupported claim, UI persistence issue, honest capability limit, test-oracle mismatch and environment failure.
 
-Use the existing acceptance-repair skill and repository workflow for root-cause repairs. Check the whole path involved: source capture, interpretation, local validation, proposal/confirmation, financial application, projection/indexed reads and displayed wording. Fix the violated contract at its owning boundary. Do not add institution/merchant-specific patches, word lists, arbitrary delays, blind retries or weaker assertions to make one document pass.
+Use the acceptance-repair skill and `AGENTS.md` for root-cause repairs. Check the whole path involved: source capture, interpretation, local validation, proposal/confirmation, financial application, projection/indexed reads and displayed wording. Fix the violated contract at its owning boundary. Do not add institution/merchant-specific patches, word lists, arbitrary delays, blind retries or weaker assertions to make one document pass.
 
-Demonstrate a meaningful regression before the fix; verify it fails for the actual defect. Preserve raw captured replies, financial meaning, privacy and required confirmation. Use immutable prompt/persona versions where the product requires them. Require fresh independent verification, relevant interface review, affected-package checks and required acceptance/build/privacy checks. Inspect whole test output: a clean tail can conceal an earlier failure. Correct stale test contracts openly without weakening their substantive guarantees.
+Demonstrate a meaningful regression before the fix; verify it fails for the actual defect. Preserve raw captured replies, financial meaning, privacy and required confirmation. Use immutable prompt/persona versions where the product requires them. Require a fresh check by someone who did not write the fix, plus affected-package checks and required acceptance, build, and privacy checks. Inspect whole test output: a clean tail can conceal an earlier failure. Correct stale test contracts openly without weakening their substantive guarantees.
 
 Distinguish stale prose, an obsolete run artifact and an independent evaluator contract: reconcile prose against current evidence, rerun an obsolete artifact, and preserve official evaluator results while requesting review of contract changes. Do not alter an independent evaluator merely to turn it green. Diagnose and report stale oracle/source packets separately, retain the official result, and obtain the appropriate evaluator review for any amendment. No release-ready claim while required evidence remains missing.
 
