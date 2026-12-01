@@ -1,0 +1,142 @@
+[importlinter]
+root_packages =
+    viva
+    vivacore
+    merchantcore
+
+# Higher layers may import lower layers. A line joined with ':' is one layer
+# whose packages may import each other. A line joined with '|' is one layer
+# whose packages may not. Packages not listed here are outside the contract.
+#
+# The order is the one the package roles already imply:
+# sql authority (experimental, ADR-020) and the desktop shell sit above the
+# surface; the surface sits above answering; answering sits above the read
+# store; the read store sits above ingest; ingest sits above the ledger; the
+# ledger sits above the shared contracts in viva.domain; those sit above
+# merchantcore and vivacore.
+#
+# Every import below is a dependency that already crosses upward. It is ignored
+# so the check passes today and fails when a new upward import appears.
+# Removing an entry is the work of breaking that dependency.
+
+[importlinter:contract:viva-layers]
+name = Viva package layers
+type = layers
+layers =
+    viva.sql_authority
+    viva.desktop_bridge
+    viva.surface
+    viva.debug
+    viva.agent
+    viva.demo
+    viva.vault
+    viva.persona : viva.knowledge : viva.render
+    viva.tools : viva.answer_program : viva.query
+    viva.read_store
+    viva.allocation_continuation
+    viva.sample
+    viva.ingest
+    viva.retirement_funding : viva.investment
+    viva.ledger
+    viva.schemas
+    viva.domain
+    viva.normalization_context | viva.acquisition
+    viva.induce_profile
+    merchantcore
+    vivacore
+unmatched_ignore_imports_alerting = error
+ignore_imports =
+    # The allocation continuation still reads the read-store instrument authority.
+    viva.allocation_continuation -> viva.read_store.instrument_authority
+    viva.allocation_continuation -> viva.read_store.instrument_authority_contracts
+    # Answer runtime still reads the persona vocabulary.
+    viva.answer_program.runtime -> viva.persona
+    # Answer programs still render through the presentation helpers.
+    viva.answer_program.intents -> viva.render
+    viva.answer_program.runtime -> viva.render
+    viva.answer_program.validate -> viva.render
+    # Answer admission still reaches the speak entrypoint, which opens a vault.
+    viva.answer_program.candidate -> viva.speak
+    viva.answer_program.intents -> viva.speak
+    # Profile induction still opens a vault.
+    viva.induce_profile -> viva.vault
+    # Ingest still notifies the listener.
+    viva.ingest.categorize -> viva.listen
+    viva.ingest.pipeline -> viva.listen
+    # The ingest pipeline still decodes the sample's curated readings.
+    viva.ingest.pipeline -> viva.sample.curation
+    # Investment semantics still use answer-program intents.
+    viva.investment.composition -> viva.answer_program.instrument_families
+    viva.investment.composition -> viva.answer_program.intents
+    viva.investment.semantic -> viva.answer_program.intents
+    # The investment projector still posts through the statement projector.
+    viva.investment.projector -> viva.ingest.statement_projector
+    # The investment tool still uses the tool envelope and registry.
+    viva.investment.tool -> viva.tools.envelope
+    viva.investment.tool -> viva.tools.registry
+    # Projection still folds allocation continuation.
+    viva.ledger.projection.core -> viva.allocation_continuation
+    # The ledger still replays brokerage and investment-source readings. The read model moved here from ingest; the investment source contract did not.
+    viva.ledger.brokerage -> viva.investment.contracts
+    viva.ledger.brokerage -> viva.investment.extraction
+    viva.ledger.projection.investment_snapshots -> viva.investment.contracts
+    viva.ledger.projection.investment_snapshots -> viva.investment.events
+    viva.ledger.projection.investment_snapshots -> viva.investment.funding
+    # Read-store questions still consult knowledge expectations.
+    viva.read_store.questions -> viva.knowledge
+    # Read-store questions still consult the listener.
+    viva.read_store.questions -> viva.listen
+    # Read-store pages still use persona vocabulary.
+    viva.read_store.held -> viva.persona
+    viva.read_store.questions -> viva.persona
+    # Read-store pages still render figures.
+    viva.read_store.held -> viva.render
+    viva.read_store.questions -> viva.render
+    # Read-store pages still build replies.
+    viva.read_store.held -> viva.reply
+    viva.read_store.questions -> viva.reply
+    # Retirement semantics still use answer-program intents.
+    viva.retirement_funding.semantic -> viva.answer_program.intents
+    # Retirement population still parses pay stubs through ingest.
+    viva.retirement_funding.population -> viva.ingest.paystub
+    # Retirement population still decodes sample curation.
+    viva.retirement_funding.population -> viva.sample.curation
+    # The retirement tool still uses the tool envelope and registry.
+    viva.retirement_funding.tool -> viva.tools.envelope
+    viva.retirement_funding.tool -> viva.tools.registry
+    # Sample activation still reaches the demo driver.
+    viva.sample.activation -> viva.demo
+    viva.sample.instances -> viva.demo
+    viva.sample.snapshot -> viva.demo
+    # Sample curation still replays through rebuild.
+    viva.sample.curation -> viva.rebuild
+    # The sample SQL backend still drives the experimental SQL authority.
+    viva.sample.sql_instances -> viva.sql_authority
+    viva.sample.sql_instances -> viva.sql_authority.application
+    viva.sample.sql_instances -> viva.sql_authority.application_history
+    viva.sample.sql_instances -> viva.sql_authority.curated
+    viva.sample.sql_instances -> viva.sql_authority.schema
+    viva.sample.sql_instances -> viva.sql_authority.store
+    # Sample activation still opens a vault.
+    viva.sample.activation -> viva.vault
+    viva.sample.instances -> viva.vault
+    viva.sample.snapshot -> viva.vault
+    # The schema pack still checks document types against the ingest registry.
+    viva.schemas -> viva.ingest.registry
+    # Tools still reach the instrument runtime, which opens a vault.
+    viva.tools -> viva.instrument_runtime
+    # Tools still read persona vocabulary.
+    viva.tools.boundary -> viva.persona
+    viva.tools.envelope -> viva.persona
+    viva.tools.runner -> viva.persona
+    viva.tools.runner_binding -> viva.persona
+    viva.tools.runner_delivery -> viva.persona
+    # Ledger audit still builds questions.
+    viva.tools.ledger_audit -> viva.questions
+    # Tools still render figures.
+    viva.tools.boundary -> viva.render
+    viva.tools.ledger_common -> viva.render
+    viva.tools.runner -> viva.render
+    viva.tools.runner_binding -> viva.render
+    viva.tools.runner_delivery -> viva.render
+    viva.tools.shape -> viva.render

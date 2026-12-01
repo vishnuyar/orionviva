@@ -289,7 +289,7 @@ class ProjectionCore:
 
         if et == "FinancialAccountReferenceObserved":
             from ..instruments import reference_event
-            from ...ingest.instrument_contracts import Source
+            from ...domain.instrument_contracts import Source
             reference_event(event.body.get("account_id"), event.body.get("reference"), event.occurred_at,
                             Source(did, event.provenance.page), scope=event.body.get("scope"),
                             identity_page_count=event.body.get("identity_page_count"))
@@ -301,7 +301,7 @@ class ProjectionCore:
 
         elif et == "InstrumentFamilyDeclared":
             from ..instruments import family_event
-            from ...ingest.instrument_contracts import Source
+            from ...domain.instrument_contracts import Source
             family_event(event.body.get("account_id"), event.body.get("family"), event.occurred_at, Source(did, event.provenance.page))
             if set(event.body) - {"account_id", "family", "instrument_declaration_key"}:
                 raise ValueError("instrument family declaration has unknown fields")
@@ -314,7 +314,7 @@ class ProjectionCore:
             change = decode_change(event.body.get("record"))
             if change.observation_id not in self._instrument_observations:
                 fold_change(self._instrument_observations, event)
-            from ...ingest.mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
+            from ..mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
             for key,allocation in tuple(self._instrument_allocations.items()):
                 if type(allocation) is KnownPaymentAllocation:
                     try:
@@ -323,11 +323,11 @@ class ProjectionCore:
                         del self._instrument_allocations[key]
 
         elif et in {"InstrumentPaymentAllocated", "InstrumentKnownPaymentAllocated"}:
-            from ...ingest.instrument_effects import allocation_from_event
-            from ...ingest.mortgage_known_allocation import known_allocation_from_event
+            from ..instrument_effects import allocation_from_event
+            from ..mortgage_known_allocation import known_allocation_from_event
             allocation = known_allocation_from_event(event) if et == "InstrumentKnownPaymentAllocated" else allocation_from_event(event)
             if et == "InstrumentKnownPaymentAllocated":
-                from ...ingest.mortgage_known_allocation import validate_source_binding, validate_core_binding
+                from ..mortgage_known_allocation import validate_source_binding, validate_core_binding
                 validate_source_binding(allocation, self._instrument_observations,
                     self._instrument_cash_dependencies.get(allocation.receipt.cash_event_id),
                     self._instrument_source_reads.get(allocation.payment.reference.source.doc_id))
@@ -338,7 +338,7 @@ class ProjectionCore:
             self._instrument_allocations[allocation.movement_key] = allocation
 
         elif et == "InstrumentComponentStateRecorded":
-            from ...ingest.instrument_effects import component_state_from_event
+            from ..instrument_effects import component_state_from_event
             state = component_state_from_event(event)
             self._instrument_component_states[state.observation_id] = state
 
@@ -437,7 +437,7 @@ class ProjectionCore:
                         and event.body.get("parse_ok")):
                     self._read_parsed.add(doc)
                     if "acquisition" in event.body:
-                        from ...sample.curation import decode_retained_input
+                        from ...domain.curated_reading import decode_retained_input
                         self._replies[doc] = decode_retained_input(event.body)
                     else:
                         self._replies[doc] = event.body.get("response_text", "")
@@ -831,7 +831,7 @@ class ProjectionCore:
             # not a position. Reinterpreting it here rather than only at ingest
             # makes an existing vault correct on the next query, with nothing
             # rewritten; the ingest-side fold stops new ones arriving.
-            from ...ingest.brokerage import is_cash_row
+            from ..brokerage import is_cash_row
             bucket = st.position_cash if is_cash_row(instrument) else st.positions
             cb = event.body.get("cost_basis", "")
             record = {
@@ -861,8 +861,8 @@ class ProjectionCore:
                 raise ValueError("financial references must be text")
             self._instrument_bank_references[event.event_id] = (reference, counterparty)
             if reference and counterparty and event.provenance.doc_id and type(event.provenance.page) is int and event.provenance.page >= 1:
-                from ...ingest.mortgage_known_allocation import body_digest
-                from ...ingest.instrument_contracts import Source
+                from ..mortgage_known_allocation import body_digest
+                from ...domain.instrument_contracts import Source
                 self._instrument_cash_dependencies[event.event_id] = (body_digest(event.body), Source(did,event.provenance.page))
             role = event.body.get("instrument_role")
             if role is not None:
@@ -908,7 +908,7 @@ class ProjectionCore:
                 if p.account != EQUITY_OPENING:
                     st.period_deltas.append(p.amount)
 
-            from ...ingest.mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
+            from ..mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
             for key,allocation in tuple(self._instrument_allocations.items()):
                 if type(allocation) is KnownPaymentAllocation:
                     try:

@@ -5,6 +5,7 @@
 .claude/settings.local.json
 .idea/
 .vscode/
+.import_linter_cache/
 
 # Local notes, deliberately unpublished. The tracked agent contract is
 # AGENTS.md. Do not cite these paths from a tracked file.

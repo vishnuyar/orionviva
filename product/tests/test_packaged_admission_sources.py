@@ -372,6 +372,21 @@ def test_packaging_inventory_matches_every_admitted_module(monkeypatch):
     paths['viva.desktop_bridge.bulk_documents']=ROOT/'product/viva/desktop_bridge/bulk_documents.py'
     paths['viva.extraction_responses']=ROOT/'product/viva/extraction_responses.py'
     paths['viva.ledger.projection.coverage']=ROOT/'product/viva/ledger/projection/coverage.py'
+    paths.update({
+        'viva.domain': ROOT / 'product/viva/domain/__init__.py',
+        'viva.domain.apr_context_contracts': ROOT / 'product/viva/domain/apr_context_contracts.py',
+        'viva.domain.brokerage_kinds': ROOT / 'product/viva/domain/brokerage_kinds.py',
+        'viva.domain.curated_reading': ROOT / 'product/viva/domain/curated_reading.py',
+        'viva.domain.instrument_codec': ROOT / 'product/viva/domain/instrument_codec.py',
+        'viva.domain.instrument_contracts': ROOT / 'product/viva/domain/instrument_contracts.py',
+        'viva.domain.instrument_observations': ROOT / 'product/viva/domain/instrument_observations.py',
+        'viva.domain.instrument_parser': ROOT / 'product/viva/domain/instrument_parser.py',
+        'viva.domain.registry': ROOT / 'product/viva/domain/registry.py',
+        'viva.domain.statement_period': ROOT / 'product/viva/domain/statement_period.py',
+        'viva.ledger.brokerage': ROOT / 'product/viva/ledger/brokerage.py',
+        'viva.ledger.instrument_effects': ROOT / 'product/viva/ledger/instrument_effects.py',
+        'viva.ledger.mortgage_known_allocation': ROOT / 'product/viva/ledger/mortgage_known_allocation.py',
+    })
     paths['viva.read_store.documents']=ROOT/'product/viva/read_store/documents.py'
     paths.update({name: ROOT / ("product/" + relative)
                   for name, relative in _SELECTED_REPORT_RESOURCES.values()})
@@ -484,7 +499,7 @@ def test_metadata_resources_independently_change_actual_candidate_identity(monke
     from viva.answer_program.intents import SemanticFamilyRegistry
     original=SemanticFamilyRegistry._admitted_source_only_paths
     baseline=SemanticFamilyRegistry._admitted_implementation_digests()
-    assert len(baseline)==163
+    assert len(baseline)==176
     for key,(module,relative) in _METADATA_RESOURCES.items():
         assert baseline[key]==hashlib.sha256((ROOT/'product'/relative).read_bytes()).hexdigest()[:16]
         changed_source=tmp_path/(module.replace('.','_')+'.py')
@@ -505,8 +520,8 @@ def test_metadata_resources_independently_change_actual_candidate_identity(monke
 
 def test_metadata_packaged_map_roundtrip_has_exact_two_real_additions():
     mapping=source_map()
-    assert len(mapping)==163
-    assert len(set(mapping.values()))==163
+    assert len(mapping)==176
+    assert len(set(mapping.values()))==176
     for module,relative in _METADATA_RESOURCES.values():
         assert mapping[module]==relative
         assert (ROOT/'product'/relative).is_file()
@@ -514,7 +529,7 @@ def test_metadata_packaged_map_roundtrip_has_exact_two_real_additions():
 
 
 @pytest.mark.parametrize('guard',['hook','source_only'])
-@pytest.mark.parametrize('size',[153,154,155,156,157,158,159,160,161,162,164])
+@pytest.mark.parametrize('size',[153,154,155,156,157,158,159,160,161,162,163,164])
 def test_metadata_strict_map_rejects_old_missing_and_extra_cardinalities(frozen,monkeypatch,guard,size):
     from viva.answer_program.intents import SemanticFamilyRegistry
     module,mapping=frozen
@@ -522,7 +537,7 @@ def test_metadata_strict_map_rejects_old_missing_and_extra_cardinalities(frozen,
     for name,relative in _METADATA_RESOURCES.values():
         module(name)
     install()
-    assert len(mapping)==163
+    assert len(mapping)==176
     assert set(SemanticFamilyRegistry._admitted_source_only_paths(_METADATA_RESOURCES))==set(_METADATA_RESOURCES)
     changed=dict(mapping)
     while len(changed)>size:changed.pop(next(reversed(changed)))
@@ -573,11 +588,11 @@ def test_vault_is_exact_additive_source_resource_and_mutation_changes_only_its_d
     from viva.answer_program.intents import SemanticFamilyRegistry
     key='foundation_dependency:viva.vault'
     baseline=SemanticFamilyRegistry._admitted_implementation_digests()
-    assert len(baseline)==163 and key in baseline
+    assert len(baseline)==176 and key in baseline
     mapping=source_map()
-    assert len(mapping)==163 and mapping['viva.vault']=='viva/vault.py'
-    assert len({k:v for k,v in mapping.items() if k!='viva.vault'})==162
-    assert len({k:v for k,v in baseline.items() if k!=key})==162
+    assert len(mapping)==176 and mapping['viva.vault']=='viva/vault.py'
+    assert len({k:v for k,v in mapping.items() if k!='viva.vault'})==175
+    assert len({k:v for k,v in baseline.items() if k!=key})==175
     source=ROOT/'product/viva/vault.py'
     assert baseline[key]==hashlib.sha256(source.read_bytes()).hexdigest()[:16]
     original=SemanticFamilyRegistry._admitted_source_only_paths
@@ -654,7 +669,7 @@ def test_financial_helper_frozen_source_bytes_match_canonical_source(frozen,targ
     install()
     actual=SemanticFamilyRegistry._admitted_source_only_paths(_FINANCIAL_HELPER_RESOURCES)
     name,relative=_FINANCIAL_HELPER_RESOURCES[target]
-    assert len(mapping)==163 and mapping[name]==relative
+    assert len(mapping)==176 and mapping[name]==relative
     assert actual[target].read_bytes()==(ROOT/'product'/relative).read_bytes()
     assert hashlib.sha256(actual[target].read_bytes()).hexdigest()==hashlib.sha256((ROOT/'product'/relative).read_bytes()).hexdigest()
 

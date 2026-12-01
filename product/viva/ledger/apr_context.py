@@ -1,8 +1,8 @@
 """Field-local APR context projection over the authenticated observation frontier."""
 from dataclasses import dataclass
-from ..ingest.apr_context_contracts import AprContextPayload,AprContextResult
-from ..ingest.instrument_observations import Operation
-from ..ingest.instrument_contracts import Disposition
+from ..domain.apr_context_contracts import AprContextPayload,AprContextResult
+from ..domain.instrument_observations import Operation
+from ..domain.instrument_contracts import Disposition
 
 
 @dataclass(frozen=True)
