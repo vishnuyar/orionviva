@@ -3,7 +3,7 @@
 **State:** built
 **Rules:** SPINE-5, SPINE-6
 
-The retained consolidation checkpoint is indexed in [Consolidated source and qualification state](consolidation/README.md), with byte-preserved [historical records](archived/consolidation/2026-11-05/README.md). Its source snapshots and test counts are historical evidence. Current import and performance work is tracked in the [owning plan](import-performance-plan.md); investment behavior is recorded in [positions and investments](positions-and-investments.md). Normal vault authority remains encrypted JSONL with derived SQL reads, and canonical SQL remains experimental. Focused tests do not qualify a complete financial audit, live extraction or hosted/native delivery.
+Closed-phase audits and the consolidation checkpoint are preserved on the git tag `archive/2026-11` and are not current guidance. Current import and performance work is tracked in the [owning plan](import-performance-plan.md); investment behavior is recorded in [positions and investments](positions-and-investments.md). Normal vault authority remains encrypted JSONL with derived SQL reads, and canonical SQL remains experimental. Focused tests do not qualify a complete financial audit, live extraction or hosted/native delivery.
 
 ## Historical storage slice records
 
@@ -62,19 +62,19 @@ verification. The prepared artifact and installed delivery remain unverified.
 **Code:** none found
 **Test:** none
 
-1. No filename carries an ordering number; order is editorial and lives only in this guide. (A decision's serial id in `decisions/`, and a closed phase's date in `archived/`, are identity rather than order.)
+1. No filename carries an ordering number; order is editorial and lives only in this guide. (A decision's serial id in `decisions/` is identity rather than order.)
 2. A new document is written under a plain name and slotted into this guide; nothing else moves.
 3. Where this guide and a document's own cross-references disagree about structure, this guide wins.
 
-### SPINE-6 — Superseded stays, historical is fenced, neither is deleted
+### SPINE-6 — Superseded stays; closed-phase history is kept on a tag
 **State:** unmet
 **Code:** none found
 **Test:** none
 
 1. A document whose content was replaced stays in this folder, marked superseded, with a pointer forward.
-2. A document that was true of a closed phase moves to [archived/](archived/README.md) under a historical-record banner and is recorded in section 6 below.
-3. Nothing under `archived/` describes how OrionViva works today, and nothing in it is used for development.
-4. Neither kind is ever deleted.
+2. A closed-phase audit is not kept in the working tree. It remains on the git tag `archive/2026-11`.
+3. One-off logs live under [history/](history/README.md) and do not describe current behaviour.
+4. Nothing that exists only on that tag is linked as current guidance.
 
 ## The recommended path
 
@@ -102,8 +102,8 @@ Read in this order if arriving fresh. Each entry: what it is, and when you would
 **2 · The process spine — how things are decided**
 
 - [design-invariants.md](design-invariants.md) — the standing checklist (trust, internationalization, accounting model, experience) every design doc and ADR answers to.
-- [`../WORKFLOW.md`](../WORKFLOW.md) (repo root) — the lanes a change travels down, the roles that carry it, the checkpoints that are the product owner's, and the warrant under which a stand-in may hold them in a delegated run.
-- [`../STYLE-COMMENT-PASS.md`](../STYLE-COMMENT-PASS.md) (repo root) — what a comment may say: behaviour, never provenance, argument or incident. A rule that must not be undone is a named test, not a paragraph.
+- [`../AGENTS.md`](../AGENTS.md) (repo root) — the contract for a coding agent: where code goes, how to test, and the four short roles.
+- [history/STYLE-COMMENT-PASS.md](history/STYLE-COMMENT-PASS.md) — what a comment may say: behaviour, never provenance, argument or incident. A rule that must not be undone is a named test, not a paragraph. Claims that could not become a test are recorded in [history/HARVEST.md](history/HARVEST.md).
 - [`../SECURITY.md`](../SECURITY.md) (repo root) — the private vulnerability-reporting route, supported-code policy, and the security boundaries a reporter must not overclaim.
 - [`../RELEASING.md`](../RELEASING.md) (repo root) — the desktop tag, signing environment, draft-release checks, clean-target smoke pass, and manual rollback procedure.
 - [testing.md](testing.md) — affected-test commands for local feedback, complete-suite verification, coverage ownership, and test-cost measurement.
@@ -193,29 +193,15 @@ Read these together; they are one argument, running extraction → merchants →
 
 **6 · Historical record — read for reasoning, never for what is true now**
 
-Documents from a closed phase live in [archived/](archived/README.md), each carrying a banner saying so.
+Closed-phase documents and the consolidation checkpoint are not in this tree. They remain on the git tag `archive/2026-11`, under `docs/archived/` and `docs/consolidation/` at that commit. Nothing there describes how OrionViva works today.
 
-- [archived/discovery-plan.md](archived/discovery-plan.md) — the research phase's own plan and its open-questions register.
-- [archived/discovery-map-and-reversibility.md](archived/discovery-map-and-reversibility.md) — the doors framework (one-way, sticky, two-way) and the decision inventory it sequenced. Its output is the first eleven ADRs.
-- [archived/agent-and-model-landscape.md](archived/agent-and-model-landscape.md) — agent frameworks and model capabilities, expired by design. The conclusion that survived is *models are commodities, memory of the user is the moat*.
-- [archived/competitive-landscape.md](archived/competitive-landscape.md) — competing and adjacent products from public material, never audited.
-- [archived/form-factor-and-stack.md](archived/form-factor-and-stack.md) — CLI versus local web versus desktop, Python versus TypeScript, with the choice deferred. It is no longer deferred: see [the-presentation-layer.md](the-presentation-layer.md).
-- [archived/domain-model-vs-orchestration.md](archived/domain-model-vs-orchestration.md) — should the checking live in model weights? Settled permanently by [ADR-010](decisions/ADR-010-verification-never-in-weights.md).
-- [archived/v0-scope.md](archived/v0-scope.md) — the thinnest first slice: one statement, one verified balance, no model in the answer path.
-- [archived/stocktake-2026-07.md](archived/stocktake-2026-07.md) — the holistic audit, and the honest record of six occasions when a measuring instrument reported something untrue. Its rules live on as standing practices: graceful degradation belongs in the product and never in the instrument that measures it; report the final state, never the sum of moments; never grade one axis against another.
-- [archived/the-repair-list-2026-07.md](archived/the-repair-list-2026-07.md) — the decision list drafted from that audit and the first real-money run, ruled item by item.
-- [archived/discovery-synthesis.md](archived/discovery-synthesis.md) — the discovery phase's closing map of the whole forest, written before anything was built. Read for the thesis, not for the state.
-- [archived/cold-read-audit-2026-07.md](archived/cold-read-audit-2026-07.md) — the line-level correctness read of all four packages by a reader arriving with no priors.
-- [archived/backend-capability-gaps-before-live-desktop.md](archived/backend-capability-gaps-before-live-desktop.md) — the backend handoff before the live bridge closed most of its exposure list.
-- [archived/the-work-order-before-live-desktop.md](archived/the-work-order-before-live-desktop.md) — the completed numbered desktop build plan.
-- [archived/user-interface-implementation-status-before-live-desktop.md](archived/user-interface-implementation-status-before-live-desktop.md) — the detailed pre-bridge gap measurement.
-- [archived/todo-before-live-desktop.md](archived/todo-before-live-desktop.md) — the long working handoff with old branch, suite, and work-order state preserved as context.
+Contributor logs that are not current status live in [history/](history/README.md).
 
 ## Why
 
 Numbered filenames make order structural: inserting a document between two others forces renames or, worse, discourages the insertion. Order is editorial, so it lives in one place and only one place, and a new document costs a plain name plus a line here.
 
-Superseded and historical are different facts and are fenced differently on purpose. *Superseded* means the project changed its mind; *historical* means this was true then. Neither is ever deleted — a project arguing that trust must be provable does not quietly erase its own reasoning; it fences it off where no reader can mistake it for the present.
+Superseded and historical are different facts and are fenced differently on purpose. *Superseded* means the project changed its mind and the document stays, marked, with a pointer forward. *Historical* means this was true of a closed phase. Those records stay on the git tag `archive/2026-11` rather than in the working tree, so a reader cannot mistake them for the present. One-off logs that are still useful to contributors live under [history/](history/README.md).
 
 This guide describes what each document *is* and when to return to it. It does not track what each document claims, because a summary of a claim is a second copy of that claim, and two copies drift. The document itself is the record, and [rules.md](rules.md) is the one derived index — it copies a rule's id, name, state and test, which are the four things a reader needs before they know which document to open, and no part of the argument.
 
@@ -231,31 +217,13 @@ The [prepared-sample build identity correction](prepared-sample-build-privacy-pl
 The [owned-evidence repair proposal](owned-evidence-repair-proposal.md) records the measured remaining import cost and the owner decision required after the three-cycle stop.
 
 For the native SQL investment Step A contract, read
-[sql-authority-investment.md](sql-authority-investment.md). It distinguishes dated
-positions, cash activity, source-field availability, full-copy multiplicity and
-retained reversal history. It also names the funding, application and acceptance
-work that source preparation does not establish.
+[sql-authority-investment.md](sql-authority-investment.md). Source preparation
+there does not establish funding, application, or acceptance.
 
-For the separately named direct-engine admitted income/expense slice, read
-[sql-authority-income-expense.md](sql-authority-income-expense.md). B1 candidate01
-executed 379 cases with 377 passes/two failures; all preceding 303 controls passed
-and independent terminal integrity passed. Failed evidence remains unchanged.
-The separately archived V3 economic repair executed 381 cases with 380 passes and
-one failed global empty-suggestion assumption after unlink; its later target-pair
-reconfirmation and Background/relink branch were not reached. Independent terminal
-integrity passed, and card direction, mixed economics and old-sign oracle refusal
-controls passed. The ninth invocation and fourth unsuccessful candidate remain
-counted; the separately authorized selected-pair correction is recorded next. Native postings, actual source-kind direction,
-supported-activity gaps and the independent authenticated-state oracle remain.
-The separately authorized selected-pair correction passed all 381 focused cases
-with zero failures, errors or skips, independent terminal verification and bounded
-Director acceptance. It actually completed exact rival preservation, selected-source
-absence, real confirmation refusal, genuine Background admission, refreshed target
-suggestion, reconfirmation and report/cash/history assertions. Product/runtime bytes
-and all 381 identities/order are preserved. Ten invocations/four unsuccessful
-candidates remain counted; prior failures are retained and the grant is consumed.
-Post-run documentation-only updates carry unchanged executable evidence, not a
-fresh final whole-source suite pass. No further runtime or main merge is authorized.
+For the direct-engine income and expense slice, read
+[sql-authority-income-expense.md](sql-authority-income-expense.md). A focused
+pass recorded there is not whole-product acceptance, and it does not by itself
+authorize a further runtime change.
 
-Owner-directed local WIP consolidation is separate from qualification; no
-all794/performance, production adoption or delivery result follows.
+Consolidation evidence is on the git tag `archive/2026-11`. It is not a
+qualification, performance, production-adoption, or delivery result.

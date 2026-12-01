@@ -62,7 +62,7 @@ paragraph, because it fails.
 
 **So: if you are deleting a claim that is load-bearing and NOT covered by a test,
 write the test.** Name it after the property. Then delete the prose. If you
-cannot write the test, say so in HARVEST.md rather than keeping the comment.
+cannot write the test, say so in `docs/history/HARVEST.md` rather than keeping the comment.
 
 ## HARVEST.md is for what you could not turn into a test
 
@@ -96,4 +96,4 @@ property being protected.
 - The full suite passes when you are done. Run it and report the count.
 - Never introduce a real institution name, account number, merchant name, or
   street address. If you find one in a comment or test fixture, replace it with a
-  synthetic value and note it in `HARVEST.md` under a `LEAK` heading.
+  synthetic value and note it in `docs/history/HARVEST.md` under a `LEAK` heading.

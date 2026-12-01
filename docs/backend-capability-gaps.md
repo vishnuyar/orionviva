@@ -7,8 +7,8 @@ This is the current complement to
 [User Interface Implementation Status](user-interface-implementation-status.md).
 The capability registry and operation table own what exists; this document only
 records product capabilities that are still absent or intentionally incomplete.
-The pre-desktop handoff is preserved in
-[the archive](archived/backend-capability-gaps-before-live-desktop.md).
+The pre-desktop handoff is preserved on the git tag `archive/2026-11` at
+`docs/archived/backend-capability-gaps-before-live-desktop.md`.
 
 ## Source of truth
 

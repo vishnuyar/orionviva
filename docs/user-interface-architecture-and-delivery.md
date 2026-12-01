@@ -3,8 +3,8 @@
 **State:** partial
 **Rules:** VOICE-100, VOICE-101, VOICE-102, VOICE-103, VOICE-104, VOICE-105, VOICE-106, VOICE-107, VOICE-108, VOICE-109, VOICE-110, VOICE-111, VOICE-112, VOICE-113, VOICE-114
 
-The Tauri/React/sidecar direction is implemented; future slices still travel
-through `WORKFLOW.md` and need their own approved brief. What is actually built
+The Tauri/React/sidecar direction is implemented; future slices still follow
+[AGENTS.md](../AGENTS.md) and need their own approved brief. What is actually built
 on the current branch is recorded in
 [user-interface-implementation-status.md](user-interface-implementation-status.md).
 
@@ -488,7 +488,7 @@ Steward has answered the question above.
 [adoption-and-distribution.md](adoption-and-distribution.md) ·
 [design-invariants.md](design-invariants.md) ·
 [user-interface-implementation-status.md](user-interface-implementation-status.md) ·
-`WORKFLOW.md`
+[AGENTS.md](../AGENTS.md)
 
 External references supporting feasibility, not product decisions: Tauri
 [sidecars](https://tauri.app/develop/sidecar/),

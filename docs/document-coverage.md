@@ -14,7 +14,7 @@
 1. A registry row for a type is not coverage; a real document of that type must have been ingested, reconciled and posted.
 2. A type with a registry row but no real document through it is reported as unproven, not as supported.
 
-_Untestable as written: the registry and the projector are checkable, but "a real document of this type has passed through" is a fact about a person's vault, not about the tree. The registry holds rows for checking, savings, credit card, pay stub and brokerage._
+_Untestable as written: the registry and the projector are checkable, but "a real document of this type has passed through" is a fact about a person's vault, not about the tree. The projectable rows are checking, savings, credit card, pay stub, brokerage (retirement-statement aliases included), mortgage, refinance settlement, term deposit, and property-tax receipt._
 
 ### ING-21 — Real documents are never committed
 **State:** by-review
@@ -34,12 +34,14 @@ _Untestable as written: the registry and the projector are checkable, but "a rea
 
 ## Why
 
-Five document types are covered. A financial life produces something closer to
-forty. Every gap is a place the product will either park a document honestly —
-which is fine — or answer a question wrongly because it never saw the evidence,
-which is not. The mortgage split is exactly the second case: the interest,
-principal and escrow shares of one payment are unknowable until a mortgage
-statement or a 1098 is read, so the answer is wrong rather than absent.
+Nine statement shapes are registered and projectable: checking, savings, credit
+card, pay stub, brokerage, mortgage, refinance settlement, term deposit, and
+property-tax receipt. A registry row is not coverage. A financial life still
+produces something closer to forty shapes. Every remaining gap is a place the
+product will either park a document honestly — which is fine — or answer a
+question wrongly because it never saw the evidence, which is not. A mortgage
+statement can post principal, interest, and escrow when the statement states
+that split. A 1098 is still unread, so that annual corroboration is absent.
 
 The gap list doubles as the prompt and profile backlog. Each row is eventually a
 registry row plus a prompt fragment plus an identity, and most of them are data
@@ -53,15 +55,15 @@ therefore says which document matters next, ranked by the money the answer would
 explain. And because the ask is corroboration rather than a gate, wanting the
 document never costs the person the ability to record the fact.
 
-The order that unblocks the most is: a mortgage statement plus a 1098, because
-it makes a currently-wrong answer right; a consolidated 1099, for short versus
-long-term realized gains that brokerage ingest reads and discards; a retirement
-statement, for positions plus the employer match as a second income shape; an
-India pack of one bank, one card and one mutual fund, which is the proof that
-locale and taxonomy are data and is non-negotiable before claiming
-international support; a closing disclosure, the three-facts-from-one-document
-case that forces the Asset primitive; and one insurance declaration, which
-proves that non-numeric attested terms need no new engine.
+The order that still unblocks the most is: a 1098, because the annual mortgage
+corroboration is unread; a consolidated 1099, because short-versus-long gains
+and wash sales are not modeled (a reported realized gain posts as capital-gains
+income); an employer match, which is a second income shape and not the
+brokerage alias already used for retirement account statements; an India pack
+of one bank, one card and one mutual fund, which is the proof that locale and
+taxonomy are data; a closing disclosure, the three-facts-from-one-document case;
+and one insurance declaration, which proves that non-numeric attested terms
+need no new engine.
 
 Documents fall into shapes rather than into a flat list, and the shape is what
 decides whether a new one is a registry row or a new primitive. Banking and
@@ -79,13 +81,13 @@ terms, and a return is an annual truth that many other documents corroborate.
   technical suite; a live-model re-read of real-vault document 17 is still
   required to show that the summary is omitted, genuine payments remain, and
   the document reaches the correct ingest state.
-- The mortgage statement and 1098 gap: the compound-payment split is unanswerable until one is read, and it is the highest-value document gap open.
-- Realized gains, short versus long term, plus wash sales: brokerage ingest reads them and discards them today.
-- Retirement statements: positions plus employer match, which is a second income shape and not a variant of the first.
+- A 1098: the annual mortgage corroboration is still unread. A mortgage statement that states principal, interest, and escrow can post that split.
+- Short-versus-long realized gains and wash sales. A reported realized gain posts as capital-gains income; the holding-period split is not modeled.
+- An employer match as a second income shape. A retirement account statement is read through the brokerage profile, which does not add that income shape.
 - An India pack (one bank, one card, one mutual fund) as the locale-and-taxonomy proof.
 - A closing disclosure, which produces three facts — cash out, asset in, liability created — from one document and forces the Asset primitive.
 - An insurance declarations page, to prove that a Provision needs no new engine.
-- Certificates of deposit, HSA/FSA, 529, employee equity with vesting, and crypto positions with no issuer attestation: each is a registry row plus one modeling question.
+- HSA/FSA, 529, employee equity with vesting, and crypto positions with no issuer attestation. A term-deposit statement is already read.
 - Estimated tax payments, which are an outflow that is neither spending nor a transfer.
 - Recurring bills, leases and premium notices, which matter as obligations more than as transactions.
 - A W-2, whose annual totals corroborate the sum of a year's pay stubs — a completeness check rather than a new posting.
@@ -97,7 +99,7 @@ terms, and a return is an annual truth that many other documents corroborate.
 - An auto loan statement: amortization, paired with the vehicle as an Asset.
 - A student loan statement: amortization plus an interest deduction.
 - A HELOC or personal loan, which is the revolving-versus-amortizing liability distinction.
-- A property tax bill, a recurring obligation and escrow's destination.
+- A property-tax receipt is read. A recurring property-tax obligation separate from that receipt is not its own type.
 - A vehicle purchase agreement, the Asset primitive's first non-security instance.
 - A home or auto valuation, whose valuation class is `estimated` because no issuer attests it.
 - An explanation of benefits, which is a three-way reconciliation of what was billed, paid and owed.

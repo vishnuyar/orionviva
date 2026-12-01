@@ -1,9 +1,0 @@
-# Normal import performance: current state and next step
-
-The bounded normal-Vault profile and the resolution-query repair have completed. The repair is integrated on `codex/consolidated-sqlite-performance`; see [the integration record](RESOLUTION-QUERY-INTEGRATION.md) for checkout locations, exact evidence boundaries and the frozen native-upload setup.
-
-The pipeline now asks authenticated `Ledger.is_resolved` for its duplicate boolean and no longer requests an unused early posted-document set. Existing lock, authentication, external-write refresh, corruption refusal and mutable-view isolation were preserved. The verified candidate passed 89 targeted tests. A sequential profiled public-25 pair measured ingress at 23.463 seconds before and 22.179 seconds after, with identical financial snapshots and conservation/replay/reopen checks. This is carried-forward evidence for byte-identical code, not a fresh new-checkout test run.
-
-The change removes 25 unnecessary public-view publications at that boundary. It does not eliminate the remaining staged/decision/event copies. The candidate profile's largest direct deepcopy caller edge was staged projection publication (115 copies, about 4.507 cumulative seconds), followed by investment prefix-proof construction (about 2.820 cumulative seconds). Nested cumulative times overlap and must not be summed. Investigate these callers and their ownership/retention requirements before designing another optimization; do not assume any copy is dispensable.
-
-No complete 794-document performance result or native upload pass follows from these checks. The earlier canonical SQL prototype comparison describes another route and is not evidence for this normal path. The pending native app remains on frozen pre-repair sources, requires its existing Computer Use approval, and is independent of these offline synthetic measurements. Preserve all baseline, partial-load, real-document and financial-hold evidence.
