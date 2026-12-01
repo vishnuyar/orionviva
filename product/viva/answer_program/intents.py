@@ -1181,7 +1181,20 @@ class SemanticFamilyRegistry:
                                                            'viva/surface/numerical_receipts.py'),
  'instrument_dependency:viva.surface.operations': ('viva.surface.operations',
                                                    'viva/surface/operations.py'),
- 'instrument_dependency:viva.tools.instruments': ('viva.tools.instruments', 'viva/tools/instruments.py')}
+ 'instrument_dependency:viva.tools.instruments': ('viva.tools.instruments', 'viva/tools/instruments.py'),
+ 'instrument_dependency:viva.domain': ('viva.domain', 'viva/domain/__init__.py'),
+ 'instrument_dependency:viva.domain.apr_context_contracts': ('viva.domain.apr_context_contracts', 'viva/domain/apr_context_contracts.py'),
+ 'instrument_dependency:viva.domain.brokerage_kinds': ('viva.domain.brokerage_kinds', 'viva/domain/brokerage_kinds.py'),
+ 'instrument_dependency:viva.domain.curated_reading': ('viva.domain.curated_reading', 'viva/domain/curated_reading.py'),
+ 'instrument_dependency:viva.domain.instrument_codec': ('viva.domain.instrument_codec', 'viva/domain/instrument_codec.py'),
+ 'instrument_dependency:viva.domain.instrument_contracts': ('viva.domain.instrument_contracts', 'viva/domain/instrument_contracts.py'),
+ 'instrument_dependency:viva.domain.instrument_observations': ('viva.domain.instrument_observations', 'viva/domain/instrument_observations.py'),
+ 'instrument_dependency:viva.domain.instrument_parser': ('viva.domain.instrument_parser', 'viva/domain/instrument_parser.py'),
+ 'instrument_dependency:viva.domain.registry': ('viva.domain.registry', 'viva/domain/registry.py'),
+ 'instrument_dependency:viva.domain.statement_period': ('viva.domain.statement_period', 'viva/domain/statement_period.py'),
+ 'instrument_dependency:viva.ledger.brokerage': ('viva.ledger.brokerage', 'viva/ledger/brokerage.py'),
+ 'instrument_dependency:viva.ledger.instrument_effects': ('viva.ledger.instrument_effects', 'viva/ledger/instrument_effects.py'),
+ 'instrument_dependency:viva.ledger.mortgage_known_allocation': ('viva.ledger.mortgage_known_allocation', 'viva/ledger/mortgage_known_allocation.py')}
         resources['instrument_dependency:viva.surface.documents_page']=('viva.surface.documents_page','viva/surface/documents_page.py')
         resources['instrument_dependency:viva.ledger.projection.coverage']=('viva.ledger.projection.coverage','viva/ledger/projection/coverage.py')
         resources['instrument_dependency:viva.read_store.documents']=('viva.read_store.documents','viva/read_store/documents.py')
@@ -1211,7 +1224,7 @@ class SemanticFamilyRegistry:
             if manifest.resolve(strict=True) != manifest or not manifest.is_file():
                 raise RuntimeError("admission source artifact: invalid source map resource")
             mapping = json.loads(manifest.read_bytes())
-            if not isinstance(mapping, dict) or len(mapping) != 163:
+            if not isinstance(mapping, dict) or len(mapping) != 176:
                 raise RuntimeError("admission source artifact: incomplete source map")
             for name, relative in mapping.items():
                 if (not isinstance(name, str) or not isinstance(relative, str)

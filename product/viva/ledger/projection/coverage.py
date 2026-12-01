@@ -119,7 +119,7 @@ def parse_classification(text):
 def canonical_classification(kind, confidence):
     """Apply the live reader's instrument aliases and confidence rejection."""
     import math
-    from ...ingest.registry import profile_for, INSTRUMENT_IDENTITY
+    from ...domain.registry import profile_for, INSTRUMENT_IDENTITY
     profile = profile_for(kind)
     if profile is not None and profile.identity == INSTRUMENT_IDENTITY:
         if not math.isfinite(confidence) or not 0 <= confidence <= 1:

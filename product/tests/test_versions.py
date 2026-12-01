@@ -110,7 +110,7 @@ def test_an_undeclared_family_raises_and_says_what_is_declared():
 # These exact AST sites and full source bytes are reviewed replay contracts.
 _FIXED_WIRE_VERSION_SITES = {'ingest/paystub.py': {'sha256': '24ce7a3f5e92b46eaccf3043b50aa62c0a7c063ae68f9879c21300d4dc1fc91a',
                        'sites': [(173, 97, 'payroll-source-v2')]},
- 'ingest/registry.py': {'sha256': 'e0b51ac064ebb99b546418f56f98f2c89c282bee41b14b41e563b0a4f513f6b5',
+ 'domain/registry.py': {'sha256': '5b79fa5cdc86bb11020392747fd1d5571c832f913604ce335e8c7cbac34fb232',
                         'sites': [(103, 24, 'payroll-source-v2')]},
  'investment/payroll_extraction.py': {'sha256': 'a3d88941829bc47f53c482422f804223a41b716df8f5f99521652eadbc6801ba',
                                       'sites': [(26, 50, 'payroll-source-v2')]},
@@ -497,9 +497,9 @@ def test_a_pattern_under_the_wildcard_key_applies_to_this_package(tmp_path):
 
 @pytest.mark.parametrize('mutation', ['extra-literal', 'changed-site'])
 def test_registry_fixed_wire_exception_rejects_new_literal_or_moved_site(tmp_path, mutation):
-    target = tmp_path / 'ingest/registry.py'
+    target = tmp_path / 'domain/registry.py'
     target.parent.mkdir(parents=True)
-    original = (PACKAGE / 'ingest/registry.py').read_text()
+    original = (PACKAGE / 'domain/registry.py').read_text()
     target.write_text(original)
     assert _literal_version_offenders(tmp_path, {'payroll-source-v2'}) == []
     changed = (original + "\nextra = 'payroll-source-v2'\n" if mutation == 'extra-literal'

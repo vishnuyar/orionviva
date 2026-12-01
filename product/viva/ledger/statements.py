@@ -94,8 +94,8 @@ def _locale() -> str:
 
 
 def _build(core, locale: str) -> dict:
-    from ..ingest.registry import BALANCE_IDENTITY, profile_for
-    from ..ingest.statement import period_from_model_json
+    from ..domain.registry import BALANCE_IDENTITY, profile_for
+    from ..domain.statement_period import period_from_model_json
 
     by_account: dict = {}
     for account, state in core._acct.items():

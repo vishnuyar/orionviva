@@ -178,6 +178,19 @@ ADMISSION_SOURCES = [
     (PRODUCT_ROOT / 'viva/ingest/cash_source_pages.py', 'viva/ingest'),
     (PRODUCT_ROOT / 'viva/ledger/projection/investment_snapshots.py', 'viva/ledger/projection'),
     (PRODUCT_ROOT / 'viva/read_store/investment_bindings.py', 'viva/read_store'),
+    (PRODUCT_ROOT / 'viva/domain/__init__.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/apr_context_contracts.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/brokerage_kinds.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/curated_reading.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/instrument_codec.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/instrument_contracts.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/instrument_observations.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/instrument_parser.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/registry.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/domain/statement_period.py', 'viva/domain'),
+    (PRODUCT_ROOT / 'viva/ledger/brokerage.py', 'viva/ledger'),
+    (PRODUCT_ROOT / 'viva/ledger/instrument_effects.py', 'viva/ledger'),
+    (PRODUCT_ROOT / 'viva/ledger/mortgage_known_allocation.py', 'viva/ledger'),
 ]
 for source, destination in ADMISSION_SOURCES:
     if not source.is_file():

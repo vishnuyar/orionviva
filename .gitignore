@@ -5,6 +5,7 @@
 .claude/settings.local.json
 .idea/
 .vscode/
+.import_linter_cache/
 
 # Internal working files — deliberately not published
 CLAUDE.md

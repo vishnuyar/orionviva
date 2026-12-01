@@ -20,7 +20,7 @@ def _install():
     if not manifest.resolve(strict=True).is_relative_to(root):
         raise RuntimeError('sidecar admission sources: manifest escapes extraction root')
     mapping = json.loads(manifest.read_bytes())
-    if not isinstance(mapping, dict) or len(mapping) != 163:
+    if not isinstance(mapping, dict) or len(mapping) != 176:
         raise RuntimeError('sidecar admission sources: invalid source map')
     for name, relative in mapping.items():
         if not isinstance(name, str) or not isinstance(relative, str):
@@ -188,6 +188,19 @@ def _install():
  'viva.tools.runner_delivery': 'viva/tools/runner_delivery.py',
  'viva.tools.scenarios': 'viva/tools/scenarios.py',
  'viva.tools.shape': 'viva/tools/shape.py',
+ 'viva.domain': 'viva/domain/__init__.py',
+ 'viva.domain.apr_context_contracts': 'viva/domain/apr_context_contracts.py',
+ 'viva.domain.brokerage_kinds': 'viva/domain/brokerage_kinds.py',
+ 'viva.domain.curated_reading': 'viva/domain/curated_reading.py',
+ 'viva.domain.instrument_codec': 'viva/domain/instrument_codec.py',
+ 'viva.domain.instrument_contracts': 'viva/domain/instrument_contracts.py',
+ 'viva.domain.instrument_observations': 'viva/domain/instrument_observations.py',
+ 'viva.domain.instrument_parser': 'viva/domain/instrument_parser.py',
+ 'viva.domain.registry': 'viva/domain/registry.py',
+ 'viva.domain.statement_period': 'viva/domain/statement_period.py',
+ 'viva.ledger.brokerage': 'viva/ledger/brokerage.py',
+ 'viva.ledger.instrument_effects': 'viva/ledger/instrument_effects.py',
+ 'viva.ledger.mortgage_known_allocation': 'viva/ledger/mortgage_known_allocation.py',
  'vivacore.models.openai_compat': 'vivacore/models/openai_compat.py',
  'vivacore.models.spec': 'vivacore/models/spec.py',
  'vivacore.verify.arithmetic': 'vivacore/verify/arithmetic.py',

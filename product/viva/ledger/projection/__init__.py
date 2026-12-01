@@ -143,7 +143,7 @@ class LedgerProjection:
             return True
         # Other active mortgage witnesses can contradict the same occurrence.
         # Their retained raw readings participate in source_conflicted too.
-        from ...ingest.instrument_contracts import MortgageFacts
+        from ...domain.instrument_contracts import MortgageFacts
         loans = {allocation.loan_account for allocation in known}
         return any(not row["superseded"]
                    and row["change"].subject_id in loans
