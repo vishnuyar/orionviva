@@ -69,6 +69,19 @@ npm run check:styles
 
 When a change adds or edits a gate, make that gate fail, then restore it.
 
+One live check follows three synthetic statements through ingest and two
+questions to net worth. It calls the configured model and grades the figures
+itself:
+
+```sh
+python3 scripts/core_job_check.py
+```
+
+It reads `VIVA_MODEL_*` the way the product does. When those are unset it uses
+OpenRouter `google/gemini-2.5-flash-lite` and `OPENROUTER_API_KEY`. No key
+prints `skipped: no key` and exits 2, which is not a pass. The run stops
+before a 17th model call. Expected figures are in `scripts/core_job_truth.json`.
+
 ## Definition of done
 
 - The diff does the requested change and stops there.

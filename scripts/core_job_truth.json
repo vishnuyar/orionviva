@@ -1,0 +1,79 @@
+{
+  "computed_by": "hand arithmetic recorded in this file; the product is not consulted",
+  "locale": "en-US",
+  "currency": "USD",
+  "holder": "ROWAN E VANCE",
+  "as_of": "2026-02-28",
+  "period": ["2026-02-01", "2026-02-28"],
+  "questions": [
+    "What is my net worth?",
+    "What are the balances of my accounts, including what I owe?"
+  ],
+  "accounts": [
+    {
+      "role": "checking",
+      "filename": "northbank-checking-2026-02.pdf",
+      "institution": "Northbank",
+      "name": "Everyday Checking",
+      "number": "••••4417",
+      "last4": "4417",
+      "quantity": "balance",
+      "opening": "2000.00",
+      "opening_date": "2026-02-01",
+      "closing": "2850.00",
+      "closing_date": "2026-02-28",
+      "lines": [
+        {"date": "2026-02-03", "description": "HALCYON SYSTEMS PAYROLL DIRECT DEP", "delta": "1500.00"},
+        {"date": "2026-02-10", "description": "TRANSFER TO NORTHBANK SAVINGS 8802 REF XFER-8802", "delta": "-400.00"},
+        {"date": "2026-02-18", "description": "PAYMENT TO MERIDIAN CARD 2291 REF PMT-2291", "delta": "-250.00"}
+      ]
+    },
+    {
+      "role": "savings",
+      "filename": "northbank-savings-2026-02.pdf",
+      "institution": "Northbank",
+      "name": "High-Yield Savings",
+      "number": "••••8802",
+      "last4": "8802",
+      "quantity": "balance",
+      "opening": "1000.00",
+      "opening_date": "2026-02-01",
+      "closing": "1405.00",
+      "closing_date": "2026-02-28",
+      "lines": [
+        {"date": "2026-02-10", "description": "TRANSFER FROM NORTHBANK CHECKING 4417 REF XFER-8802", "delta": "400.00"},
+        {"date": "2026-02-28", "description": "INTEREST PAID", "delta": "5.00"}
+      ]
+    },
+    {
+      "role": "card",
+      "filename": "meridian-card-2026-02.pdf",
+      "institution": "Meridian",
+      "name": "Signature Card",
+      "number": "••••2291",
+      "last4": "2291",
+      "quantity": "owed",
+      "opening": "600.00",
+      "opening_date": "2026-02-01",
+      "closing": "425.00",
+      "closing_date": "2026-02-28",
+      "lines": [
+        {"date": "2026-02-08", "description": "RIVERBEND MARKET", "delta": "75.00"},
+        {"date": "2026-02-18", "description": "PAYMENT FROM NORTHBANK CHECKING 4417 REF PMT-2291", "delta": "-250.00"}
+      ]
+    }
+  ],
+  "net_worth": {
+    "amount": "3830.00",
+    "quantity": "net_worth",
+    "currency": "USD",
+    "measured_on": "2026-02-28",
+    "dated_on_or_after": "2026-02-28",
+    "sources": [
+      "northbank-checking-2026-02.pdf",
+      "northbank-savings-2026-02.pdf",
+      "meridian-card-2026-02.pdf"
+    ],
+    "composition": "checking closing 2850.00 + savings closing 1405.00 - card amount owed 425.00"
+  }
+}
