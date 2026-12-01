@@ -120,6 +120,7 @@ def _assert_duplicate_noop(owner, documents, before):
     assert payload["body"] == {"intent_sha256": history.digest(history.encoded(payload["issued"]))}
 
 
+@pytest.mark.slow
 def test_automatic_mixed_prefixes_equal_fresh_full_reference_without_rebootstrap(tmp_path, source, monkeypatch):
     from viva.sql_authority import investment_verify, payroll_verify, transfer_verify
     documents = []
@@ -490,6 +491,7 @@ def test_postcommit_lost_ack_recovers_exact_prefix_without_duplicate_effects(tmp
         assert recovered.verify()["verified"]
 
 
+@pytest.mark.slow
 def test_automatic_capture_faults_preserve_exact_custody_and_recover_once(tmp_path, source, monkeypatch):
     points = ("after_original_publication", "after_prepared_file", "after_prepared_intent",
               "after_history_publication", "after_terminal_publication", "after_intent_cleanup", "after_pending_cleanup")

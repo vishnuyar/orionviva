@@ -207,7 +207,7 @@ their mapping is not verified. Passing 11 does not mean all 45 are automated.
 ```sh
 python3 .codex/skills/orionviva-acceptance-repair/scripts/repair_loop.py preflight
 python3 .codex/skills/orionviva-acceptance-repair/scripts/repair_loop.py run --mode working-tree
-PYTHONPATH=.:product:core:merchant:bench .venv/bin/python -m pytest product core merchant bench -q
+uv run pytest product core merchant bench -q -o addopts=
 # From desktop/:
 npm test
 npm run build

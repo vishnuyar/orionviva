@@ -939,6 +939,7 @@ def test_document_review_rows_bind_exact_authenticated_event_family(
             reads.publish(substitute, copy_current=True)
 
 
+@pytest.mark.slow
 def test_document_period_review_and_obligation_queries_use_named_indexes(tmp_path: Path):
     events = _document_review_corpus()
     source = Provenance("doc-statement", 1, "rows", "synthetic")
@@ -1228,6 +1229,7 @@ def test_as_of_boundaries_are_lexically_exact_in_normalized_history(tmp_path: Pa
             assert revision.connection.execute(query, ("9999-12-31",)).fetchall() == [("2025-12-31",), ("2026-01-31",)]
 
 
+@pytest.mark.slow
 def test_named_queries_use_indexes_at_representative_cardinality(tmp_path: Path):
     events = _corpus()
     for number in range(250):

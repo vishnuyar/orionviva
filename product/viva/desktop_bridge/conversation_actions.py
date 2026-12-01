@@ -6,7 +6,6 @@ Turns are blocking requests, and no model is called until one is configured.
 from __future__ import annotations
 
 from collections.abc import Mapping
-import datetime
 import hashlib
 import json
 import secrets
@@ -14,6 +13,7 @@ from typing import Any
 
 from viva.surface import ActionOutcome
 
+from .._util import calendar_today
 from .handlers import BridgeRequestError
 from .jobs import JobCancelled, JobRegistry
 
@@ -533,4 +533,4 @@ def _nonempty(payload: Mapping[str, Any], name: str) -> str:
 
 
 def _today() -> str:
-    return datetime.date.today().isoformat()
+    return calendar_today()

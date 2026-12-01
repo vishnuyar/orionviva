@@ -23,7 +23,9 @@ def test_actual_compiled_dedicated_quantities_and_positive_points_wire(opened):
     assert {"deposit_contract_principal","loan_original_principal","instrument_rate","allocation_percentage_points"}<=quantities
     assert next(f for f in answers[-1]["state"]["figures"] if f["quantity"]=="allocation_percentage_points")["value"]=="+10"
     assert all(answer["state"]["numerical_receipts"] for answer in answers)
-    Path("/private/tmp/instrument-c-dedicated-numeric-responses.json").write_text(json.dumps(answers,indent=2)+"\n")
+    evidence = Path("/private/tmp/instrument-c-dedicated-numeric-responses.json")
+    if evidence.parent.is_dir():
+        evidence.write_text(json.dumps(answers,indent=2)+"\n")
 
 
 def test_actual_monthly_tax_zero_receipt_explains_accepted_empty_event_set(opened):
@@ -40,4 +42,6 @@ def test_actual_monthly_tax_zero_receipt_explains_accepted_empty_event_set(opene
     contexts=[item for receipt in answer["state"]["numerical_receipts"] for item in receipt["context"]]
     assert [c["value"] for c in contexts if c["label"]=="Tax absence rule"]==["For 2021-02-01 through 2021-02-28, sum of the complete accepted tax event set (no events)."]
     assert zeros[0]["record_ids"] and zeros[0]["grade"]
-    Path("/private/tmp/instrument-c-tax-zero-actual-response.json").write_text(json.dumps(answer,indent=2)+"\n")
+    evidence = Path("/private/tmp/instrument-c-tax-zero-actual-response.json")
+    if evidence.parent.is_dir():
+        evidence.write_text(json.dumps(answer,indent=2)+"\n")

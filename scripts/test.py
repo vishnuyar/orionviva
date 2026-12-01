@@ -156,10 +156,24 @@ def make_plan(root: Path, files: list[str]) -> Plan:
                 if backend_source else "Tests related to the changed Python tests and UI source files.")
 
 
-def commands(plan: Plan) -> list[tuple[Path, list[str]]]:
+def _named_tests(plan: Plan) -> bool:
+    """True when every selected Python path is one test module."""
+    return bool(plan.python) and all(
+        item.endswith(".py") and Path(item).name.startswith("test_")
+        for item in plan.python)
+
+
+def commands(plan: Plan, *, include_slow: bool = False) -> list[tuple[Path, list[str]]]:
     result = []
     if plan.python:
-        result.append((ROOT, [sys.executable, "-m", "pytest", *plan.python, "-q", "--durations=10"]))
+        command = [sys.executable, "-m", "pytest", *plan.python, "-q", "--durations=10"]
+        # The default pytest addopts skip slow tests. A complete suite, or a
+        # selection that names test modules, runs those tests anyway: skipping
+        # the file the change selected would report a pass for a test that did
+        # not run.
+        if include_slow or _named_tests(plan):
+            command.extend(["-o", "addopts="])
+        result.append((ROOT, command))
     if plan.desktop is not None:
         result.append((ROOT / "desktop", ["npm.cmd" if os.name == "nt" else "npm",
             "exec", "--", "vitest", *(["related", *plan.desktop, "--run"]
@@ -175,6 +189,8 @@ def main() -> int:
     group.add_argument("--files", nargs="+", help="repository-relative changed paths")
     parser.add_argument("--base", help="compare working tree with this Git ref (default HEAD)")
     parser.add_argument("--dry-run", action="store_true", help="show the selection without running it")
+    parser.add_argument("--include-slow", action="store_true",
+                        help="run tests marked slow; a complete --all or --package run includes them")
     args = parser.parse_args()
     if args.all:
         plan = full_plan("Explicit complete-suite run.")
@@ -189,7 +205,8 @@ def main() -> int:
     print(plan.reason, flush=True)
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(str(ROOT / part) for part in [".", *PACKAGES])
-    for directory, command in commands(plan):
+    include_slow = bool(args.include_slow or args.all or args.package)
+    for directory, command in commands(plan, include_slow=include_slow):
         print(f"[{directory.relative_to(ROOT) or '.'}] {' '.join(command)}", flush=True)
         if not args.dry_run:
             completed = subprocess.run(command, cwd=directory, env=env)

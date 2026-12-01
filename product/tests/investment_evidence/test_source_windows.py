@@ -12,6 +12,8 @@ from viva.investment.lineage import expand_fields
 SOURCE=Path(os.environ.get('INVESTMENT_PUBLIC_SOURCE_LEDGER','/Users/vishnu/.codex/worktrees/five-year-persona/orionviva/output/pdf/synthetic_life_5y/source-ledger.json'))
 
 def first_plan(ref):
+ if not SOURCE.is_file():
+  pytest.skip("public source ledger is not on this machine")
  docs=json.loads(SOURCE.read_text())['documents']
  return next(doc for doc in docs if doc['account_ref']==ref and doc['family']=='retirement')
 

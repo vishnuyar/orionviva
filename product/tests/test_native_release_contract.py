@@ -167,7 +167,7 @@ def _assert_native_test_gates(workflows):
         quality, desktop, "cargo test --locked --manifest-path src-tauri/Cargo.toml")
     _required_gate_step(
         quality, desktop,
-        "python -m pytest product/tests/test_store.py product/tests/test_ledger_platform_io.py "
+        "uv run pytest product/tests/test_store.py product/tests/test_ledger_platform_io.py "
         "product/tests/test_native_release_contract.py -q")
 
     release = yaml.safe_load((workflows / "release-desktop.yml").read_text())
@@ -224,7 +224,7 @@ def test_native_gate_rejects_failure_suppression(tmp_path):
     )
     for filename, job_name, prefix in (
             ("quality.yml", "desktop", "cargo test"),
-            ("quality.yml", "desktop", "python -m pytest"),
+            ("quality.yml", "desktop", "uv run pytest"),
             ("release-desktop.yml", "package", "cargo test")):
         for mutation in mutations:
             for name, original in originals.items():

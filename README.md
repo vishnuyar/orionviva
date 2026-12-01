@@ -102,12 +102,14 @@ before changing either boundary.
 
 ## Maintainer quick start
 
-Use Python 3.11 or newer, Node.js with npm, Rust, and the platform prerequisites
-for Tauri 2. From the repository root:
+Use Python 3.12, Node.js with npm, Rust, and the platform prerequisites for
+Tauri 2. The packages still declare a floor of Python 3.11. Development, CI,
+and the desktop release wheels all use 3.12, which is the interpreter the
+pinned SQLCipher wheels are built for. From the repository root:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/pip install -e './core[dev]' -e './merchant[dev]' -e './product[dev,reader]' -e './bench[dev]' -r product/requirements-sidecar-build.txt
+uv sync --group dev
+uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes --no-deps -r product/requirements-sqlcipher-wheels.txt
 cd desktop
 npm ci
 npm test
@@ -115,6 +117,10 @@ npm run build
 npm run check:architecture
 npm run check:styles
 ```
+
+`uv sync` installs vivacore, merchantcore, viva, and vivabench from this
+checkout. The hash-locked SQLCipher wheel is installed after that so the
+workspace cannot substitute a different build.
 
 Build the complete native application, including the packaged sidecar, with:
 
@@ -140,10 +146,16 @@ Run all Python and UI tests at verification gates with:
 .venv/bin/python scripts/test.py --all
 ```
 
-The direct command for all Python suites remains:
+The default command for all Python suites skips tests marked `slow`:
 
 ```sh
-PYTHONPATH=.:product:core:merchant:bench .venv/bin/python -m pytest product core merchant bench -q
+uv run pytest product core merchant bench -q
+```
+
+CI runs the same suite including those tests:
+
+```sh
+uv run pytest product core merchant bench -q -o addopts=
 ```
 
 See the [installation guide](./docs/installation-guide.md) for platform

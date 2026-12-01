@@ -71,6 +71,7 @@ def test_certified_reads_and_preimages_preserve_complete_outputs(tmp_path, monke
             assert reopened.account(accepted.account_id) == expected[0]
 
 
+@pytest.mark.slow
 def test_certified_binding_refuses_same_head_old_evidence(tmp_path):
     for mutation in ("row", "audit", "commit", "control_extra", "history", "metadata", "terminal", "schema", "foreign_key", "original"):
         for route in ("read", "writer"):

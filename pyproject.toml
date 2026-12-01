@@ -1,0 +1,51 @@
+[project]
+name = "orionviva-dev"
+version = "0.0.0"
+description = "Development workspace that installs vivacore, merchantcore, viva, and vivabench together."
+requires-python = ">=3.11"
+dependencies = [
+    "vivacore",
+    "merchantcore",
+    "viva",
+    "vivabench",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev"]
+# sqlcipher3 is pinned to the published wheels in
+# product/requirements-sqlcipher-wheels.txt. Do not build it from source.
+no-build-package = ["sqlcipher3"]
+
+[tool.uv.workspace]
+members = ["core", "merchant", "product", "bench"]
+
+[tool.uv.sources]
+vivacore = { workspace = true }
+merchantcore = { workspace = true }
+viva = { workspace = true }
+vivabench = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "PyYAML>=6.0",
+    "reportlab>=4.0",
+    "pypdf>=4.0",
+    # The packaged-sidecar tests import PyInstaller while collecting. The same
+    # pin builds the desktop sidecar.
+    "pyinstaller==6.11.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["product/tests", "core/tests", "merchant/tests", "bench/tests"]
+# Repository scripts are imported by product tests. The four packages themselves
+# come from the workspace install, not from PYTHONPATH.
+pythonpath = ["."]
+# The default command skips tests marked slow. CI clears this with
+# `-o addopts=` and runs them. See docs/testing.md.
+addopts = "-m 'not slow'"
+markers = [
+    "production_kdf: mint vaults at the production scrypt cost parameters",
+    "slow: dominates a full run; skipped by the default pytest command and run in CI",
+]

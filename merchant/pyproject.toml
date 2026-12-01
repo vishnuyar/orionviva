@@ -20,8 +20,15 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["merchantcore*"]
 
+[tool.uv.sources]
+vivacore = { workspace = true }
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = [
+    "slow: dominates a full run; skipped by the default pytest command and run in CI",
+]
 
 # Everything `versions.json` declares is DATA and must ship with the wheel — the
 # prompts and the taxonomy alike. A packaging slip here is invisible in a

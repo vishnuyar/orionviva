@@ -1680,6 +1680,7 @@ def test_copied_live_adapter_names_and_digests_cannot_forge_a_measured_run(
             measured_run=forged)
 
 
+@pytest.mark.slow
 def test_promoted_semantic_prompt_invalidates_old_profiles(monkeypatch):
     from vivacore import promptstore, versions
     from viva.answer_program import admission as admission_module

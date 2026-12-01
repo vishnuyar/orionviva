@@ -68,7 +68,9 @@ def test_real_opened_bridge_delivery_context_target_signed_answer_and_anchored_r
     assert answer["state"]["target_premises"][0]["kind"]=="user_stated"
     import json
     from pathlib import Path
-    Path("/private/tmp/instrument-c-exact-negative-response.json").write_text(json.dumps(answer,indent=2)+"\n")
+    evidence = Path("/private/tmp/instrument-c-exact-negative-response.json")
+    if evidence.parent.is_dir():
+        evidence.write_text(json.dumps(answer,indent=2)+"\n")
     replacement=actions(opened,[target_step(),target_step()])
     recovered=replacement.ask({"question":Q029,"context_mode":"follow_up","continuation_recovery":anchor})
     assert recovered["kind"]=="completed",recovered
@@ -129,7 +131,9 @@ def test_public_ret_c_exact_values_flow_through_real_delivery_and_recovery(opene
     assert "HALF_EVEN" in context["Arithmetic convention"]
     import json
     from pathlib import Path
-    Path("/private/tmp/instrument-c-public-ret-c-response.json").write_text(json.dumps(answer,indent=2)+"\n")
+    evidence = Path("/private/tmp/instrument-c-public-ret-c-response.json")
+    if evidence.parent.is_dir():
+        evidence.write_text(json.dumps(answer,indent=2)+"\n")
     assert any(e.event_type=="ReadRecorded" and e.body.get("phase")=="speak" for e in opened.ledger.store.events())
 
 

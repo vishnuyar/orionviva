@@ -10,6 +10,7 @@ from typing import Any
 
 from viva.questions import ACTIONABLE_QUESTION_WINDOW
 
+from .._util import calendar_today
 from ..env import locale_from_env
 from ..ingest.reader import live_reading_configured
 from ..surface.documents import documents
@@ -367,7 +368,7 @@ class OpenedVaultSurfaceProvider:
 
 def _now() -> str:
     """Today, as the one place this side of the boundary reads a clock."""
-    return datetime.date.today().isoformat()
+    return calendar_today()
 
 
 def _parameters(surface: str, parameters: Mapping[str, Any]) -> dict[str, Any]:

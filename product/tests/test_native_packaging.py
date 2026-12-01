@@ -279,23 +279,25 @@ def test_release_sqlcipher_wheels_are_version_and_hash_pinned():
 
 
 def test_desktop_workflows_install_sqlcipher_through_the_lock_only():
+    """SQLCipher comes from the hash file, after the workspace sync.
+
+    The workspace lock records wheel hashes, and the workflow then reinstalls
+    the four release-target wheels from ``requirements-sqlcipher-wheels.txt``
+    with ``--require-hashes`` and ``--no-deps``. A sync without that second
+    step, or a product extra that lets pip resolve SQLCipher, is refused.
+    """
     required = (
-        "python -m pip install --only-binary=:all: --require-hashes --no-deps "
+        "uv pip install --python .venv --reinstall --only-binary=:all: "
+        "--require-hashes --no-deps -r product/requirements-sqlcipher-wheels.txt"
     )
     for workflow in (RELEASE_WORKFLOW, QUALITY_WORKFLOW):
         source = workflow.read_text()
         assert required in source
-        assert "requirements-sqlcipher-wheels.txt" in source
-        assert "pip install --no-deps -e product" in source.replace("../product", "product")
         assert "-e product[dev]" not in source
         assert "-e ../product[dev]" not in source
-
-    # Every quality job that installs the product first executes the locked
-    # wheel step; there is no job-local unhashed resolution route.
-    quality = QUALITY_WORKFLOW.read_text()
-    assert quality.count("requirements-sqlcipher-wheels.txt") == quality.count(
-        "pip install --no-deps -e product"
-    ) + quality.count("pip install --no-deps -e ../product")
+        assert source.count("uv sync --frozen") == source.count(
+            "requirements-sqlcipher-wheels.txt"
+        )
 
     # The ordinary build-tool file must not offer an unhashed second route.
     assert "sqlcipher3" not in SIDECAR_REQUIREMENTS.read_text()

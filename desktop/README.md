@@ -23,7 +23,7 @@ End-user setup and workflows live in the
 
 ## Development
 
-Prerequisites: Node.js/npm, Python 3.11 or newer, Rust, and the
+Prerequisites: Node.js/npm, Python 3.12, Rust, and the
 [platform requirements for Tauri 2](https://v2.tauri.app/start/prerequisites/).
 Before building the native application, install the Python packages and
 sidecar-build requirements as described in the
