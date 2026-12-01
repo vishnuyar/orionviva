@@ -9,9 +9,10 @@ Always compare against the branch you actually started from.
 | --- | --- |
 | `.venv/bin/python scripts/test.py --dry-run` | Explain the current selection without executing it |
 | `.venv/bin/python scripts/test.py --files desktop/src/app/selection.ts` | Tests related to an explicit changed path |
-| `.venv/bin/python scripts/test.py --package product` | Complete product Python suite |
+| `.venv/bin/python scripts/test.py --package product` | Complete product Python suite, including slow tests |
 | `.venv/bin/python scripts/test.py --package desktop` | Complete shared UI suite |
-| `.venv/bin/python scripts/test.py --all` | Complete Python and UI suites |
+| `.venv/bin/python scripts/test.py --all` | Complete Python and UI suites, including slow tests |
+| `.venv/bin/python scripts/test.py --include-slow` | Affected tests, including ones marked slow |
 
 The package choices are `core`, `merchant`, `product`, `bench`, and `desktop`.
 `--files` describes changed paths, rather than an exact list of tests to run.
@@ -69,3 +70,24 @@ Measure before changing coverage. For Python, append `--durations=20` to a
 direct pytest run. For the UI, use Vitest's JSON reporter to retain per-file
 durations. Compare the same scenario set and machine before and after, including
 fixture construction. Fewer test functions alone is not a runtime result.
+
+## Slow tests
+
+Tests marked `slow` are the ones a full run spends the most time in: on the
+measurement machine, each took at least 15 seconds. The default pytest
+command skips them (`addopts = "-m 'not slow'"`). An affected run that names
+those test modules still executes them, and so do `scripts/test.py --package`,
+`scripts/test.py --all`, and `--include-slow`.
+
+CI runs the complete Python suite, including every slow test, by clearing that
+default:
+
+```sh
+uv run pytest product core merchant bench -q -o addopts=
+```
+
+The default local command is:
+
+```sh
+uv run pytest product core merchant bench -q
+```

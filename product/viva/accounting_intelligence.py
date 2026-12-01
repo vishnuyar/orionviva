@@ -15,6 +15,7 @@ from datetime import date
 
 from vivacore import promptstore, versions
 
+from ._util import calendar_today
 from .ledger.events import (MAJORS, SCOPE_MOVEMENT, UNVERIFIED, VERIFIED, ruling_recorded,
     accounting_rule_recorded, accounting_rule_applied, accounting_correction_recorded,
     accounting_correction_undone, accounting_treatment_restored, Provenance)
@@ -26,7 +27,7 @@ MAX_ITEMS = 32
 
 
 def _today():
-    return date.today().isoformat()
+    return calendar_today()
 
 
 def context_key(proj, movement):

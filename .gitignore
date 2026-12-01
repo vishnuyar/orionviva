@@ -28,6 +28,7 @@ catalog-review.py
 .denylist
 
 # Environments and secrets
+.venv/
 .env
 .env.*
 # ...but the EXAMPLE is documentation, not a secret. It names every knob a

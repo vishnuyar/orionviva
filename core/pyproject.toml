@@ -22,6 +22,10 @@ include = ["vivacore*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = [
+    "slow: dominates a full run; skipped by the default pytest command and run in CI",
+]
 
 # Prompts are DATA and must ship with the wheel. A packaging slip here is
 # invisible in a checkout and fatal in an install: `resolve()` would raise on a

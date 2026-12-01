@@ -10,6 +10,8 @@ import json
 import re
 import time
 
+from .._util import canonical_json_utf8
+
 CONTRACT='documents-page-v1'
 PAGE_SIZE=50
 MAX_HYDRATED=51
@@ -38,7 +40,7 @@ def parameters(value):
 
 
 def _canonical(value):
-    return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')
+    return canonical_json_utf8(value)
 
 
 def _encode(body,secret):

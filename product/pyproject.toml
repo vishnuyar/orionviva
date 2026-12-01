@@ -27,6 +27,14 @@ dev = [
 # core runs without these — they render a real PDF's pages and read its text.
 reader = ["pypdfium2>=4.28", "Pillow>=10.0"]
 
+[project.scripts]
+viva-desktop-bridge = "viva.desktop_bridge.__main__:main"
+viva-agent = "viva.agent.__main__:main"
+
+[tool.uv.sources]
+vivacore = { workspace = true }
+merchantcore = { workspace = true }
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
@@ -41,10 +49,16 @@ testpaths = ["tests"]
 # the import path makes the module collect however the runner is invoked, so a
 # developer typing `pytest` here gets the same answer as the build.
 pythonpath = [".", ".."]
+# The default command skips tests marked slow. CI clears this with
+# `-o addopts=` and runs them. See docs/testing.md.
+addopts = "-m 'not slow'"
 # Vaults are minted at a cheap scrypt cost suite-wide (see tests/conftest.py).
 # This marker opts a file back out and pays the real, interactive-login-grade
 # cost, for the tests whose subject is the vault itself.
-markers = ["production_kdf: mint vaults at the production scrypt cost parameters"]
+markers = [
+    "production_kdf: mint vaults at the production scrypt cost parameters",
+    "slow: dominates a full run; skipped by the default pytest command and run in CI",
+]
 
 # Prompts are DATA and must ship with the wheel. A packaging slip here is
 # invisible in a checkout and fatal in an install: `resolve()` would raise on a

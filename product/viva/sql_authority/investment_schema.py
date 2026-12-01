@@ -1,8 +1,9 @@
 """Closed native investment rows and indexes, including immutable cash history."""
-from datetime import date
 from decimal import InvalidOperation
 import hashlib
 import json
+
+from .._util import is_strict_iso_date
 
 TABLES = {
     'investment_facts': ('doc_id','currency','as_of','body','context_id','source_kind','created_revision'),
@@ -126,10 +127,7 @@ def _tag(value, validator):
 
 
 def _date(value):
-    try:
-        return type(value) is str and date.fromisoformat(value).isoformat() == value
-    except ValueError:
-        return False
+    return is_strict_iso_date(value)
 
 
 def valid_row_signature(body):

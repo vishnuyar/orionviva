@@ -34,6 +34,7 @@ from functools import lru_cache
 import re
 
 from .. import quantity, render
+from .._util import calendar_today
 from ..ledger import networth
 from ..ledger.identity import masked
 from ..ledger.merchants import normalize_merchant
@@ -364,10 +365,12 @@ def _categories(labels) -> list:
 
 
 def _today() -> str:
-    """Today, as the one place this module reads a clock."""
-    import datetime
+    """Today, as the one place this module reads a clock.
 
-    return datetime.date.today().isoformat()
+    The local calendar date, which is what a net-worth read uses when it is
+    not given an as-of date. Not the UTC event timestamp.
+    """
+    return calendar_today()
 
 
 def _is_iso_date(value: str) -> bool:

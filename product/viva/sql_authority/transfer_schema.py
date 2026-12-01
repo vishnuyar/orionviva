@@ -1,7 +1,8 @@
 """Closed encrypted transfer storage protocols."""
-from datetime import date
 from decimal import Decimal, InvalidOperation
 import json
+
+from .._util import is_strict_iso_date
 
 TABLES = {
     "transfer_inventory": ("account", "kind", "currency", "institution", "number", "name", "source_doc", "source_order"),
@@ -52,10 +53,7 @@ def _integer(value, minimum=0):
 
 
 def _date(value):
-    try:
-        return type(value) is str and date.fromisoformat(value).isoformat() == value
-    except ValueError:
-        return False
+    return is_strict_iso_date(value)
 
 
 def _json(value):

@@ -11,6 +11,7 @@ import json
 import uuid
 
 from . import reply
+from ._util import utc_timestamp
 from .env import locale_from_env
 from .ingest import (BALANCE_IDENTITY, POSTED, apply_human_correction,
                      apply_identity_ruling, assign_category,
@@ -363,8 +364,7 @@ def _vault_currency(proj) -> str:
 
 
 def _today() -> str:
-    import time
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    return utc_timestamp()
 
 
 # Validated write paths

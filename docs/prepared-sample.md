@@ -35,7 +35,7 @@ their own credentials.
 To rebuild after package changes, finish the candidate source first, then run:
 
 ```sh
-PYTHONPATH=product:core:merchant .venv/bin/python scripts/build_sample_snapshot.py \
+uv run python scripts/build_sample_snapshot.py \
   --base /private/tmp/orionviva-synthetic-build \
   --output product/viva/sample_snapshots/five-year-life-v1
 ```

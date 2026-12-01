@@ -7,13 +7,14 @@ import hmac
 import json
 import re
 
+from .._util import canonical_json_utf8
 from .store import ReadStoreError
 
 MAX_CURSOR_LENGTH = 4096
 
 
 def _canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
+    return canonical_json_utf8(value)
 
 
 def _encode(scope, offset, served_focus, secret):

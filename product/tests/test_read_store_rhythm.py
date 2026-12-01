@@ -398,6 +398,7 @@ def _additional_service(name: str, amount: str):
     return events
 
 
+@pytest.mark.slow
 def test_many_incoming_rhythms_cannot_hide_a_valid_outgoing_obligation(tmp_path: Path):
     events = _events()
     for left in "abcdefgh":

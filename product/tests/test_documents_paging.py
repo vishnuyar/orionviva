@@ -66,7 +66,9 @@ def test_actual_composed_pages_and_full_traversal(library,count):
     if count==794:
         assert sizes==[50]*15+[44]
         from pathlib import Path
-        Path('/private/tmp/persona-documents-paging-prep/composed-794-measurements.json').write_text(json.dumps({'path':'actual event→SQL→OpenedVaultSurfaceProvider→VaultSurfaceReader→dispatch_frame2.1','provider_calls':0,'pages':measurements},indent=2)+'\n')
+        target = Path('/private/tmp/persona-documents-paging-prep/composed-794-measurements.json')
+        if target.parent.is_dir():
+            target.write_text(json.dumps({'path':'actual event→SQL→OpenedVaultSurfaceProvider→VaultSurfaceReader→dispatch_frame2.1','provider_calls':0,'pages':measurements},indent=2)+'\n')
 
 
 def test_selected_last_is_independent_and_hydration_never_exceeds51(library,monkeypatch):

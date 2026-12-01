@@ -84,7 +84,8 @@ passphrase, then explicitly open the recovered vault. See the
 Maintainers need:
 
 - Git.
-- Python 3.11 or newer.
+- Python 3.12. The packages allow 3.11 or newer; development and CI use 3.12,
+  the interpreter the pinned SQLCipher wheels are built for.
 - Node.js and npm.
 - Rust and Cargo.
 - The [platform dependencies required by Tauri 2](https://v2.tauri.app/start/prerequisites/).
@@ -92,8 +93,9 @@ Maintainers need:
 Clone the repository, then from its root create the Python environment:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/pip install -e './core[dev]' -e './merchant[dev]' -e './product[dev,reader]' -r product/requirements-sidecar-build.txt
+uv sync --group dev
+uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes --no-deps -r product/requirements-sqlcipher-wheels.txt
+uv pip install --python .venv -r product/requirements-sidecar-build.txt
 ```
 
 The current prepared-sample implementation requires a complete, compatible

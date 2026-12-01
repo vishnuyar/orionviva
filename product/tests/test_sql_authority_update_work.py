@@ -82,6 +82,7 @@ def measured_put(store, table, proposed):
     return instructions[0], updates[0]
 
 
+@pytest.mark.slow
 def test_actual_put_vm_work_stays_bounded_with_populated_child_history(populated, tmp_path):
     observations = []
     for count, store in populated.stores.items():
@@ -152,6 +153,7 @@ def test_composite_mutable_keys_isolation_full_row_audit_and_reopen(populated):
         assert rows(reopened, "dependencies") == sorted(expected, key=repr)
 
 
+@pytest.mark.slow
 def test_noop_immutable_refusal_and_other_account_isolation(populated):
     store = populated.stores[1000]
     account = store._row("accounts", "account_id=?", (populated.accounts[1000],))

@@ -75,17 +75,23 @@ change underneath a recorded read.
 From the repository root:
 
 ```sh
-PYTHONPATH=.:product:core:merchant .venv/bin/python -m viva.desktop_bridge
-PYTHONPATH=.:product:core:merchant .venv/bin/python -m viva.ask --list
-PYTHONPATH=.:product:core:merchant .venv/bin/python -m viva.speak
-PYTHONPATH=.:product:core:merchant .venv/bin/python -m viva.reingest
+uv run python -m viva.desktop_bridge
+uv run python -m viva.ask --list
+uv run python -m viva.speak
+uv run python -m viva.reingest
 ```
+
+Installed scripts for the desktop bridge and the maintenance agent are
+`viva-desktop-bridge` and `viva-agent`. The desktop host still launches the
+bridge with `python -m viva.desktop_bridge`.
 
 Run product tests with:
 
 ```sh
-PYTHONPATH=.:product:core:merchant .venv/bin/python -m pytest product/tests -q
+uv run pytest product/tests -q
 ```
+
+That skips tests marked `slow`. Add `-o addopts=` to run them.
 
 The built-in listen evaluation corpus is package data and can be run from an
 installed wheel with `python -m viva.eval_listen`.

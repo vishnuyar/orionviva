@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
+from .._util import calendar_today
 from ..ledger.events import transfer_linked, transfer_suggested, transfer_unlinked
 from ..ledger.identity import account_tokens
 from ..ledger.ledger import Ledger
@@ -563,4 +564,4 @@ def _later(a: str, b: str) -> str:
 
 
 def _today() -> str:
-    return date.today().isoformat()
+    return calendar_today()

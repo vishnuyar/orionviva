@@ -15,6 +15,7 @@ import logging
 from datetime import date
 from decimal import Decimal
 
+from .._util import utc_timestamp
 from ..ledger.events import (CORROBORATED, MAJOR_ASSET, MAJOR_EXPENSE,
                              SCOPE_MOVEMENT, UNVERIFIED, VERIFIED,
                              category_assigned, merchant_categorized,
@@ -49,8 +50,7 @@ def normalize_category(category: str) -> str:
 
 
 def _today() -> str:
-    import time
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    return utc_timestamp()
 
 
 def tag_movement(ledger: Ledger, movement_key: str, tags: list,
