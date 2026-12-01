@@ -42,7 +42,7 @@ suggested so that we do not lose track of this when context is refreshed and the
 go ahead and implement them”. The owner subsequently instructed the coordinating
 agent to orchestrate implementation through agents.
 
-On refresh, read this document, `WORKFLOW.md`, `docs/TODO.md`, and the current
+On refresh, read this document, [AGENTS.md](../AGENTS.md), `docs/TODO.md`, and the current
 diff. Start with the remaining-evidence checklist below; update the execution register
 with actual evidence and the next action before handing off. Implementation
 within the approved scope does not need renewed approval. Public issues,
@@ -647,7 +647,7 @@ reports on all three desktop operating systems. No remote job has been started.
   owner to enable Accessibility is pending in this task.
 - Push the reviewed branch and execute the prepared Quality matrix to obtain
   real Windows/Linux/macOS job results. A public push still needs explicit
-  authorization under `WORKFLOW.md`; local test results cannot substitute.
+  authorization. Local test results cannot substitute. The agent contract is [AGENTS.md](../AGENTS.md).
 - Supply actual signed baseline/candidate installers and clean supported hosts,
   then verify install, first launch, update, rollback, uninstall and preserved
   vaults. No clean-host installer orchestration or signed matrix ingestion is

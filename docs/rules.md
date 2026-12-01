@@ -126,7 +126,7 @@ Rules about this folder: state, order, supersession, and when an ADR is owed.
 | **SPINE-3** | No per-institution parsers | enforced | [README.md](README.md) | `test_non_checking_is_parked_not_discarded` |
 | **SPINE-4** | Authenticity uses no chain, token or on-chain mechanism | enforced | [README.md](README.md) | `test_chain_detects_tampering` |
 | **SPINE-5** | Document order lives here and nowhere else | **unmet** | [reading-guide.md](reading-guide.md) | — |
-| **SPINE-6** | Superseded stays, historical is fenced, neither is deleted | **unmet** | [reading-guide.md](reading-guide.md) | — |
+| **SPINE-6** | Superseded stays; closed-phase history is kept on a tag | **unmet** | [reading-guide.md](reading-guide.md) | — |
 | **SPINE-7** | The eval harness ships before the first user who is not the author | enforced *(exception)* | [implementation-roadmap.md](implementation-roadmap.md) | `test_the_refusal_rate_is_measured_over_the_answers_a_person_got` |
 | **SPINE-8** | The trust trial runs alongside breadth, never in front of it | untestable | [implementation-roadmap.md](implementation-roadmap.md) | — |
 | **SPINE-9** | The phases past the product are gated on earned trust, not on a calendar | untestable | [implementation-roadmap.md](implementation-roadmap.md) | — |
@@ -750,7 +750,7 @@ not been. Grouped by why the gap exists.
 | **PROJ-57** | the forecast ledger | unmet | [orionviva-transaction-intelligence-spec.md](orionviva-transaction-intelligence-spec.md) |
 | **PROJ-58** | a search-enabled call is a separate, quarantined path | unmet | [orionviva-transaction-intelligence-spec.md](orionviva-transaction-intelligence-spec.md) |
 | **SPINE-5** | Document order lives here and nowhere else | unmet | [reading-guide.md](reading-guide.md) |
-| **SPINE-6** | Superseded stays, historical is fenced, neither is deleted | unmet | [reading-guide.md](reading-guide.md) |
+| **SPINE-6** | Superseded stays; closed-phase history is kept on a tag | unmet | [reading-guide.md](reading-guide.md) |
 | **SPINE-10** | A one-way door gets an ADR before product code exists | unmet | [decisions/README.md](decisions/README.md) |
 | **SPINE-11** | A row in the index states a decision, never that it is built | unmet | [decisions/README.md](decisions/README.md) |
 | **SPINE-12** | An invariant joins the checklist by deliberate decision | unmet | [design-invariants.md](design-invariants.md) |
