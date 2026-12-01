@@ -53,6 +53,19 @@ in [the theory series](https://orionviva.com/writing.html).
 [build log](https://orionviva.com/writing.html#build-log) and this repo's commits.
 See [ROADMAP.md](./ROADMAP.md).
 
+## What works today
+
+On this tree, a person can:
+
+- Create an encrypted local vault and open it from the desktop app, or from a browser on the same computer while the app is running.
+- Add statements the registry can read: checking, savings, credit card, pay stub, brokerage (including retirement-statement aliases), mortgage, refinance settlement, term deposit, and property-tax receipt. An unrecognized type is parked, not guessed.
+- See a net-worth curve, linked transfers, spending, quiet findings, and a thirty-day known remainder, each carrying grade, coverage, and evidence.
+- Correct a movement's category, treatment, tags, or transfer from Activity; set a question aside; and keep a save-up plan separate from reserved funds until an exact proposal is confirmed.
+- Ask a reviewed question and get a cited answer computed from the books. Savings, loan-payoff, and cash-flow scenarios stay hypothetical.
+- Export and restore an encrypted backup, and view a saved original locally.
+
+Bank aggregation, a general irreversible action, external anchoring, and a signed-installer beta invitation are not part of this build. Configuring a model is optional; admitting that model for release is a separate gate from the deterministic tests.
+
 ## Start here
 
 The product uses a Tauri desktop application backed by a packaged Python

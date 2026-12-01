@@ -4,8 +4,8 @@
 **Rules:** none
 
 The ordered desktop build run is complete. Its numbered plan and inherited-error
-register are preserved as
-[a historical record](archived/the-work-order-before-live-desktop.md).
+register are preserved on the git tag `archive/2026-11` at
+`docs/archived/the-work-order-before-live-desktop.md`.
 
 Use these current documents instead:
 

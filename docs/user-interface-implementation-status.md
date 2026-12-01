@@ -5,8 +5,8 @@
 
 This is the checked current-state counterpart to
 [User Interface Architecture and Delivery](user-interface-architecture-and-delivery.md).
-The earlier pre-bridge measurement is preserved in
-[the archive](archived/user-interface-implementation-status-before-live-desktop.md).
+The earlier pre-bridge measurement is preserved on the git tag `archive/2026-11`
+at `docs/archived/user-interface-implementation-status-before-live-desktop.md`.
 
 ## Rules
 
@@ -41,9 +41,9 @@ supervised engine. It includes production browser assets, page-bound session
 admission, vault-generation checks, revocation, progress polling and native
 file/folder selection. It is source implementation, not a claim that an older
 published installer contains it. Native lifecycle/dialog/credential and signed-
-installer checks remain separate from browser functional evidence. Browser
-coverage uses the owner-approved default policy in WORKFLOW.md; platform and
-browser combinations without explicit run evidence remain unverified.
+installer checks remain separate from browser functional evidence. Platform
+and browser combinations without explicit run evidence remain unverified.
+Agent work follows [AGENTS.md](../AGENTS.md).
 
 The installed-app path is a React/Vite interface inside Tauri, backed by the
 packaged Python sidecar. The desktop consumes every operation the sidecar

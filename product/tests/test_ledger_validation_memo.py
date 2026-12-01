@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from viva.ingest import instrument_contracts as c
+from viva.domain import instrument_contracts as c
 from viva.investment import payroll
 from viva.ledger import EventStore, Ledger
 from viva.ledger.events import account_opened

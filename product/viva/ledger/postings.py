@@ -23,6 +23,11 @@ from decimal import Decimal
 
 from vivacore.verify.arithmetic import CheckResult, check_sum
 
+from ..domain.brokerage_kinds import (
+    BROKERAGE_ACTIVITY_KINDS,
+    BROKERAGE_CASH_IN,
+    BROKERAGE_CASH_OUT,
+)
 from .events import (MAJOR_ASSET, MAJOR_EXPENSE, MAJOR_INCOME, MAJOR_LIABILITY,
                      UNVERIFIED, VERIFIED, Event, Posting, transaction_recorded)
 
@@ -101,12 +106,6 @@ INCOME_INTEREST = "Income:Interest"
 INCOME_CAPITAL_GAINS = "Income:CapitalGains"   # REALIZED gain on a sell (a tax event)
 EXPENSE_FEES = "Expenses:Fees"
 ASSET_INVESTMENTS = "Assets:Investments"       # invested capital at cost (buys − sold basis)
-
-# Signed cash effect of each activity kind (+ money into the account's cash).
-BROKERAGE_CASH_IN = frozenset({"contribution", "dividend", "interest", "sell"})
-BROKERAGE_CASH_OUT = frozenset({"withdrawal", "fee", "buy"})
-BROKERAGE_ACTIVITY_KINDS = BROKERAGE_CASH_IN | BROKERAGE_CASH_OUT
-
 
 def brokerage_cash_effect(kind: str, amount: Decimal | str) -> Decimal:
     """The signed effect of one activity on the account's cash (+ in, − out)."""

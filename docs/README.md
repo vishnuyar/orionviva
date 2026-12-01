@@ -13,7 +13,7 @@
 **Test:** product/tests/test_docs_track_the_code.py::test_a_document_names_no_date
 
 1. No document under `docs/` names a date — not a "last updated", not an amendment date, not an "as of".
-2. `docs/decisions/` keeps each ADR's decision date and status line, because an ADR records a moment on purpose, and `docs/archived/` is dated by nature. Both are exempt by where they sit rather than by being listed.
+2. `docs/decisions/` keeps each ADR's decision date and status line, because an ADR records a moment on purpose, and `docs/history/` is dated by nature. Both are exempt by where they sit rather than by being listed. Closed-phase audits are not in this tree; they remain on the git tag `archive/2026-11`.
 3. A date inside a citation's URL is not the document naming one.
 
 ### SPINE-13 — A document declares the rules it defines
@@ -80,4 +80,4 @@ The ground rules are restated here so they are never out of sight: every extract
 - The unchecked half of the document format — a **State:** header, assertions in the present tense, the argument under *Why* — is a convention nothing decided and nothing checks. It owes no ADR: SPINE-10 reserves those for one-way doors, and a documentation format is reversed by a script. Whether the rest is worth checking, or is better left a judgement, is open.
 - Whether a rule cites the invariant it *should* cite is a judgement no test can make (SPINE-2, untestable). SPINE-14 holds the falsifiable half — every citation resolves — and the rest is review. The header line this replaced could not be wrong at all, which is why it went.
 - [rules.md](rules.md) is still written by hand, but no longer unheld: `test_docs_track_the_code.py` parses every `### <id> — <name>` block and holds the index to it — membership, state, the no-test lists, and each state against the evidence it cites. What stays unheld is the prose around the tables: the counts under each list heading, and the contradictions table's own rows.
-- Whether the archived banner and the superseded marker should also be machine-checked, given that both are load-bearing for a reader deciding whether a document describes the present.
+- Whether the superseded marker should also be machine-checked, given that it is load-bearing for a reader deciding whether a document describes the present. Closed-phase audits are no longer in this tree; they remain on the git tag `archive/2026-11`.

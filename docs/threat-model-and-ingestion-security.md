@@ -201,9 +201,10 @@ is repaired in exactly one file.
 
 That is the narrow argument about the **model call adapters**. The separate and
 larger argument for a hand-rolled tool loop over an agent SDK — about the
-**agent harness** — is in
-[agent-and-model-landscape.md](archived/agent-and-model-landscape.md). The two
-are related and are not the same claim.
+**agent harness** — is preserved on the git tag `archive/2026-11` at
+`docs/archived/agent-and-model-landscape.md`. The conclusion that survived is
+that models are commodities and memory of the user is the moat. The two
+arguments are related and are not the same claim.
 
 ## Open
 

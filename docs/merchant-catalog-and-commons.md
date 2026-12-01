@@ -202,8 +202,8 @@ it under.
 ## Structural recognition qualification — Director authority
 
 The bounded processor-only insufficiency qualification to MER-42 and MER-48
-has independent Director approval under WORKFLOW’s delegated Checkpoint 1
-warrant. A parsed conduit left after distinguishing evidence was
+has independent Director approval under the delegated warrant then in
+force. A parsed conduit left after distinguishing evidence was
 discarded is not merchant identity. Differing unresolved descriptors remain
 separate within their account through a private, derived grouping distinction;
 that distinction never becomes an alias, catalog key, prompt or export. This

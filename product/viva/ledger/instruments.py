@@ -5,13 +5,9 @@ stop contributing derived effects; family declarations remain fail-closed.
 """
 from __future__ import annotations
 
-import types
 from dataclasses import dataclass, fields, is_dataclass
-from decimal import Decimal
-from enum import Enum
-from functools import lru_cache
-from typing import Union, get_args, get_origin, get_type_hints
 
+from ..domain.instrument_codec import _storage_fields, decode, encode
 from .events import Event, Provenance
 
 
@@ -35,80 +31,16 @@ class AccountRestriction:
             raise ValueError("invalid closed account restriction")
 
 
-def encode(value):
-    """Canonical storage data from a typed value, never a model JSON bag."""
-    if is_dataclass(value):
-        return {field.name: encode(getattr(value, field.name)) for field in fields(value)}
-    if isinstance(value, Enum):
-        return value.value
-    if isinstance(value, Decimal):
-        if not value.is_finite():
-            raise ValueError("nonfinite instrument value")
-        return str(value)
-    if type(value) is tuple:
-        return [encode(item) for item in value]
-    if value is None or type(value) in {str, int, bool}:
-        return value
-    raise ValueError("value is outside the instrument storage contract")
-
-
-@lru_cache(maxsize=None)
-def _storage_fields(target):
-    return fields(target), get_type_hints(target)
-
-
-def decode(value, target):
-    """Closed typed-storage decoder; model proposals use instrument_parser."""
-    from ..ingest.instrument_contracts import ContractError
-    origin, args = get_origin(target), get_args(target)
-    if origin in (Union, types.UnionType):
-        options = [option for option in args if (value is None) == (option is type(None))]
-        if value is None and type(None) in options:
-            return None
-        if len(options) != 1:
-            raise ContractError("ambiguous storage union")
-        return decode(value, options[0])
-    if origin is tuple:
-        if type(value) is not list or len(value) > 1000:
-            raise ContractError("invalid stored instrument rows")
-        return tuple(decode(item, args[0]) for item in value)
-    if target is Decimal:
-        if type(value) is not str:
-            raise ContractError("stored Decimal must be text")
-        try:
-            result = Decimal(value)
-        except Exception:
-            raise ContractError("invalid stored Decimal") from None
-        if not result.is_finite():
-            raise ContractError("stored Decimal must be finite")
-        return result
-    if isinstance(target, type) and issubclass(target, Enum):
-        if type(value) is not str:
-            raise ContractError("invalid stored enum")
-        try:
-            return target(value)
-        except ValueError:
-            raise ContractError("unknown stored enum") from None
-    if is_dataclass(target):
-        fs, hints = _storage_fields(target)
-        if type(value) is not dict or set(value) != {field.name for field in fs}:
-            raise ContractError("stored object has missing or extra fields")
-        return target(**{name: decode(item, hints[name]) for name, item in value.items()})
-    if type(value) is not target:
-        raise ContractError("stored scalar has the wrong type")
-    return value
-
-
 def encode_change(change):
-    from ..ingest.instrument_observations import ObservationChange
+    from ..domain.instrument_observations import ObservationChange
     if type(change) is not ObservationChange:
         raise ValueError("typed observation change required")
     return encode(change)
 
 
 def decode_change(value):
-    from ..ingest.instrument_observations import ObservationChange, ObservationKind, PAYLOADS
-    from ..ingest.instrument_contracts import ContractError
+    from ..domain.instrument_observations import ObservationChange, ObservationKind, PAYLOADS
+    from ..domain.instrument_contracts import ContractError
     if type(value) is not dict:
         raise ContractError("stored observation must be an object")
     expected = {field.name for field in fields(ObservationChange)}
@@ -131,18 +63,18 @@ def observation_event(change):
 
 
 def family_event(account_id, family, dated, source):
-    from ..ingest.instrument_contracts import Source
+    from ..domain.instrument_contracts import Source
     if (type(account_id) is not str or not account_id.strip()
             or family not in {"term_deposit", "escrow"} or type(source) is not Source):
         raise ValueError("explicit sourced instrument family required")
-    from ..ingest.instrument_contracts import SourcedDate
+    from ..domain.instrument_contracts import SourcedDate
     SourcedDate(dated, source)
     return Event("InstrumentFamilyDeclared", dated,
                  {"account_id": account_id, "family": family}, Provenance(source.doc_id, source.page))
 
 
 def fold_change(history, event):
-    from ..ingest.instrument_observations import Operation, validate_transition
+    from ..domain.instrument_observations import Operation, validate_transition
     change = decode_change(event.body.get("record"))
     if (event.provenance.doc_id != change.source.doc_id or event.provenance.page != change.source.page
             or event.occurred_at != change.effective.value or set(event.body) != {"record"}):
@@ -162,7 +94,7 @@ def fold_change(history, event):
 
 
 def current_observations(history):
-    from ..ingest.instrument_observations import Operation
+    from ..domain.instrument_observations import Operation
     return {key: value for key, value in history.items()
             if not value["superseded"] and value["change"].operation != Operation.RETRACT}
 
@@ -180,7 +112,7 @@ def visible_events(events, as_of=None):
     cash={event.event_id:event for event in events if event.event_type=='TransactionRecorded'}
     for event in events:
         if event.event_type=='InstrumentKnownPaymentAllocated':
-            from ..ingest.mortgage_known_allocation import known_allocation_from_event, body_digest, source_conflicted
+            from .mortgage_known_allocation import known_allocation_from_event, body_digest, source_conflicted
             allocation=known_allocation_from_event(event)
             receipt=allocation.receipt
             reading=reads.get(allocation.payment.reference.source.doc_id)
@@ -201,7 +133,7 @@ def visible_events(events, as_of=None):
 
 def account_restrictions(core):
     """An explicit instrument family remains restricted even without valid terms."""
-    from ..ingest.instrument_observations import ObservationKind
+    from ..domain.instrument_observations import ObservationKind
     out = {}
     observations = current_observations(getattr(core, "_instrument_observations", {}))
     families = getattr(core, "_instrument_families", {})
@@ -230,7 +162,7 @@ def account_restrictions(core):
 
 
 def _sources(value):
-    from ..ingest.instrument_contracts import Source
+    from ..domain.instrument_contracts import Source
     if type(value) is Source:
         return {value.doc_id}
     if is_dataclass(value):
@@ -242,7 +174,7 @@ def _sources(value):
 
 def append_change(ledger, change, effects=()):
     """Validate against the locked canonical frontier, never a caller cache."""
-    from ..ingest.instrument_observations import validate_transition
+    from ..domain.instrument_observations import validate_transition
     from .events import postings_of
     from .postings import transaction_balances
     if type(effects) is not tuple:
@@ -286,7 +218,7 @@ def observations_as_of(history, as_of):
 
 
 def reference_event(account_id, reference, dated, source, *, scope="account", identity_page_count=None):
-    from ..ingest.instrument_contracts import Source, SourcedDate
+    from ..domain.instrument_contracts import Source, SourcedDate
     if (type(account_id) is not str or not account_id.strip()
             or type(reference) is not str or not reference.strip()
             or scope not in {"account", "continuous_escrow"} or type(source) is not Source):

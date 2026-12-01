@@ -79,7 +79,7 @@ def document_types_of(core: ProjectionCore, account: str) -> set:
     st = core._acct.get(account)
     if st is None or not st.doc_ids:
         return set()
-    from ...ingest.registry import profile_for
+    from ...domain.registry import profile_for
     # The store itself, not a copy: this is called once per account.
     from .coverage import captured_docs
     seen = captured_docs(core)

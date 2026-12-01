@@ -77,9 +77,9 @@ moments from different runs into one pass.
 
 ## Browser-first policy
 
-The owner approved browser-default acceptance on 2026-09-21. Future scenarios
-follow [WORKFLOW.md](../WORKFLOW.md): shared behavior runs through the browser;
-only native-specific behavior requires desktop execution. Existing references
+The owner approved browser-default acceptance on 2026-09-21. Shared behavior
+runs through the browser; only native-specific behavior requires desktop
+execution. Existing references
 to launching or restarting the application mean restarting its local host and
 reopening the browser for shared journeys. Credential-store, file-dialog and
 installation assertions retain their native-boundary checks. Never count a

@@ -7,8 +7,8 @@ count from the document's own structure, the tool count by building the
 registry. Nothing is enumerated here — no list of documents, no list of
 families, no expected numbers.
 
-Markdown under a directory named `archived` is out of scope: an archived
-document naming an old version is correct.
+Markdown under a directory named `archived` or `history` is out of scope: a
+historical document naming an old version is correct.
 
 Out of reach, and named so the coverage is not read as wider than it is: any
 file `.gitignore` excludes, since no test running in this repo can open one; a
@@ -34,9 +34,9 @@ from vivacore import versions
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
-# A directory whose contents are history by construction. An archived document
-# naming an old version is correct, not stale.
-_HISTORICAL = {"archived", ".git", "node_modules", "__pycache__", "_to_delete"}
+# A directory whose contents are history by construction. An archived or
+# history document naming an old version is correct, not stale.
+_HISTORICAL = {"archived", "history", ".git", "node_modules", "__pycache__", "_to_delete"}
 
 
 @functools.cache
@@ -603,10 +603,11 @@ _A_DATE = re.compile(
     r"|\b(?:Refined|Amended|Superseded|Ruled|Decided|Added|Corrected)\s+\d{4}\b"
     r"|\bas of\s+\d{4}\b", re.I)
 
-# Two directories are dated on purpose: an ADR records reasoning at a moment,
-# and an archived document is a historical record. Everything else is present
-# tense, and derives its own exemption from where it sits rather than a list.
-_DATED_BY_DESIGN = {"decisions", "archived"}
+# Directories dated on purpose: an ADR records reasoning at a moment, and an
+# archived or history document is a historical record. Everything else is
+# present tense, and derives its own exemption from where it sits rather than
+# a list.
+_DATED_BY_DESIGN = {"decisions", "archived", "history"}
 
 
 def _document_header(path: pathlib.Path) -> str:
@@ -622,9 +623,9 @@ def test_a_document_names_no_date():
     A dated document invites the next writer to append rather than revise, and
     an appended document is a stack of amendments a reader must replay before
     they can find today's rule. Every document in this folder accreted exactly
-    that way once. `docs/decisions/` and `docs/archived/` are exempt by where
-    they sit: an ADR records a moment on purpose, and an archived document is
-    history by construction.
+    that way once. `docs/decisions/` and `docs/history/` are exempt by where
+    they sit: an ADR records a moment on purpose, and a history document is
+    dated by nature. `docs/archived/` stays exempt if that directory is present.
     """
     dated = []
     for path in _files(".md", REPO / "docs"):

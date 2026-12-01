@@ -60,7 +60,7 @@ class AcceptedInvestmentSources:
             if not document or document != event.provenance.doc_id:
                 return
             if "acquisition" in body:
-                from ...sample.curation import decode_retained_input
+                from ...domain.curated_reading import decode_retained_input
                 text = decode_retained_input(body)
             else:
                 text = body.get("response_text", "")
@@ -79,7 +79,7 @@ class AcceptedInvestmentSources:
         source = self.reads.get(document)
         if state.kind != "investment" or document not in self.captures or source is None:
             return
-        from ...ingest.brokerage import from_brokerage_json, resolve_sweep_cash, _find_json
+        from ..brokerage import from_brokerage_json, resolve_sweep_cash, _find_json
         from vivacore.verify.arithmetic import check_brokerage_identity
         read_id, read_digest, text, locale, source_currency, descriptor, has_descriptor = source
         import json

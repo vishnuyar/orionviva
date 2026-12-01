@@ -150,8 +150,16 @@ def test_sidecar_delivers_exact_sources_authenticated_by_runtime_admission(monke
     expected.update({relative: ROOT / ('product/' + relative) for relative in (
         'viva/answer_program/selected_balances.py', 'viva/tools/account_balances.py', 'viva/ledger/ledger.py')})
     expected.update({relative: ROOT / ("product/" + relative) for relative in ('viva/ingest/cash_source_pages.py', 'viva/ledger/projection/investment_snapshots.py', 'viva/read_store/investment_bindings.py')})
-    assert len(expected) == len(set(expected.values())) == 163
-    assert len([source for source, _destination in data if Path(source).suffix == '.py']) == len(bundled) == 163
+    expected.update({relative: ROOT / ("product/" + relative) for relative in (
+        'viva/domain/__init__.py', 'viva/domain/apr_context_contracts.py',
+        'viva/domain/brokerage_kinds.py', 'viva/domain/curated_reading.py',
+        'viva/domain/instrument_codec.py', 'viva/domain/instrument_contracts.py',
+        'viva/domain/instrument_observations.py', 'viva/domain/instrument_parser.py',
+        'viva/domain/registry.py', 'viva/domain/statement_period.py',
+        'viva/ledger/brokerage.py', 'viva/ledger/instrument_effects.py',
+        'viva/ledger/mortgage_known_allocation.py')})
+    assert len(expected) == len(set(expected.values())) == 176
+    assert len([source for source, _destination in data if Path(source).suffix == '.py']) == len(bundled) == 176
     assert bundled.keys() == expected.keys()
     for name, path in expected.items():
         assert bundled[name] == path.read_bytes(), name
