@@ -35,7 +35,7 @@ def roots(product_arg: str | None, acceptance_arg: str | None) -> tuple[Path, Pa
         "ORIONVIVA_ACCEPTANCE_ROOT", product.parent / "orionviva-acceptance"
     )).resolve()
     for root, required in (
-        (product, (".git", "WORKFLOW.md", "acceptance/scenarios")),
+        (product, (".git", "AGENTS.md", "acceptance/scenarios")),
         (acceptance, (".git", "package.json", "bin/evaluator.mjs", "packs/orionviva/product.json")),
     ):
         missing = [name for name in required if not (root / name).exists()]
