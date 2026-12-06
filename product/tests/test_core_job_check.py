@@ -89,6 +89,7 @@ def test_statements_render_the_truth_file_closings(tmp_path):
     for account, path in zip(truth["accounts"], paths):
         text = "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
         assert f"{Decimal(account['closing']):,.2f}" in text
+        assert "02/01/2026" in text and "02/28/2026" in text
         assert account["last4"] in text
         assert "synthetic test document" in text
         assert len(PdfReader(path).pages) == 1

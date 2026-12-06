@@ -85,6 +85,7 @@ def _render_card(page, path: Path, account: dict, truth: dict) -> None:
         HOLDER, *ADDRESS, "",
         f"Account Number   {account['number']}",
         f"Source account reference   {account['last4']}",
+        f"Statement Period   {page.us(start)} – {page.us(end)}",
         f"Statement Closing Date   {page.us(end)}",
         "A balance shown as a positive figure is an amount you owe.",
         "This statement is a synthetic test document. No real account exists.",
