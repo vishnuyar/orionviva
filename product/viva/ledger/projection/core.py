@@ -276,8 +276,18 @@ class ProjectionCore:
         return state
 
     def _apply(self, event: Event) -> None:
-        et = event.event_type
-        did = event.provenance.doc_id
+        """Fold one event into projection state, by its type."""
+        self._record_instrument_effect(event)
+        handler = self._APPLY_BY_EVENT.get(event.event_type)
+        if handler is not None:
+            handler(self, event)
+
+    def _record_instrument_effect(self, event: Event) -> None:
+        """Remember an instrument-effect identity before the type fold.
+
+        Every event is checked, including a type this projection does not
+        fold. A repeated identity is refused.
+        """
         effect_key = event.body.get("instrument_effect_key", event.body.get("instrument_declaration_key"))
         if effect_key is not None:
             if type(effect_key) is not str or not effect_key:
@@ -287,631 +297,676 @@ class ProjectionCore:
             self._instrument_effect_keys.add(effect_key)
             self._instrument_effect_records[effect_key] = event
 
-        if et == "FinancialAccountReferenceObserved":
-            from ..instruments import reference_event
-            from ...domain.instrument_contracts import Source
-            reference_event(event.body.get("account_id"), event.body.get("reference"), event.occurred_at,
-                            Source(did, event.provenance.page), scope=event.body.get("scope"),
-                            identity_page_count=event.body.get("identity_page_count"))
-            if set(event.body) - {"account_id", "reference", "scope", "instrument_declaration_key", "identity_page_count"}:
-                raise ValueError("unknown source-reference fields")
-            self._instrument_account_refs.setdefault(event.body["account_id"], []).append({
-                "reference": event.body["reference"], "scope": event.body["scope"], "doc_id": did,
-                "page": event.provenance.page, "identity_page_count": event.body.get("identity_page_count")})
+    def _apply_financial_account_reference_observed(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        from ..instruments import reference_event
+        from ...domain.instrument_contracts import Source
+        reference_event(event.body.get("account_id"), event.body.get("reference"), event.occurred_at,
+                        Source(did, event.provenance.page), scope=event.body.get("scope"),
+                        identity_page_count=event.body.get("identity_page_count"))
+        if set(event.body) - {"account_id", "reference", "scope", "instrument_declaration_key", "identity_page_count"}:
+            raise ValueError("unknown source-reference fields")
+        self._instrument_account_refs.setdefault(event.body["account_id"], []).append({
+            "reference": event.body["reference"], "scope": event.body["scope"], "doc_id": did,
+            "page": event.provenance.page, "identity_page_count": event.body.get("identity_page_count")})
 
-        elif et == "InstrumentFamilyDeclared":
-            from ..instruments import family_event
-            from ...domain.instrument_contracts import Source
-            family_event(event.body.get("account_id"), event.body.get("family"), event.occurred_at, Source(did, event.provenance.page))
-            if set(event.body) - {"account_id", "family", "instrument_declaration_key"}:
-                raise ValueError("instrument family declaration has unknown fields")
-            self._instrument_families.setdefault(event.body["account_id"], []).append({
-                "family": event.body["family"], "event_id": event.event_id, "doc_id": did, "effective": event.occurred_at})
+    def _apply_instrument_family_declared(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        from ..instruments import family_event
+        from ...domain.instrument_contracts import Source
+        family_event(event.body.get("account_id"), event.body.get("family"), event.occurred_at, Source(did, event.provenance.page))
+        if set(event.body) - {"account_id", "family", "instrument_declaration_key"}:
+            raise ValueError("instrument family declaration has unknown fields")
+        self._instrument_families.setdefault(event.body["account_id"], []).append({
+            "family": event.body["family"], "event_id": event.event_id, "doc_id": did, "effective": event.occurred_at})
 
-        elif et == "InstrumentObservationRecorded":
-            from ..instruments import fold_change
-            from ..instruments import decode_change
-            change = decode_change(event.body.get("record"))
-            if change.observation_id not in self._instrument_observations:
-                fold_change(self._instrument_observations, event)
-            from ..mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
-            for key,allocation in tuple(self._instrument_allocations.items()):
-                if type(allocation) is KnownPaymentAllocation:
-                    try:
-                        validate_core_binding(allocation,self)
-                    except ValueError:
-                        del self._instrument_allocations[key]
-
-        elif et in {"InstrumentPaymentAllocated", "InstrumentKnownPaymentAllocated"}:
-            from ..instrument_effects import allocation_from_event
-            from ..mortgage_known_allocation import known_allocation_from_event
-            allocation = known_allocation_from_event(event) if et == "InstrumentKnownPaymentAllocated" else allocation_from_event(event)
-            if et == "InstrumentKnownPaymentAllocated":
-                from ..mortgage_known_allocation import validate_source_binding, validate_core_binding
-                validate_source_binding(allocation, self._instrument_observations,
-                    self._instrument_cash_dependencies.get(allocation.receipt.cash_event_id),
-                    self._instrument_source_reads.get(allocation.payment.reference.source.doc_id))
-                validate_core_binding(allocation,self)
-            prior = self._instrument_allocations.get(allocation.movement_key)
-            if prior is not None and prior != allocation:
-                raise ValueError("conflicting live payment allocations")
-            self._instrument_allocations[allocation.movement_key] = allocation
-
-        elif et == "InstrumentComponentStateRecorded":
-            from ..instrument_effects import component_state_from_event
-            state = component_state_from_event(event)
-            self._instrument_component_states[state.observation_id] = state
-
-        elif et == "AccountOpened":
-            account = event.body["account_id"]
-            self._account_open_counts[account] = self._account_open_counts.get(account, 0) + 1
-            st = self._state(account)
-            st.seen = True
-            st.kind = event.body.get("kind", "")
-            st.currency = event.body.get("currency", "")
-            st.name = event.body.get("name", "")
-            st.institution = event.body.get("institution", "")
-            st.number = event.body.get("account_number", "")
-            st.names = list(event.body.get("account_names", []))
-            # An absent `origin` reads as `issued`: an event written before the
-            # field existed came from a document.
-            st.origin = event.body.get("origin", ISSUED)
-            st.jurisdiction = event.body.get("jurisdiction", "")
-            st.opened_at = st.opened_at or event.occurred_at
-            if did:
-                st.doc_ids.add(did)
-            self._own_tokens_cache = None      # a new account changes the index
-            # Which grammar reads an account's descriptors follows from its
-            # institution and kind, so learning either re-keys its merchants.
-            self._mkeys, self._mkeys_of = None, {}
-
-        elif et == "AccountIdentityObserved":
-            account = event.body["account_id"]
-            st = self._state(account)
-            observed_number = event.body.get("account_number", "")
-            # Only genuine full-number evidence can strengthen the stored
-            # identity. A mask exposing many digits is still partial evidence.
-            if (usable_full_number(observed_number)
-                    and not usable_full_number(st.number)):
-                st.number = observed_number
-            st.institution = st.institution or event.body.get("institution", "")
-            for name in event.body.get("account_names", []):
-                if name and name not in st.names:
-                    st.names.append(name)
-            if did:
-                st.doc_ids.add(did)
-            self._own_tokens_cache = None
-            self._mkeys, self._mkeys_of = None, {}
-
-        elif et == "OpeningBalanceObserved":
-            acct = event.body["account_id"]
-            amount = Decimal(event.body["amount"])
-            st = self._state(acct)
-            st.seen = True
-            if did:
-                st.doc_ids.add(did)
-            if did:
-                self._posted.add(did)
-            # Keep the EARLIEST opening; it is injected once at query time, so a
-            # backfilled older statement re-seats it rather than adding a seed.
-            if st.opening is None or event.occurred_at < st.opening_date:
-                st.opening = amount
-                st.opening_date = event.occurred_at
-                st.opening_prov = event.provenance
-
-        elif et == "ModelExtractionResponseRecorded":
-            body = event.body
-            key = tuple(body.get(field) for field in ('doc_id', 'extraction_id', 'phase', 'phase_attempt'))
-            self._classification_responses.setdefault(key, []).append(event)
-
-        elif et == "DocumentCaptured":
-            self._captured[event.body["doc_id"]] = event.body.get("doc_type", "")
-            self._capture_event_ids[event.body['doc_id']] = event.event_id
-            self._captured_names[event.body["doc_id"]] = event.body.get(
-                "filename", "")
-
-        elif et == "ReadRecorded":
-            from .coverage import classified_claim
-            key = tuple(event.body.get(field) for field in ('doc_id', 'extraction_id', 'phase', 'phase_attempt'))
-            claim = classified_claim(event, self._classification_responses.get(key, ()))
-            if claim is not None:
-                self._classified_types.setdefault(event.body['doc_id'], {})[event.event_id] = claim
-            if event.body.get('phase','extract')=='extract' and event.body.get('doc_id'):
-                self._instrument_source_reads[event.body['doc_id']]=event
-            from ...acquisition import local_read
-            if local_read(event.body):
-                self._acquisitions[event.body["doc_id"]] = dict(event.body["acquisition"])
-
-            # The reply a model gave for a document, kept verbatim so a reader
-            # above this layer can recover what the document declared about
-            # itself. Later replies win, so a document re-read after a prompt
-            # change is described by the newer reading. Text only: this layer
-            # parses nothing and knows no document format.
-            doc = event.body.get("doc_id", "")
-            if doc:
-                # That a model was asked is recorded for every phase and
-                # whatever came back; what it said is kept only where the
-                # extract pass parsed. A read that yielded nothing happened.
-                self._read_attempted.add(doc)
-                if (event.body.get("phase", "extract") == "extract"
-                        and event.body.get("parse_ok")):
-                    self._read_parsed.add(doc)
-                    if "acquisition" in event.body:
-                        from ...domain.curated_reading import decode_retained_input
-                        self._replies[doc] = decode_retained_input(event.body)
-                    else:
-                        self._replies[doc] = event.body.get("response_text", "")
-
-        elif et == "StatementHeld":
-            # Legacy activity-reason holds map to the independent activity gate.
-            if event.body.get("reason") == "activity":
-                self._activity_held[event.body["doc_id"]] = event.body
-            else:
-                self._held[event.body["doc_id"]] = event.body
-
-        elif et == "BrokerageActivityHeld":
-            self._activity_held[event.body["doc_id"]] = event.body
-
-        elif et == "BrokerageActivityResolved":
-            self._activity_held.pop(event.body["doc_id"], None)
-
-        elif et == "AccountAliasConfirmed":
-            if event.body.get("learn_signal", True):
-                alias = event.body["alias_key"]
-                self._aliases[alias] = event.body["account_id"]
-                # Absence means a legacy event whose historical broad replay
-                # must remain readable. New events carry all three keys.
-                if any(key in event.body for key in
-                       ("match_names", "match_label", "kind")):
-                    self._alias_evidence[alias] = {
-                        "names": list(event.body.get("match_names") or []),
-                        "label": event.body.get("match_label", ""),
-                        "kind": event.body.get("kind", ""),
-                    }
-                else:
-                    self._alias_evidence.pop(alias, None)
-            doc = event.body.get("doc_id", "")
-            if doc:
-                self._document_account_aliases[doc] = event.body["account_id"]
-
-        elif et == "TransferLinked":
-            pair = frozenset({event.body["a"], event.body["b"]})
-            # `decided_by` only, not the whole evidence dict: the evidence
-            # carries both descriptions verbatim, while the rule's NAME is what
-            # makes a link reviewable and carries nothing personal.
-            self._links[pair] = {"status": "linked", "grade": event.body.get("grade", ""),
-                                 "by": event.body.get("by", ""),
-                                 "decided_by": (event.body.get("evidence")
-                                                or {}).get("decided_by", "")}
-            # A confirmed/auto link resolves any pending suggestion on either leg.
-            self._transfer_suggestions.pop(event.body["a"], None)
-            self._transfer_suggestions.pop(event.body["b"], None)
-
-        elif et == "TransferUnlinked":
-            pair = frozenset({event.body["a"], event.body["b"]})
-            self._links[pair] = {"status": "unlinked"}
-            # A rejection also dismisses any pending suggestion on either leg.
-            self._transfer_suggestions.pop(event.body["a"], None)
-            self._transfer_suggestions.pop(event.body["b"], None)
-
-        elif et == "TransferSuggested":
-            self._transfer_suggestions[event.body["a"]] = event.body
-
-        elif et == "CategoryAssigned":
-            key = event.body["movement_key"]
-            prior = self._categories.get(key)
-            if prior is None:
-                self._categories[key] = event.body
-            else:
-                incoming = dict(event.body)
-                category_prior = prior.get("category_grade", prior.get("grade", ""))
-                category_new = incoming.get(
-                    "category_grade", incoming.get("grade", ""))
-                subcategory_prior = (prior.get(
-                    "subcategory_grade", prior.get("grade", ""))
-                    if prior.get("subcategory") else "")
-                subcategory_new = (incoming.get(
-                    "subcategory_grade", incoming.get("grade", ""))
-                    if incoming.get("subcategory") else "")
-                category_source = (incoming if _grade_rank(category_new)
-                                   >= _grade_rank(category_prior) else prior)
-                subcategory_source = (incoming if _grade_rank(subcategory_new)
-                                      >= _grade_rank(subcategory_prior) else prior)
-                applied = dict(category_source)
-                applied.update({
-                    "subcategory": subcategory_source.get("subcategory", ""),
-                    "subcategory_grade": subcategory_source.get(
-                        "subcategory_grade", subcategory_source.get("grade", "")),
-                    "subcategory_by": subcategory_source.get(
-                        "subcategory_by", subcategory_source.get("by", "")),
-                    "category_grade": category_source.get(
-                        "category_grade", category_source.get("grade", "")),
-                    "category_by": category_source.get(
-                        "category_by", category_source.get("by", "")),
-                })
-                component_grades = [applied["category_grade"],
-                                    applied["subcategory_grade"]]
-                applied["grade"] = min(
-                    component_grades, key=_grade_rank)
-                component_by = {applied["category_by"], applied["subcategory_by"]}
-                applied["by"] = (component_by.pop()
-                                 if len(component_by) == 1 else "mixed")
-                self._categories[key] = applied
-
-        elif et == "AccountingRuleRecorded":
-            self._accounting_rules[event.body["rule_id"]] = dict(event.body)
-
-        elif et == "AccountingRuleApplied":
-            self._accounting_rule_applications.append(dict(event.body))
-
-        elif et == "AccountingCorrectionRecorded":
-            self._accounting_corrections[event.body["correction_id"]] = dict(event.body,
-                _created_open_counts={account: self._account_open_counts.get(account, 0)
-                                      for account in event.body.get("created_accounts", [])})
-
-        elif et == "AccountingCorrectionUndone":
-            self._accounting_rules.pop(event.body.get("rule_id", ""), None)
-            correction = self._accounting_corrections.get(event.body["correction_id"])
-            if correction is not None:
-                correction["undone"] = True
-
-        elif et == "AccountingTreatmentRestored":
-            movement = event.body["movement"]
-            key = (SCOPE_MOVEMENT, movement)
-            if event.body["previous"]:
-                self._rulings[key] = event.body["previous"]
-            else:
-                self._rulings.pop(key, None)
-            if event.body.get("previous_category"):
-                self._categories[movement] = event.body["previous_category"]
-            else:
-                self._categories.pop(movement, None)
-
-        elif et == "RulingRecorded":
-            ruling = dict(event.body)
-            key = (ruling["scope"], ruling["subject"])
-            # The date travels with the ruling: an attribute stated in
-            # September must not change what an earlier point on the net-worth
-            # curve says about itself. Defaults belong to this projection
-            # view; canonical event input must retain its committed bytes.
-            ruling.setdefault("occurred_at", event.occurred_at)
-            prior = self._rulings.get(key)
-            # Same precedence as every other overlay: a verified ruling wins and
-            # is never overwritten by a model's later guess.
-            if prior is None or ruling.get("grade") == VERIFIED or prior.get("grade") != VERIFIED:
-                self._rulings[key] = ruling
-            if ruling["scope"] == SCOPE_ACCOUNT:
-                self._own_tokens_cache = None
-            if ruling["scope"] == SCOPE_ATTRIBUTE:
-                self._attribute_history.append(dict(ruling))
-            # Label aliases are maintained here rather than derived per lookup:
-            # `derived_category` is the funnel every aggregate reads through, so
-            # a per-lookup derivation would rebuild the map on every call.
-            scope = ruling["scope"]
-            if scope in (SCOPE_CATEGORY, SCOPE_TAG) and ruling.get("same_as"):
-                target = (self._category_alias_map if scope == SCOPE_CATEGORY
-                          else self._tag_alias_map)
-                target[ruling["subject"]] = ruling["same_as"]
-                if scope == SCOPE_CATEGORY:
-                    raw_subject = ruling["subject"]
-                    raw_same_as = ruling["same_as"]
-                    subject = subcategory_identity(raw_subject)
-                    same_as = subcategory_identity(raw_same_as)
-                    # A fold whose two sides share one identity is already
-                    # folded, and would be a step from a label to itself.
-                    if subject and same_as and subject != same_as:
-                        # Preserve the raw historical spellings here.  Alias
-                        # resolution normalizes the complete graph at once so
-                        # two raw keys with one identity and different targets
-                        # remain a detectable collision rather than silently
-                        # overwriting each other during projection replay.
-                        self._subcategory_alias_map[raw_subject] = raw_same_as
-
-        elif et == "QuestionDeclined":
-            # Last decline wins; a question re-declined after returning simply
-            # updates its snapshot to the new stake.
-            # The event id travels with the snapshot: a read reporting the
-            # agent's own behaviour cites the record that made it true, the way
-            # a read about money cites a document.
-            self._declined[event.body["question_id"]] = {
-                **event.body, "event_id": event.event_id}
-
-        elif et == "ConversationTurnOpened":
-            turn_id = event.body.get("turn_id", "")
-            if turn_id and turn_id not in self._conversation_turn_index:
-                self._conversation_turn_index[turn_id] = len(
-                    self._conversation_turns)
-                self._conversation_turns.append({
-                    **event.body, "occurred_at": event.occurred_at,
-                    "event_id": event.event_id, "outcome": "stale",
-                    "message": "", "reason": "interrupted",
-                    "answer": {}, "proposal_id": ""})
-
-        elif et == "ConversationTurnSettled":
-            turn_id = event.body.get("turn_id", "")
-            index = self._conversation_turn_index.get(turn_id)
-            if index is not None:
-                self._conversation_turns[index].update({
-                    "outcome": event.body.get("outcome", ""),
-                    "message": event.body.get("message", ""),
-                    "reason": event.body.get("reason", ""),
-                    "answer": dict(event.body.get("answer") or {}),
-                    "proposal_id": event.body.get("proposal_id", ""),
-                    "settled_event_id": event.event_id})
-
-            answer=event.to_dict()["body"].get("answer")
-            if event.body.get("outcome")=="completed" and isinstance(answer,dict) and answer.get("answered") is True and "allocation_selection_manifest" in answer:
-                from ...allocation_continuation import SelectionManifest
+    def _apply_instrument_observation_recorded(self, event: Event) -> None:
+        from ..instruments import fold_change
+        from ..instruments import decode_change
+        change = decode_change(event.body.get("record"))
+        if change.observation_id not in self._instrument_observations:
+            fold_change(self._instrument_observations, event)
+        from ..mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
+        for key,allocation in tuple(self._instrument_allocations.items()):
+            if type(allocation) is KnownPaymentAllocation:
                 try:
-                    records=answer["allocation_selection_manifest"]
-                    if type(records) is not list or not 1<=len(records)<=4:raise ValueError("invalid selection count")
-                    manifests=tuple(SelectionManifest.from_dict(m) for m in records)
-                    key=(turn_id,answer["answer_id"])
-                    if any((m.turn_id,m.answer_id)!=key for m in manifests) or key in self._delivered_allocation_answers:raise ValueError("invalid selection anchor")
-                    self._delivered_allocation_answers[key]=manifests
-                    while len(self._delivered_allocation_answers)>8:self._delivered_allocation_answers.pop(next(iter(self._delivered_allocation_answers)))
-                except (ValueError,TypeError,KeyError):pass
+                    validate_core_binding(allocation,self)
+                except ValueError:
+                    del self._instrument_allocations[key]
 
-        elif et == "ConversationProposalRecorded":
-            proposal_id = event.body.get("proposal_id", "")
-            if proposal_id and proposal_id not in self._conversation_proposals:
-                self._conversation_proposals[proposal_id] = {
-                    **event.body, "occurred_at": event.occurred_at,
-                    "event_id": event.event_id, "status": "open",
-                    "outcome": "proposal", "message": "", "reason": ""}
+    def _apply_instrument_payment_allocated(self, event: Event) -> None:
+        et = event.event_type
+        from ..instrument_effects import allocation_from_event
+        from ..mortgage_known_allocation import known_allocation_from_event
+        allocation = known_allocation_from_event(event) if et == "InstrumentKnownPaymentAllocated" else allocation_from_event(event)
+        if et == "InstrumentKnownPaymentAllocated":
+            from ..mortgage_known_allocation import validate_source_binding, validate_core_binding
+            validate_source_binding(allocation, self._instrument_observations,
+                self._instrument_cash_dependencies.get(allocation.receipt.cash_event_id),
+                self._instrument_source_reads.get(allocation.payment.reference.source.doc_id))
+            validate_core_binding(allocation,self)
+        prior = self._instrument_allocations.get(allocation.movement_key)
+        if prior is not None and prior != allocation:
+            raise ValueError("conflicting live payment allocations")
+        self._instrument_allocations[allocation.movement_key] = allocation
 
-        elif et == "ConversationProposalResolved":
-            proposal_id = event.body.get("proposal_id", "")
-            proposal = self._conversation_proposals.get(proposal_id)
-            if proposal is not None and proposal.get("status") == "open":
-                proposal.update({
-                    "status": "resolved",
-                    "resolution_turn_id": event.body.get("turn_id", ""),
-                    "outcome": event.body.get("outcome", ""),
-                    "message": event.body.get("message", ""),
-                    "reason": event.body.get("reason", ""),
-                    "resolved_event_id": event.event_id})
+    def _apply_instrument_component_state_recorded(self, event: Event) -> None:
+        from ..instrument_effects import component_state_from_event
+        state = component_state_from_event(event)
+        self._instrument_component_states[state.observation_id] = state
 
-        elif et == "GoalCreated":
-            goal_id = event.body.get("goal_id", "")
-            if goal_id and goal_id not in self._goals:
-                self._goals[goal_id] = {
-                    **event.body, "state": "active",
-                    "created_at": event.occurred_at,
-                    "updated_at": event.occurred_at,
-                    "event_ids": [event.event_id],
-                    "reservations": {}, "reservation_history": [],
-                    "issues": []}
+    def _apply_account_opened(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        account = event.body["account_id"]
+        self._account_open_counts[account] = self._account_open_counts.get(account, 0) + 1
+        st = self._state(account)
+        st.seen = True
+        st.kind = event.body.get("kind", "")
+        st.currency = event.body.get("currency", "")
+        st.name = event.body.get("name", "")
+        st.institution = event.body.get("institution", "")
+        st.number = event.body.get("account_number", "")
+        st.names = list(event.body.get("account_names", []))
+        # An absent `origin` reads as `issued`: an event written before the
+        # field existed came from a document.
+        st.origin = event.body.get("origin", ISSUED)
+        st.jurisdiction = event.body.get("jurisdiction", "")
+        st.opened_at = st.opened_at or event.occurred_at
+        if did:
+            st.doc_ids.add(did)
+        self._own_tokens_cache = None      # a new account changes the index
+        # Which grammar reads an account's descriptors follows from its
+        # institution and kind, so learning either re-keys its merchants.
+        self._mkeys, self._mkeys_of = None, {}
 
-        elif et == "GoalTermsChanged":
-            goal_id = event.body.get("goal_id", "")
-            goal = self._goals.get(goal_id)
-            if goal is not None:
-                for key in ("kind", "title", "currency", "target_amount",
-                            "target_date", "monthly_contribution",
-                            "contribution_day", "proposal_id"):
-                    goal[key] = event.body.get(key, "")
-                goal["updated_at"] = event.occurred_at
-                goal["event_ids"].append(event.event_id)
+    def _apply_account_identity_observed(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        account = event.body["account_id"]
+        st = self._state(account)
+        observed_number = event.body.get("account_number", "")
+        # Only genuine full-number evidence can strengthen the stored
+        # identity. A mask exposing many digits is still partial evidence.
+        if (usable_full_number(observed_number)
+                and not usable_full_number(st.number)):
+            st.number = observed_number
+        st.institution = st.institution or event.body.get("institution", "")
+        for name in event.body.get("account_names", []):
+            if name and name not in st.names:
+                st.names.append(name)
+        if did:
+            st.doc_ids.add(did)
+        self._own_tokens_cache = None
+        self._mkeys, self._mkeys_of = None, {}
 
-        elif et in ("GoalFundsReserved", "GoalFundsReleased"):
-            goal_id = event.body.get("goal_id", "")
-            goal = self._goals.get(goal_id)
-            if goal is not None:
-                account_id = event.body.get("account_id", "")
-                amount = Decimal(event.body.get("amount", "0"))
-                direction = Decimal("1") if et == "GoalFundsReserved" else Decimal("-1")
-                before = goal["reservations"].get(account_id, Decimal("0"))
-                applied = amount
-                if direction < 0 and amount > before:
-                    applied = max(before, Decimal("0"))
-                    goal["issues"].append(
-                        f"release_exceeds_reserved:{account_id}:{event.event_id}")
-                goal["reservations"][account_id] = max(
-                    before + direction * applied, Decimal("0"))
-                goal["reservation_history"].append({
-                    **event.body, "kind": "reserved" if direction > 0 else "released",
-                    "applied_amount": str(applied),
-                    "valid": applied == amount,
-                    "occurred_at": event.occurred_at,
-                    "event_id": event.event_id})
-                goal["updated_at"] = event.occurred_at
-                goal["event_ids"].append(event.event_id)
+    def _apply_opening_balance_observed(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        acct = event.body["account_id"]
+        amount = Decimal(event.body["amount"])
+        st = self._state(acct)
+        st.seen = True
+        if did:
+            st.doc_ids.add(did)
+        if did:
+            self._posted.add(did)
+        # Keep the EARLIEST opening; it is injected once at query time, so a
+        # backfilled older statement re-seats it rather than adding a seed.
+        if st.opening is None or event.occurred_at < st.opening_date:
+            st.opening = amount
+            st.opening_date = event.occurred_at
+            st.opening_prov = event.provenance
 
-        elif et == "GoalStateChanged":
-            goal_id = event.body.get("goal_id", "")
-            goal = self._goals.get(goal_id)
-            if goal is not None:
-                goal["state"] = event.body.get("state", goal["state"])
-                goal["proposal_id"] = event.body.get("proposal_id", "")
-                goal["updated_at"] = event.occurred_at
-                goal["event_ids"].append(event.event_id)
+    def _apply_model_extraction_response_recorded(self, event: Event) -> None:
+        body = event.body
+        key = tuple(body.get(field) for field in ('doc_id', 'extraction_id', 'phase', 'phase_attempt'))
+        self._classification_responses.setdefault(key, []).append(event)
 
-        elif et == "GoalProposalRecorded":
-            proposal_id = event.body.get("proposal_id", "")
-            if proposal_id and proposal_id not in self._goal_proposals:
-                self._goal_proposals[proposal_id] = {
-                    **event.body, "occurred_at": event.occurred_at,
-                    "event_id": event.event_id, "status": "open",
-                    "outcome": "proposal", "reason": ""}
+    def _apply_document_captured(self, event: Event) -> None:
+        self._captured[event.body["doc_id"]] = event.body.get("doc_type", "")
+        self._capture_event_ids[event.body['doc_id']] = event.event_id
+        self._captured_names[event.body["doc_id"]] = event.body.get(
+            "filename", "")
 
-        elif et == "GoalProposalResolved":
-            proposal_id = event.body.get("proposal_id", "")
-            proposal = self._goal_proposals.get(proposal_id)
-            if proposal is not None and proposal.get("status") == "open":
-                proposal.update({
-                    "status": "resolved",
-                    "outcome": event.body.get("outcome", ""),
-                    "reason": event.body.get("reason", ""),
-                    "resolved_event_id": event.event_id})
+    def _apply_read_recorded(self, event: Event) -> None:
+        from .coverage import classified_claim
+        key = tuple(event.body.get(field) for field in ('doc_id', 'extraction_id', 'phase', 'phase_attempt'))
+        claim = classified_claim(event, self._classification_responses.get(key, ()))
+        if claim is not None:
+            self._classified_types.setdefault(event.body['doc_id'], {})[event.event_id] = claim
+        if event.body.get('phase','extract')=='extract' and event.body.get('doc_id'):
+            self._instrument_source_reads[event.body['doc_id']]=event
+        from ...acquisition import local_read
+        if local_read(event.body):
+            self._acquisitions[event.body["doc_id"]] = dict(event.body["acquisition"])
 
-        elif et == "FindingSetAside":
-            # Last decision wins. If a finding returns on changed evidence and
-            # is set aside again, this replaces the old snapshot.
-            self._finding_set_asides[event.body["finding_id"]] = {
+        # The reply a model gave for a document, kept verbatim so a reader
+        # above this layer can recover what the document declared about
+        # itself. Later replies win, so a document re-read after a prompt
+        # change is described by the newer reading. Text only: this layer
+        # parses nothing and knows no document format.
+        doc = event.body.get("doc_id", "")
+        if doc:
+            # That a model was asked is recorded for every phase and
+            # whatever came back; what it said is kept only where the
+            # extract pass parsed. A read that yielded nothing happened.
+            self._read_attempted.add(doc)
+            if (event.body.get("phase", "extract") == "extract"
+                    and event.body.get("parse_ok")):
+                self._read_parsed.add(doc)
+                if "acquisition" in event.body:
+                    from ...domain.curated_reading import decode_retained_input
+                    self._replies[doc] = decode_retained_input(event.body)
+                else:
+                    self._replies[doc] = event.body.get("response_text", "")
+
+    def _apply_statement_held(self, event: Event) -> None:
+        if event.body.get("reason") == "activity":
+            self._activity_held[event.body["doc_id"]] = event.body
+        else:
+            self._held[event.body["doc_id"]] = event.body
+
+    def _apply_brokerage_activity_held(self, event: Event) -> None:
+        self._activity_held[event.body["doc_id"]] = event.body
+
+    def _apply_brokerage_activity_resolved(self, event: Event) -> None:
+        self._activity_held.pop(event.body["doc_id"], None)
+
+    def _apply_account_alias_confirmed(self, event: Event) -> None:
+        if event.body.get("learn_signal", True):
+            alias = event.body["alias_key"]
+            self._aliases[alias] = event.body["account_id"]
+            # Absence means a legacy event whose historical broad replay
+            # must remain readable. New events carry all three keys.
+            if any(key in event.body for key in
+                   ("match_names", "match_label", "kind")):
+                self._alias_evidence[alias] = {
+                    "names": list(event.body.get("match_names") or []),
+                    "label": event.body.get("match_label", ""),
+                    "kind": event.body.get("kind", ""),
+                }
+            else:
+                self._alias_evidence.pop(alias, None)
+        doc = event.body.get("doc_id", "")
+        if doc:
+            self._document_account_aliases[doc] = event.body["account_id"]
+
+    def _apply_transfer_linked(self, event: Event) -> None:
+        pair = frozenset({event.body["a"], event.body["b"]})
+        # `decided_by` only, not the whole evidence dict: the evidence
+        # carries both descriptions verbatim, while the rule's NAME is what
+        # makes a link reviewable and carries nothing personal.
+        self._links[pair] = {"status": "linked", "grade": event.body.get("grade", ""),
+                             "by": event.body.get("by", ""),
+                             "decided_by": (event.body.get("evidence")
+                                            or {}).get("decided_by", "")}
+        # A confirmed/auto link resolves any pending suggestion on either leg.
+        self._transfer_suggestions.pop(event.body["a"], None)
+        self._transfer_suggestions.pop(event.body["b"], None)
+
+    def _apply_transfer_unlinked(self, event: Event) -> None:
+        pair = frozenset({event.body["a"], event.body["b"]})
+        self._links[pair] = {"status": "unlinked"}
+        # A rejection also dismisses any pending suggestion on either leg.
+        self._transfer_suggestions.pop(event.body["a"], None)
+        self._transfer_suggestions.pop(event.body["b"], None)
+
+    def _apply_transfer_suggested(self, event: Event) -> None:
+        self._transfer_suggestions[event.body["a"]] = event.body
+
+    def _apply_category_assigned(self, event: Event) -> None:
+        key = event.body["movement_key"]
+        prior = self._categories.get(key)
+        if prior is None:
+            self._categories[key] = event.body
+        else:
+            incoming = dict(event.body)
+            category_prior = prior.get("category_grade", prior.get("grade", ""))
+            category_new = incoming.get(
+                "category_grade", incoming.get("grade", ""))
+            subcategory_prior = (prior.get(
+                "subcategory_grade", prior.get("grade", ""))
+                if prior.get("subcategory") else "")
+            subcategory_new = (incoming.get(
+                "subcategory_grade", incoming.get("grade", ""))
+                if incoming.get("subcategory") else "")
+            category_source = (incoming if _grade_rank(category_new)
+                               >= _grade_rank(category_prior) else prior)
+            subcategory_source = (incoming if _grade_rank(subcategory_new)
+                                  >= _grade_rank(subcategory_prior) else prior)
+            applied = dict(category_source)
+            applied.update({
+                "subcategory": subcategory_source.get("subcategory", ""),
+                "subcategory_grade": subcategory_source.get(
+                    "subcategory_grade", subcategory_source.get("grade", "")),
+                "subcategory_by": subcategory_source.get(
+                    "subcategory_by", subcategory_source.get("by", "")),
+                "category_grade": category_source.get(
+                    "category_grade", category_source.get("grade", "")),
+                "category_by": category_source.get(
+                    "category_by", category_source.get("by", "")),
+            })
+            component_grades = [applied["category_grade"],
+                                applied["subcategory_grade"]]
+            applied["grade"] = min(
+                component_grades, key=_grade_rank)
+            component_by = {applied["category_by"], applied["subcategory_by"]}
+            applied["by"] = (component_by.pop()
+                             if len(component_by) == 1 else "mixed")
+            self._categories[key] = applied
+
+    def _apply_accounting_rule_recorded(self, event: Event) -> None:
+        self._accounting_rules[event.body["rule_id"]] = dict(event.body)
+
+    def _apply_accounting_rule_applied(self, event: Event) -> None:
+        self._accounting_rule_applications.append(dict(event.body))
+
+    def _apply_accounting_correction_recorded(self, event: Event) -> None:
+        self._accounting_corrections[event.body["correction_id"]] = dict(event.body,
+            _created_open_counts={account: self._account_open_counts.get(account, 0)
+                                  for account in event.body.get("created_accounts", [])})
+
+    def _apply_accounting_correction_undone(self, event: Event) -> None:
+        self._accounting_rules.pop(event.body.get("rule_id", ""), None)
+        correction = self._accounting_corrections.get(event.body["correction_id"])
+        if correction is not None:
+            correction["undone"] = True
+
+    def _apply_accounting_treatment_restored(self, event: Event) -> None:
+        movement = event.body["movement"]
+        key = (SCOPE_MOVEMENT, movement)
+        if event.body["previous"]:
+            self._rulings[key] = event.body["previous"]
+        else:
+            self._rulings.pop(key, None)
+        if event.body.get("previous_category"):
+            self._categories[movement] = event.body["previous_category"]
+        else:
+            self._categories.pop(movement, None)
+
+    def _apply_ruling_recorded(self, event: Event) -> None:
+        ruling = dict(event.body)
+        key = (ruling["scope"], ruling["subject"])
+        # The date travels with the ruling: an attribute stated in
+        # September must not change what an earlier point on the net-worth
+        # curve says about itself. Defaults belong to this projection
+        # view; canonical event input must retain its committed bytes.
+        ruling.setdefault("occurred_at", event.occurred_at)
+        prior = self._rulings.get(key)
+        # Same precedence as every other overlay: a verified ruling wins and
+        # is never overwritten by a model's later guess.
+        if prior is None or ruling.get("grade") == VERIFIED or prior.get("grade") != VERIFIED:
+            self._rulings[key] = ruling
+        if ruling["scope"] == SCOPE_ACCOUNT:
+            self._own_tokens_cache = None
+        if ruling["scope"] == SCOPE_ATTRIBUTE:
+            self._attribute_history.append(dict(ruling))
+        # Label aliases are maintained here rather than derived per lookup:
+        # `derived_category` is the funnel every aggregate reads through, so
+        # a per-lookup derivation would rebuild the map on every call.
+        scope = ruling["scope"]
+        if scope in (SCOPE_CATEGORY, SCOPE_TAG) and ruling.get("same_as"):
+            target = (self._category_alias_map if scope == SCOPE_CATEGORY
+                      else self._tag_alias_map)
+            target[ruling["subject"]] = ruling["same_as"]
+            if scope == SCOPE_CATEGORY:
+                raw_subject = ruling["subject"]
+                raw_same_as = ruling["same_as"]
+                subject = subcategory_identity(raw_subject)
+                same_as = subcategory_identity(raw_same_as)
+                # A fold whose two sides share one identity is already
+                # folded, and would be a step from a label to itself.
+                if subject and same_as and subject != same_as:
+                    # Preserve the raw historical spellings here.  Alias
+                    # resolution normalizes the complete graph at once so
+                    # two raw keys with one identity and different targets
+                    # remain a detectable collision rather than silently
+                    # overwriting each other during projection replay.
+                    self._subcategory_alias_map[raw_subject] = raw_same_as
+
+    def _apply_question_declined(self, event: Event) -> None:
+        self._declined[event.body["question_id"]] = {
+            **event.body, "event_id": event.event_id}
+
+    def _apply_conversation_turn_opened(self, event: Event) -> None:
+        turn_id = event.body.get("turn_id", "")
+        if turn_id and turn_id not in self._conversation_turn_index:
+            self._conversation_turn_index[turn_id] = len(
+                self._conversation_turns)
+            self._conversation_turns.append({
                 **event.body, "occurred_at": event.occurred_at,
-                "event_id": event.event_id}
+                "event_id": event.event_id, "outcome": "stale",
+                "message": "", "reason": "interrupted",
+                "answer": {}, "proposal_id": ""})
 
-        elif et == "AgentActed":
-            # Kept in arrival order and never collapsed, so the log answers both
-            # "what is the latest attempt on this target?" (the cooldown) and
-            # "what has the agent been doing?" (the journal).
-            self._agent_log.append({**event.body,
-                                    "occurred_at": event.occurred_at,
-                                    "event_id": event.event_id})
+    def _apply_conversation_turn_settled(self, event: Event) -> None:
+        turn_id = event.body.get("turn_id", "")
+        index = self._conversation_turn_index.get(turn_id)
+        if index is not None:
+            self._conversation_turns[index].update({
+                "outcome": event.body.get("outcome", ""),
+                "message": event.body.get("message", ""),
+                "reason": event.body.get("reason", ""),
+                "answer": dict(event.body.get("answer") or {}),
+                "proposal_id": event.body.get("proposal_id", ""),
+                "settled_event_id": event.event_id})
 
-        elif et in ("MerchantCategorized", "MerchantEnriched"):
-            merchant = event.body["merchant"]
-            prior = self._merchant_categories.get(merchant)
-            # Keep the highest-trust record; a later equal-or-higher grade wins.
-            # MerchantCategorized (category only) and MerchantEnriched (the
-            # richer package-synced record) share this catalog.
-            if prior is None or _grade_rank(event.body.get("grade")) >= _grade_rank(prior.get("grade")):
-                applied = dict(event.body)
-                aliases = set(applied.get("aliases") or ())
-                if prior is not None:
-                    aliases.update(prior.get("aliases") or ())
-                if aliases:
-                    applied["aliases"] = sorted(aliases)
-                self._merchant_categories[merchant] = applied
+        answer=event.to_dict()["body"].get("answer")
+        if event.body.get("outcome")=="completed" and isinstance(answer,dict) and answer.get("answered") is True and "allocation_selection_manifest" in answer:
+            from ...allocation_continuation import SelectionManifest
+            try:
+                records=answer["allocation_selection_manifest"]
+                if type(records) is not list or not 1<=len(records)<=4:raise ValueError("invalid selection count")
+                manifests=tuple(SelectionManifest.from_dict(m) for m in records)
+                key=(turn_id,answer["answer_id"])
+                if any((m.turn_id,m.answer_id)!=key for m in manifests) or key in self._delivered_allocation_answers:raise ValueError("invalid selection anchor")
+                self._delivered_allocation_answers[key]=manifests
+                while len(self._delivered_allocation_answers)>8:self._delivered_allocation_answers.pop(next(iter(self._delivered_allocation_answers)))
+            except (ValueError,TypeError,KeyError):pass
+
+    def _apply_conversation_proposal_recorded(self, event: Event) -> None:
+        proposal_id = event.body.get("proposal_id", "")
+        if proposal_id and proposal_id not in self._conversation_proposals:
+            self._conversation_proposals[proposal_id] = {
+                **event.body, "occurred_at": event.occurred_at,
+                "event_id": event.event_id, "status": "open",
+                "outcome": "proposal", "message": "", "reason": ""}
+
+    def _apply_conversation_proposal_resolved(self, event: Event) -> None:
+        proposal_id = event.body.get("proposal_id", "")
+        proposal = self._conversation_proposals.get(proposal_id)
+        if proposal is not None and proposal.get("status") == "open":
+            proposal.update({
+                "status": "resolved",
+                "resolution_turn_id": event.body.get("turn_id", ""),
+                "outcome": event.body.get("outcome", ""),
+                "message": event.body.get("message", ""),
+                "reason": event.body.get("reason", ""),
+                "resolved_event_id": event.event_id})
+
+    def _apply_goal_created(self, event: Event) -> None:
+        goal_id = event.body.get("goal_id", "")
+        if goal_id and goal_id not in self._goals:
+            self._goals[goal_id] = {
+                **event.body, "state": "active",
+                "created_at": event.occurred_at,
+                "updated_at": event.occurred_at,
+                "event_ids": [event.event_id],
+                "reservations": {}, "reservation_history": [],
+                "issues": []}
+
+    def _apply_goal_terms_changed(self, event: Event) -> None:
+        goal_id = event.body.get("goal_id", "")
+        goal = self._goals.get(goal_id)
+        if goal is not None:
+            for key in ("kind", "title", "currency", "target_amount",
+                        "target_date", "monthly_contribution",
+                        "contribution_day", "proposal_id"):
+                goal[key] = event.body.get(key, "")
+            goal["updated_at"] = event.occurred_at
+            goal["event_ids"].append(event.event_id)
+
+    def _apply_goal_funds(self, event: Event) -> None:
+        et = event.event_type
+        goal_id = event.body.get("goal_id", "")
+        goal = self._goals.get(goal_id)
+        if goal is not None:
+            account_id = event.body.get("account_id", "")
+            amount = Decimal(event.body.get("amount", "0"))
+            direction = Decimal("1") if et == "GoalFundsReserved" else Decimal("-1")
+            before = goal["reservations"].get(account_id, Decimal("0"))
+            applied = amount
+            if direction < 0 and amount > before:
+                applied = max(before, Decimal("0"))
+                goal["issues"].append(
+                    f"release_exceeds_reserved:{account_id}:{event.event_id}")
+            goal["reservations"][account_id] = max(
+                before + direction * applied, Decimal("0"))
+            goal["reservation_history"].append({
+                **event.body, "kind": "reserved" if direction > 0 else "released",
+                "applied_amount": str(applied),
+                "valid": applied == amount,
+                "occurred_at": event.occurred_at,
+                "event_id": event.event_id})
+            goal["updated_at"] = event.occurred_at
+            goal["event_ids"].append(event.event_id)
+
+    def _apply_goal_state_changed(self, event: Event) -> None:
+        goal_id = event.body.get("goal_id", "")
+        goal = self._goals.get(goal_id)
+        if goal is not None:
+            goal["state"] = event.body.get("state", goal["state"])
+            goal["proposal_id"] = event.body.get("proposal_id", "")
+            goal["updated_at"] = event.occurred_at
+            goal["event_ids"].append(event.event_id)
+
+    def _apply_goal_proposal_recorded(self, event: Event) -> None:
+        proposal_id = event.body.get("proposal_id", "")
+        if proposal_id and proposal_id not in self._goal_proposals:
+            self._goal_proposals[proposal_id] = {
+                **event.body, "occurred_at": event.occurred_at,
+                "event_id": event.event_id, "status": "open",
+                "outcome": "proposal", "reason": ""}
+
+    def _apply_goal_proposal_resolved(self, event: Event) -> None:
+        proposal_id = event.body.get("proposal_id", "")
+        proposal = self._goal_proposals.get(proposal_id)
+        if proposal is not None and proposal.get("status") == "open":
+            proposal.update({
+                "status": "resolved",
+                "outcome": event.body.get("outcome", ""),
+                "reason": event.body.get("reason", ""),
+                "resolved_event_id": event.event_id})
+
+    def _apply_finding_set_aside(self, event: Event) -> None:
+        self._finding_set_asides[event.body["finding_id"]] = {
+            **event.body, "occurred_at": event.occurred_at,
+            "event_id": event.event_id}
+
+    def _apply_agent_acted(self, event: Event) -> None:
+        self._agent_log.append({**event.body,
+                                "occurred_at": event.occurred_at,
+                                "event_id": event.event_id})
+
+    def _apply_merchant_recorded(self, event: Event) -> None:
+        merchant = event.body["merchant"]
+        prior = self._merchant_categories.get(merchant)
+        # Keep the highest-trust record; a later equal-or-higher grade wins.
+        # MerchantCategorized (category only) and MerchantEnriched (the
+        # richer package-synced record) share this catalog.
+        if prior is None or _grade_rank(event.body.get("grade")) >= _grade_rank(prior.get("grade")):
+            applied = dict(event.body)
+            aliases = set(applied.get("aliases") or ())
+            if prior is not None:
+                aliases.update(prior.get("aliases") or ())
+            if aliases:
+                applied["aliases"] = sorted(aliases)
+            self._merchant_categories[merchant] = applied
+            self._mkeys_of = {}
+        elif event.body.get("aliases"):
+            aliases = set(prior.get("aliases") or ())
+            aliases.update(event.body["aliases"])
+            if aliases != set(prior.get("aliases") or ()):
+                self._merchant_categories[merchant] = {
+                    **prior, "aliases": sorted(aliases)}
                 self._mkeys_of = {}
-            elif event.body.get("aliases"):
-                aliases = set(prior.get("aliases") or ())
-                aliases.update(event.body["aliases"])
-                if aliases != set(prior.get("aliases") or ()):
-                    self._merchant_categories[merchant] = {
-                        **prior, "aliases": sorted(aliases)}
-                    self._mkeys_of = {}
 
-        elif et == "ClosingBalanceObserved":
-            acct = event.body["account_id"]
-            st = self._state(acct)
+    def _apply_closing_balance_observed(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        acct = event.body["account_id"]
+        st = self._state(acct)
+        st.seen = True
+        if did:
+            st.doc_ids.add(did)
+            self._posted.add(did)
+            # What was accepted for this document, which is the corrected
+            # figure when a person ruled on one.
+            self._doc_closing[did] = (event.body["amount"],
+                                      event.occurred_at)
+            self._periods.setdefault((acct, event.occurred_at),
+                                     (did, event.body["amount"]))
+        # Across stitched months the latest-dated closing is the current
+        # balance to answer with; earlier closings were true when written.
+        if st.closing is None or event.occurred_at >= st.closing_date:
+            st.closing = Decimal(event.body["amount"])
+            st.closing_date = event.occurred_at
+            st.closing_prov = event.provenance
+            st.closing_confirmed = event.body.get("confirmed_by") == "human"
+        # A closing reaches the ledger only from a statement that
+        # reconciled, so it grades corroborated; a person who attested it
+        # raises that to verified. The grade is derived here, not read off
+        # the body, which carries no `grade` key.
+        st.closings.append((event.occurred_at, Decimal(event.body["amount"]),
+                            VERIFIED if event.body.get("confirmed_by") == "human"
+                            else CORROBORATED, did or ""))
+
+    def _apply_movement_tagged(self, event: Event) -> None:
+        b = event.body or {}
+        bucket = (self._merchant_tags if b.get("scope") == SCOPE_MERCHANT
+                  else self._movement_tags)
+        bucket[b.get("subject", "")] = list(b.get("tags") or [])
+
+    def _apply_position_observed(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        acct = event.body["account_id"]
+        st = self._state(acct)
+        st.seen = True
+        if did:
+            self._posted.add(did)
+        instrument = event.body["instrument"]
+        # A cash/sweep line misfiled as a holding by an older read is cash,
+        # not a position. Reinterpreting it here rather than only at ingest
+        # makes an existing vault correct on the next query, with nothing
+        # rewritten; the ingest-side fold stops new ones arriving.
+        from ..brokerage import is_cash_row
+        bucket = st.position_cash if is_cash_row(instrument) else st.positions
+        cb = event.body.get("cost_basis", "")
+        record = {
+            "units": Decimal(event.body["units"]),
+            "market_value": Decimal(event.body["market_value"]),
+            "currency": event.body.get("currency", ""),
+            "as_of": event.occurred_at,
+            "cost_basis": Decimal(cb) if cb not in (None, "") else None,
+            "valuation_class": event.body.get("valuation_class", "measured"),
+            "grade": event.body.get("grade", ""),
+            "provenance": event.provenance,
+            "is_cash": is_cash_row(instrument),
+            "source_sequence": self._event_source_sequence}
+        # History carries the WHOLE measurement, so a reader can rebuild any
+        # statement's snapshot, not only the latest one per instrument.
+        st.position_history.setdefault(instrument, []).append(record)
+        prior = bucket.get(instrument)
+        # Keep the latest measurement by value-time (as_of); an earlier one
+        # was true when written, and a revaluation is a new observation.
+        if prior is None or event.occurred_at >= prior.get("as_of", ""):
+            bucket[instrument] = record
+
+    def _apply_transaction_recorded(self, event: Event) -> None:
+        did = event.provenance.doc_id
+        reference = event.body.get("source_reference", "")
+        counterparty = event.body.get("counterparty_reference", "")
+        if type(reference) is not str or type(counterparty) is not str:
+            raise ValueError("financial references must be text")
+        self._instrument_bank_references[event.event_id] = (reference, counterparty)
+        if reference and counterparty and event.provenance.doc_id and type(event.provenance.page) is int and event.provenance.page >= 1:
+            from ..mortgage_known_allocation import body_digest
+            from ...domain.instrument_contracts import Source
+            self._instrument_cash_dependencies[event.event_id] = (body_digest(event.body), Source(did,event.provenance.page))
+        role = event.body.get("instrument_role")
+        if role is not None:
+            from ..instruments import INSTRUMENT_ROLES
+            if role not in INSTRUMENT_ROLES:
+                raise ValueError("unknown instrument cash role")
+            self._instrument_cash_roles[event.event_id] = role
+        postings = list(postings_of(event))
+        # A normal transaction has one currency even though one of its
+        # legs is a synthetic income/expense account. Infer it only from
+        # already-declared account metadata; ambiguity remains empty.
+        currencies = {
+            self._acct[p.account].currency
+            for p in postings
+            if p.account in self._acct and self._acct[p.account].currency
+        }
+        transaction_currency = next(iter(currencies)) \
+            if len(currencies) == 1 else ""
+        if did:
+            self._posted.add(did)
+        for _p in postings:
+            if _p.account == "Income:Salary":
+                self._decomposed.add((event.body.get("description", ""),
+                                      event.occurred_at, str(-_p.amount)))
+        # A new descriptor may resolve differently once the ACH corpus
+        # grows, so the key map is dropped rather than extended.
+        self._mkeys, self._mkeys_of = None, {}
+        for p in postings:
+            st = self._state(p.account)
             st.seen = True
-            if did:
-                st.doc_ids.add(did)
-                self._posted.add(did)
-                # What was accepted for this document, which is the corrected
-                # figure when a person ruled on one.
-                self._doc_closing[did] = (event.body["amount"],
-                                          event.occurred_at)
-                self._periods.setdefault((acct, event.occurred_at),
-                                         (did, event.body["amount"]))
-            # Across stitched months the latest-dated closing is the current
-            # balance to answer with; earlier closings were true when written.
-            if st.closing is None or event.occurred_at >= st.closing_date:
-                st.closing = Decimal(event.body["amount"])
-                st.closing_date = event.occurred_at
-                st.closing_prov = event.provenance
-                st.closing_confirmed = event.body.get("confirmed_by") == "human"
-            # A closing reaches the ledger only from a statement that
-            # reconciled, so it grades corroborated; a person who attested it
-            # raises that to verified. The grade is derived here, not read off
-            # the body, which carries no `grade` key.
-            st.closings.append((event.occurred_at, Decimal(event.body["amount"]),
-                                VERIFIED if event.body.get("confirmed_by") == "human"
-                                else CORROBORATED, did or ""))
+            st.balance += p.amount           # transaction postings only (no OBE)
+            st.lines.append(TxnLine(
+                date=event.occurred_at,
+                description=event.body.get("description", ""),
+                amount=p.amount, grade=p.grade,
+                provenance=event.provenance,
+                currency=st.currency or transaction_currency,
+                transaction_id=event.event_id,
+                matched_movement_key=event.body.get("matched_movement_key", ""),
+                matched_currency=event.body.get("matched_currency", "")))
+            # Period deltas exclude the opening seed (that's tracked apart),
+            # so reconciliation is opening + period == closing.
+            if p.account != EQUITY_OPENING:
+                st.period_deltas.append(p.amount)
 
-        elif et == "MovementTagged":
-            # Last write wins on the COMPLETE set — removing a tag is appending
-            # the set without it, so there is no untag event to reconcile
-            # against an add that arrived out of order.
-            b = event.body or {}
-            bucket = (self._merchant_tags if b.get("scope") == SCOPE_MERCHANT
-                      else self._movement_tags)
-            bucket[b.get("subject", "")] = list(b.get("tags") or [])
+        from ..mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
+        for key,allocation in tuple(self._instrument_allocations.items()):
+            if type(allocation) is KnownPaymentAllocation:
+                try:
+                    validate_core_binding(allocation,self)
+                except ValueError:
+                    del self._instrument_allocations[key]
 
-        elif et == "PositionObserved":
-            acct = event.body["account_id"]
-            st = self._state(acct)
-            st.seen = True
-            if did:
-                self._posted.add(did)
-            instrument = event.body["instrument"]
-            # A cash/sweep line misfiled as a holding by an older read is cash,
-            # not a position. Reinterpreting it here rather than only at ingest
-            # makes an existing vault correct on the next query, with nothing
-            # rewritten; the ingest-side fold stops new ones arriving.
-            from ..brokerage import is_cash_row
-            bucket = st.position_cash if is_cash_row(instrument) else st.positions
-            cb = event.body.get("cost_basis", "")
-            record = {
-                "units": Decimal(event.body["units"]),
-                "market_value": Decimal(event.body["market_value"]),
-                "currency": event.body.get("currency", ""),
-                "as_of": event.occurred_at,
-                "cost_basis": Decimal(cb) if cb not in (None, "") else None,
-                "valuation_class": event.body.get("valuation_class", "measured"),
-                "grade": event.body.get("grade", ""),
-                "provenance": event.provenance,
-                "is_cash": is_cash_row(instrument),
-                "source_sequence": self._event_source_sequence}
-            # History carries the WHOLE measurement, so a reader can rebuild any
-            # statement's snapshot, not only the latest one per instrument.
-            st.position_history.setdefault(instrument, []).append(record)
-            prior = bucket.get(instrument)
-            # Keep the latest measurement by value-time (as_of); an earlier one
-            # was true when written, and a revaluation is a new observation.
-            if prior is None or event.occurred_at >= prior.get("as_of", ""):
-                bucket[instrument] = record
-
-        elif et == "TransactionRecorded":
-            reference = event.body.get("source_reference", "")
-            counterparty = event.body.get("counterparty_reference", "")
-            if type(reference) is not str or type(counterparty) is not str:
-                raise ValueError("financial references must be text")
-            self._instrument_bank_references[event.event_id] = (reference, counterparty)
-            if reference and counterparty and event.provenance.doc_id and type(event.provenance.page) is int and event.provenance.page >= 1:
-                from ..mortgage_known_allocation import body_digest
-                from ...domain.instrument_contracts import Source
-                self._instrument_cash_dependencies[event.event_id] = (body_digest(event.body), Source(did,event.provenance.page))
-            role = event.body.get("instrument_role")
-            if role is not None:
-                from ..instruments import INSTRUMENT_ROLES
-                if role not in INSTRUMENT_ROLES:
-                    raise ValueError("unknown instrument cash role")
-                self._instrument_cash_roles[event.event_id] = role
-            postings = list(postings_of(event))
-            # A normal transaction has one currency even though one of its
-            # legs is a synthetic income/expense account. Infer it only from
-            # already-declared account metadata; ambiguity remains empty.
-            currencies = {
-                self._acct[p.account].currency
-                for p in postings
-                if p.account in self._acct and self._acct[p.account].currency
-            }
-            transaction_currency = next(iter(currencies)) \
-                if len(currencies) == 1 else ""
-            if did:
-                self._posted.add(did)
-            for _p in postings:
-                if _p.account == "Income:Salary":
-                    self._decomposed.add((event.body.get("description", ""),
-                                          event.occurred_at, str(-_p.amount)))
-            # A new descriptor may resolve differently once the ACH corpus
-            # grows, so the key map is dropped rather than extended.
-            self._mkeys, self._mkeys_of = None, {}
-            for p in postings:
-                st = self._state(p.account)
-                st.seen = True
-                st.balance += p.amount           # transaction postings only (no OBE)
-                st.lines.append(TxnLine(
-                    date=event.occurred_at,
-                    description=event.body.get("description", ""),
-                    amount=p.amount, grade=p.grade,
-                    provenance=event.provenance,
-                    currency=st.currency or transaction_currency,
-                    transaction_id=event.event_id,
-                    matched_movement_key=event.body.get("matched_movement_key", ""),
-                    matched_currency=event.body.get("matched_currency", "")))
-                # Period deltas exclude the opening seed (that's tracked apart),
-                # so reconciliation is opening + period == closing.
-                if p.account != EQUITY_OPENING:
-                    st.period_deltas.append(p.amount)
-
-            from ..mortgage_known_allocation import KnownPaymentAllocation,validate_core_binding
-            for key,allocation in tuple(self._instrument_allocations.items()):
-                if type(allocation) is KnownPaymentAllocation:
-                    try:
-                        validate_core_binding(allocation,self)
-                    except ValueError:
-                        del self._instrument_allocations[key]
+    _APPLY_BY_EVENT = {
+        "FinancialAccountReferenceObserved": _apply_financial_account_reference_observed,
+        "InstrumentFamilyDeclared": _apply_instrument_family_declared,
+        "InstrumentObservationRecorded": _apply_instrument_observation_recorded,
+        "InstrumentPaymentAllocated": _apply_instrument_payment_allocated,
+        "InstrumentKnownPaymentAllocated": _apply_instrument_payment_allocated,
+        "InstrumentComponentStateRecorded": _apply_instrument_component_state_recorded,
+        "AccountOpened": _apply_account_opened,
+        "AccountIdentityObserved": _apply_account_identity_observed,
+        "OpeningBalanceObserved": _apply_opening_balance_observed,
+        "ModelExtractionResponseRecorded": _apply_model_extraction_response_recorded,
+        "DocumentCaptured": _apply_document_captured,
+        "ReadRecorded": _apply_read_recorded,
+        "StatementHeld": _apply_statement_held,
+        "BrokerageActivityHeld": _apply_brokerage_activity_held,
+        "BrokerageActivityResolved": _apply_brokerage_activity_resolved,
+        "AccountAliasConfirmed": _apply_account_alias_confirmed,
+        "TransferLinked": _apply_transfer_linked,
+        "TransferUnlinked": _apply_transfer_unlinked,
+        "TransferSuggested": _apply_transfer_suggested,
+        "CategoryAssigned": _apply_category_assigned,
+        "AccountingRuleRecorded": _apply_accounting_rule_recorded,
+        "AccountingRuleApplied": _apply_accounting_rule_applied,
+        "AccountingCorrectionRecorded": _apply_accounting_correction_recorded,
+        "AccountingCorrectionUndone": _apply_accounting_correction_undone,
+        "AccountingTreatmentRestored": _apply_accounting_treatment_restored,
+        "RulingRecorded": _apply_ruling_recorded,
+        "QuestionDeclined": _apply_question_declined,
+        "ConversationTurnOpened": _apply_conversation_turn_opened,
+        "ConversationTurnSettled": _apply_conversation_turn_settled,
+        "ConversationProposalRecorded": _apply_conversation_proposal_recorded,
+        "ConversationProposalResolved": _apply_conversation_proposal_resolved,
+        "GoalCreated": _apply_goal_created,
+        "GoalTermsChanged": _apply_goal_terms_changed,
+        "GoalFundsReserved": _apply_goal_funds,
+        "GoalFundsReleased": _apply_goal_funds,
+        "GoalStateChanged": _apply_goal_state_changed,
+        "GoalProposalRecorded": _apply_goal_proposal_recorded,
+        "GoalProposalResolved": _apply_goal_proposal_resolved,
+        "FindingSetAside": _apply_finding_set_aside,
+        "AgentActed": _apply_agent_acted,
+        "MerchantCategorized": _apply_merchant_recorded,
+        "MerchantEnriched": _apply_merchant_recorded,
+        "ClosingBalanceObserved": _apply_closing_balance_observed,
+        "MovementTagged": _apply_movement_tagged,
+        "PositionObserved": _apply_position_observed,
+        "TransactionRecorded": _apply_transaction_recorded,
+    }

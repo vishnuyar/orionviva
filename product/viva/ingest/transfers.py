@@ -28,33 +28,14 @@ from ..ledger.identity import account_tokens
 from ..ledger.ledger import Ledger
 from ..ledger.projection import (LedgerProjection, MovementInfo, BY_RULING,
                                  SPENDING, SETTLEMENT, MIXED)
+# The matcher's window. It starts as the ledger gate's window. Assigning this
+# name changes the next scan here; net worth keeps reading the ledger default.
+from ..ledger.transfer_candidate import (DATE_WINDOW_DAYS,
+                                         days_apart as _days_apart,
+                                         flow as _flow,
+                                         is_transfer_candidate as _ledger_transfer_candidate)
 
 log = logging.getLogger(__name__)
-
-# Maximum days between the two legs of one transfer. A card payment usually
-# clears a day or two after the bank debit.
-DATE_WINDOW_DAYS = 5
-
-def _flow(m: MovementInfo) -> str:
-    """Return "source", "destination", or "neither" for a movement.
-
-    Direction only, for matching; net worth uses the full economic sign.
-    Depository and investment accounts: down is a source, up a destination.
-    A liability going down (a paydown) is a destination; going up it is a charge
-    and matches nothing.
-    """
-    if m.kind in ("depository", "investment"):
-        return "source" if m.amount < 0 else "destination"
-    if m.kind == "liability":
-        return "destination" if m.amount < 0 else "neither"
-    return "neither"
-
-
-def _days_apart(a: str, b: str) -> int:
-    try:
-        return abs((date.fromisoformat(a[:10]) - date.fromisoformat(b[:10])).days)
-    except ValueError:
-        return 10_000
 
 
 def _last4(proj: LedgerProjection, account: str) -> str:
@@ -264,14 +245,10 @@ def is_transfer_candidate(source: MovementInfo,
 
     The Activity read uses this same predicate when a persisted suggestion is
     shown later.  That keeps a once-qualified candidate from remaining
-    actionable after replay has changed either referenced movement.
+    actionable after replay has changed either referenced movement. The window
+    is this module's ``DATE_WINDOW_DAYS``, read when the pair is tested.
     """
-    return (_flow(source) == "source"
-            and _flow(destination) == "destination"
-            and destination.account != source.account
-            and destination.currency == source.currency
-            and abs(destination.amount) == abs(source.amount)
-            and _days_apart(source.date, destination.date) <= DATE_WINDOW_DAYS)
+    return _ledger_transfer_candidate(source, destination, DATE_WINDOW_DAYS)
 
 
 def default_profile_for(proj: LedgerProjection):

@@ -157,25 +157,27 @@ def _assert_complete_register(declared):
 def test_typed_vocabulary_has_exactly_one_materialized_destination_register():
     declared = _declared_constructor_families()
     _assert_complete_register(declared)
-    projection = inspect.getsource(core.ProjectionCore._apply)
-    projected = set(re.findall(r'["\']([A-Z][A-Za-z]+)["\']', projection))
+    # The fold is one handler per event type. The dispatch names every type
+    # the projection accepts; each handler's source still carries the strings
+    # the branch itself quotes.
+    handlers = []
+    seen = set()
+    for handler in core.ProjectionCore._APPLY_BY_EVENT.values():
+        if handler not in seen:
+            seen.add(handler)
+            handlers.append(inspect.getsource(handler))
+    projection = "\n".join([inspect.getsource(core.ProjectionCore._apply), *handlers])
+    projected = set(core.ProjectionCore._APPLY_BY_EVENT) | set(
+        re.findall(r'["\']([A-Z][A-Za-z]+)["\']', projection))
     assert declared - {"CorrectionApplied"} <= projected
     assert FAMILIES["ModelExtractionResponseRecorded"] == (
         "extraction_responses", "bounded-summary", "Trust")
     # Raw receipts may support authenticated classification linkage, but this
-    # branch may touch only that cache, never financial projection state.
-    tree = ast.parse(textwrap.dedent(projection))
-    raw_branches = [node for node in ast.walk(tree) if isinstance(node, ast.If)
-                    and isinstance(node.test, ast.Compare)
-                    and isinstance(node.test.left, ast.Name)
-                    and node.test.left.id == "et"
-                    and len(node.test.ops) == len(node.test.comparators) == 1
-                    and isinstance(node.test.ops[0], ast.Eq)
-                    and isinstance(node.test.comparators[0], ast.Constant)
-                    and node.test.comparators[0].value == "ModelExtractionResponseRecorded"]
-    assert len(raw_branches) == 1
-    touched = {node.attr for statement in raw_branches[0].body
-               for node in ast.walk(statement) if isinstance(node, ast.Attribute)
+    # handler may touch only that cache, never financial projection state.
+    handler = core.ProjectionCore._APPLY_BY_EVENT["ModelExtractionResponseRecorded"]
+    tree = ast.parse(textwrap.dedent(inspect.getsource(handler)))
+    touched = {node.attr for node in ast.walk(tree)
+               if isinstance(node, ast.Attribute)
                and isinstance(node.value, ast.Name) and node.value.id == "self"}
     assert touched == {"_classification_responses"}
     materializer = inspect.getsource(store.ReadStore._materialize_event)
