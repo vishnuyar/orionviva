@@ -595,7 +595,7 @@ export function App() {
       <details className="vault-source-disclosure" open={!session.source}>
         <summary><span>Vault & privacy</span><small>Source and access</small></summary>
       <div className="vault-source-card">
-        <div className="vault-source-topline"><span>Vault source</span>{session.source ? null : <button className="text-button" type="button" aria-disabled={openingVault} aria-describedby={openingVault ? "vault-open-waiting" : undefined} onClick={openSampleVault}>{openingVault ? "Opening sample vault…" : "Open the sample vault"}</button>}</div>
+        <div className="vault-source-topline"><span>Vault source</span>{session.source ? null : <button className="text-button" type="button" aria-disabled={openingVault} aria-describedby={openingVault ? "vault-open-waiting" : undefined} onClick={() => { void openSampleVault(); }}>{openingVault ? "Opening sample vault…" : "Open the sample vault"}</button>}</div>
         <strong>{surface.disclosure.title}</strong><span className="vault-source-subtitle">{surface.disclosure.subtitle}</span><p>{surface.disclosure.detail}</p>
         {control.hostAvailable ? vaultForm : <span className="vault-host-note">Preview mode. A desktop host bridge will enable local vault opening.</span>}
       </div>
