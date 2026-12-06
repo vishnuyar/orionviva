@@ -178,7 +178,29 @@ jobs:
       - name: Build Tauri desktop bundle
         run: npx tauri build
 
+  denylist-gate:
+    name: showcase (DENYLIST availability)
+    # Job-level if cannot read secrets, so this step only records whether the
+    # list is present. It does not scan and it does not report the tree clean.
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.gate.outputs.available }}
+    steps:
+      - name: Record whether the denylist secret is set
+        id: gate
+        env:
+          DENYLIST: ${{ secrets.DENYLIST }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DENYLIST}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=DENYLIST secret is not set::The showcase scan is skipped. This is not a clean result. Add a repository Actions secret named DENYLIST. Its value is the private pattern list, one regular expression per line, with # comments allowed — the same list as a local .denylist. Do not commit that list. Fork pull requests never receive the secret, so the scan stays skipped there. After the secret is set, the showcase job scans this repository; a match still fails that job."
+          fi
+
   showcase:
+    needs: denylist-gate
     # The denylist is a list of the exact strings that must not appear in this
     # repository, so it cannot live in this repository. It arrives as the
     # Actions secret DENYLIST, is written to a file outside the tree, and is
@@ -188,10 +210,10 @@ jobs:
     # pull request, which cannot be given secrets, and it is also this
     # repository until the owner sets DENYLIST. A run that reports clean without
     # a pattern list is the failure this job exists to end: the script still
-    # exits non-zero if it is handed nothing, and the job is not run at all
-    # when the secret is empty. The companion job is only the visible notice.
+    # exits non-zero if it is handed nothing, and this job is not run at all
+    # when the gate says the secret is empty.
     if: >-
-      secrets.DENYLIST != '' &&
+      needs.denylist-gate.outputs.available == 'true' &&
       (github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.head.repo.full_name == github.repository)
@@ -210,14 +232,3 @@ jobs:
           trap 'rm -f "$list"' EXIT
           printf '%s\n' "$DENYLIST" > "$list"
           python scripts/check_denylist.py --patterns "$list"
-
-  showcase-notice:
-    name: showcase (DENYLIST secret unavailable)
-    # Visible while the scan above is skipped. This job does not scan and it
-    # does not say the tree is clean.
-    if: secrets.DENYLIST == ''
-    runs-on: ubuntu-latest
-    steps:
-      - name: Record that the denylist scan did not run
-        run: |
-          echo "::warning title=DENYLIST secret is not set::The showcase scan is skipped. This is not a clean result. Add a repository Actions secret named DENYLIST. Its value is the private pattern list, one regular expression per line, with # comments allowed — the same list as a local .denylist. Do not commit that list. Fork pull requests never receive the secret, so the scan stays skipped there. After the secret is set, the showcase job scans this repository; a match still fails that job."

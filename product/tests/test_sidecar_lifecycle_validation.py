@@ -271,17 +271,19 @@ def _assert_quality_lifecycle(workflow):
     privacy = workflow["jobs"]["showcase"]
     condition = " ".join(privacy["if"].split())
     assert condition == (
-        "secrets.DENYLIST != '' && (github.event_name == 'push' || "
-        "github.event_name == 'workflow_dispatch' || "
+        "needs.denylist-gate.outputs.available == 'true' && "
+        "(github.event_name == 'push' || github.event_name == 'workflow_dispatch' || "
         "github.event.pull_request.head.repo.full_name == github.repository)")
+    assert privacy.get("needs") == "denylist-gate"
     assert not privacy.get("continue-on-error")
-    notice = workflow["jobs"]["showcase-notice"]
-    assert " ".join(notice["if"].split()) == "secrets.DENYLIST == ''"
-    assert not notice.get("continue-on-error")
-    recorded = next(step for step in notice["steps"] if step.get("run"))
-    assert "DENYLIST" in recorded["run"]
+    gate = workflow["jobs"]["denylist-gate"]
+    assert not gate.get("if") and not gate.get("continue-on-error")
+    assert gate["outputs"]["available"] == "${{ steps.gate.outputs.available }}"
+    recorded = next(step for step in gate["steps"] if step.get("id") == "gate")
+    assert "available=false" in recorded["run"]
     assert "not a clean result" in recorded["run"]
-    assert "secrets.DENYLIST" not in recorded["run"]
+    assert "echo \"${DENYLIST}\"" not in recorded["run"]
+    assert "printf '%s" not in recorded["run"]
 
 
 def test_manual_quality_checks_all_platforms_without_skipping_privacy():
