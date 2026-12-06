@@ -117,6 +117,19 @@ def test_missing_key_is_a_skip_and_not_a_pass(tmp_path):
     assert "PASSED" not in completed.stdout
 
 
+def test_the_check_answers_through_the_text_protocol(monkeypatch):
+    monkeypatch.delenv("VIVA_SPEAK_PROTOCOL", raising=False)
+    monkeypatch.setenv("VIVA_MODEL_ADAPTER", "openai-compatible")
+    monkeypatch.setenv("VIVA_MODEL", "google/gemini-2.5-flash-lite")
+    monkeypatch.setenv("VIVA_MODEL_BASE_URL", "https://openrouter.ai/api/v1")
+    monkeypatch.setenv("VIVA_MODEL_KEY_ENV", "OPENROUTER_API_KEY")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "not-a-real-key")
+    monkeypatch.setenv("VIVA_WITNESS", "1")
+    mode, factory = check._prepare_answering()
+    assert mode == "witness" and factory is not None
+    assert os.environ["VIVA_SPEAK_PROTOCOL"] == "text"
+
+
 def test_call_budget_refuses_before_the_request_is_sent():
     import httpx
 

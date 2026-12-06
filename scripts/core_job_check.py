@@ -153,6 +153,10 @@ def _prepare_answering():
     spec = speak_spec()
     if spec is None:
         raise RuntimeError("no speak model after configuration")
+    # The default witness compiler speaks with native tool calling. This
+    # model's OpenAI-compatible route rejects that request, so the check uses
+    # the product's text protocol: the same compiler, answering in JSON.
+    os.environ.setdefault("VIVA_SPEAK_PROTOCOL", "text")
     if os.environ.get("VIVA_ADMISSION_PROFILE", "").strip():
         compiler_factory(spec, locale=locale_from_env())
         return "profile", None
@@ -226,6 +230,10 @@ def _ask(vault_dir: Path, pdfs: list[Path], questions: list[str], mode: str, fac
             turn_id=secrets.token_urlsafe(9))
         notes.append(f"asked    {question}")
         notes.append(f"said     {_clip(said.get('text') or said.get('refusal'))}")
+        for exchange in getattr(turn, "exchanges", ()) or ():
+            detail = getattr(exchange, "parse_error", "") or ""
+            if detail:
+                notes.append(f"detail   {_clip(detail)}")
         figures.extend(said.get("figures") or [])
     return figures, notes
 
