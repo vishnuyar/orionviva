@@ -97,6 +97,19 @@ def test_card_fragment_carries_the_payments_completeness_rule():
     assert "separate section" not in pl.resolve("checking-v1").lower()
 
 
+def test_balance_statements_use_the_prompt_that_names_printed_forms():
+    from viva.ingest import profile_for
+
+    for doc_type in ("checking_statement", "savings_statement", "credit_card_statement"):
+        assert profile_for(doc_type).extract_base == "base-v3"
+    text = pl.resolve("base-v3").lower()
+    assert "ending-balance" in text
+    assert "first date on opening" in text
+    assert "json number" in text
+    assert "means decrease" in text
+    assert "do not replace a missing value with zero" in text
+
+
 def test_current_card_fragment_excludes_summary_rows_from_transactions():
     from viva.ingest import profile_for
 

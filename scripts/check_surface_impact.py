@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -56,17 +57,63 @@ def default_base(root: Path) -> str:
     return parent.stdout.strip() if parent.returncode == 0 else "HEAD"
 
 
-def commit_declaration(root: Path) -> str | None:
-    """Return the impact declaration written in the tip commit's message."""
-    message = _git(root, "log", "-1", "--format=%B", check=False)
-    if message.returncode != 0:
-        return None
-    for line in message.stdout.splitlines():
+def _declaration_in(text: str) -> str | None:
+    """The first impact declaration in ``text``, or nothing."""
+    for line in text.splitlines():
         normalized = line.strip().lower()
         for key in DECLARATION_KEYS:
             if normalized.startswith(key):
                 return normalized[len(key) :].strip()
     return None
+
+
+def _commit_text(root: Path, revision: str, limit: int | None = None) -> str:
+    """Commit messages for one revision, or the last ``limit`` of them."""
+    arguments = ["log", "--format=%B"]
+    if limit is not None:
+        arguments.append(f"-n{limit}")
+    arguments.append(revision)
+    message = _git(root, *arguments, check=False)
+    return message.stdout if message.returncode == 0 else ""
+
+
+def _pull_request() -> dict:
+    """The pull request payload Actions wrote, when this run is one."""
+    path = os.environ.get("GITHUB_EVENT_PATH", "")
+    if not path:
+        return {}
+    try:
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    pull_request = payload.get("pull_request")
+    return pull_request if isinstance(pull_request, dict) else {}
+
+
+def commit_declaration(root: Path) -> str | None:
+    """Return the impact declaration for this change.
+
+    A branch push checks out the commit that carries the note, so the tip
+    message is enough. A pull request checks out GitHub's merge commit, whose
+    message is only ``Merge … into …``. The note then lives on the pull
+    request's own commits, which ``pull_request.commits`` counts, or in the
+    pull request body.
+    """
+    found = _declaration_in(_commit_text(root, "HEAD", 1))
+    if found:
+        return found
+    pull_request = _pull_request()
+    head = (pull_request.get("head") or {}).get("sha")
+    if isinstance(head, str) and head:
+        try:
+            count = int(pull_request.get("commits") or 1)
+        except (TypeError, ValueError):
+            count = 1
+        count = min(max(count, 1), 50)
+        found = _declaration_in(_commit_text(root, head, count))
+        if found:
+            return found
+    return _declaration_in(str(pull_request.get("body") or ""))
 
 
 def changed_paths(root: Path, base: str) -> list[str]:
@@ -132,12 +179,12 @@ def check_impact(
         print("surface impact: declared and covered")
         return
     changed = ", ".join(sensitive)
-    keys = " or ".join(f"`{key} changed`" for key in DECLARATION_KEYS)
+    keys = " or ".join(f"`{key} unchanged`" for key in DECLARATION_KEYS)
     raise SystemExit(
         "backend-sensitive changes require an interface-impact declaration or "
         f"surface contract coverage: {changed}\n"
-        f"declare it in the commit message ({keys}), with --declaration, or in "
-        "ORIONVIVA_INTERFACE_IMPACT"
+        f"declare it on a commit in this change ({keys}), in the pull request "
+        "body, with --declaration, or in ORIONVIVA_INTERFACE_IMPACT"
     )
 
 

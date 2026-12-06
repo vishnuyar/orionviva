@@ -373,6 +373,7 @@
     "tools-v29": "ae52028fce80adb9",
     "semantic-request-schema-v19": "a43a64642a0b7b18",
     "extract-brokerage-base-v7": "7fb629462fb37ad4",
-    "extract-term-deposit-v2": "f73c4cf87f0aea41"
+    "extract-term-deposit-v2": "f73c4cf87f0aea41",
+    "extract-base-v3": "ea48760e2a98a60f"
   }
 }
