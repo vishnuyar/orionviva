@@ -1,6 +1,5 @@
 """Construct isolated sample instances without switching the caller's stores."""
 from __future__ import annotations
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -379,6 +378,9 @@ def build_instance(base: Path, *, engineering_document_limit=None, on_instance=N
     fd=os.open(lock,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     try:
         _ordinary(lock,False)
+        # Imported here so a Windows interpreter can load this module. The
+        # preparation lock itself remains the Unix flock the busy test holds.
+        import fcntl
         try: fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError: raise SampleBuildError('sample preparation is busy') from None
         instance=root/uuid.uuid4().hex;instance.mkdir(mode=0o700)

@@ -54,6 +54,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # One suite test archives a pinned historical producer. A depth-1
+          # checkout does not contain that commit, so the archive fails before
+          # the test can refuse the old format.
+          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
@@ -146,7 +151,7 @@ jobs:
       - run: npm run build
       - name: Build desktop sidecar
         run: |
-          python ../scripts/build_desktop_sidecar.py \
+          uv run python ../scripts/build_desktop_sidecar.py \
             --output-dir src-tauri/binaries \
             --target "$(rustc -vV | sed -n 's/^host: //p')"
 
@@ -157,11 +162,11 @@ jobs:
       # is exactly the build a person downloads.
       - name: Validate the packaged sidecar by running it
         run: |
-          python ../scripts/validate_packaged_artifact.py \
+          uv run python ../scripts/validate_packaged_artifact.py \
             --target "$(rustc -vV | sed -n 's/^host: //p')"
       - name: Check packaged-sidecar restart and vault preservation
         run: >-
-          python ../scripts/validate_sidecar_lifecycle.py --target "$(rustc -vV | sed -n 's/^host: //p')" --output sidecar-lifecycle.json
+          uv run python ../scripts/validate_sidecar_lifecycle.py --target "$(rustc -vV | sed -n 's/^host: //p')" --output sidecar-lifecycle.json
       - name: Preserve scoped sidecar lifecycle evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -173,21 +178,45 @@ jobs:
       - name: Build Tauri desktop bundle
         run: npx tauri build
 
+  denylist-gate:
+    name: showcase (DENYLIST availability)
+    # Job-level if cannot read secrets, so this step only records whether the
+    # list is present. It does not scan and it does not report the tree clean.
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.gate.outputs.available }}
+    steps:
+      - name: Record whether the denylist secret is set
+        id: gate
+        env:
+          DENYLIST: ${{ secrets.DENYLIST }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DENYLIST}" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=DENYLIST secret is not set::The showcase scan is skipped. This is not a clean result. Add a repository Actions secret named DENYLIST. Its value is the private pattern list, one regular expression per line, with # comments allowed — the same list as a local .denylist. Do not commit that list. Fork pull requests never receive the secret, so the scan stays skipped there. After the secret is set, the showcase job scans this repository; a match still fails that job."
+          fi
+
   showcase:
+    needs: denylist-gate
     # The denylist is a list of the exact strings that must not appear in this
-    # repository, so it cannot live in this repository. It arrives as a secret,
-    # is written to a file outside the tree, and is deleted whether the scan
-    # passes or fails.
+    # repository, so it cannot live in this repository. It arrives as the
+    # Actions secret DENYLIST, is written to a file outside the tree, and is
+    # deleted whether the scan passes or fails.
     #
-    # Skipped rather than faked for a pull request from a fork, which cannot be
-    # given secrets: a run that quietly reports clean without a pattern list is
-    # the failure this job exists to end, so the script exits non-zero when it
-    # is handed nothing and the job is not run at all when there is nothing to
-    # hand it.
+    # Skipped, not passed, when that secret is missing or empty. That is a fork
+    # pull request, which cannot be given secrets, and it is also this
+    # repository until the owner sets DENYLIST. A run that reports clean without
+    # a pattern list is the failure this job exists to end: the script still
+    # exits non-zero if it is handed nothing, and this job is not run at all
+    # when the gate says the secret is empty.
     if: >-
-      github.event_name == 'push' ||
+      needs.denylist-gate.outputs.available == 'true' &&
+      (github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

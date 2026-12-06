@@ -724,26 +724,9 @@ fn handle<R: tauri::Runtime>(app: &AppHandle<R>, stream: &mut TcpStream, port: u
 
 #[cfg(test)]
 fn campaign_sha256(path: &std::path::Path) -> Result<String, String> {
-    let output = std::process::Command::new("/usr/bin/shasum")
-        .args(["-a", "256", "--"])
-        .arg(path)
-        .output()
-        .map_err(|_| "Campaign source verification failed".to_string())?;
-    if !output.status.success() {
-        return Err("Campaign source verification failed".into());
-    }
-    let text = std::str::from_utf8(&output.stdout)
-        .map_err(|_| "Campaign source verification failed".to_string())?;
-    let digest = text
-        .get(..64)
-        .ok_or("Campaign source verification failed")?;
-    if !digest
-        .bytes()
-        .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))
-    {
-        return Err("Campaign source verification failed".into());
-    }
-    Ok(digest.into())
+    use sha2::{Digest, Sha256};
+    let bytes = std::fs::read(path).map_err(|_| "Campaign source verification failed".to_string())?;
+    Ok(format!("{:x}", Sha256::digest(bytes)))
 }
 
 #[cfg(test)]

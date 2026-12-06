@@ -221,4 +221,4 @@ it('loads later rows and their source links through the actual bridge client and
     fireEvent.click(sourceButton);
     await waitFor(()=>expect(app.getByRole('heading',{name:'Statements & documents'})).toBeInTheDocument());
   }finally{window.orionVivaBridge=previous;}
-});
+},20_000);

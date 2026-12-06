@@ -119,9 +119,13 @@ same-artifact lifecycle smoke, tests the native host and builds a desktop bundle
 The JSON smoke reports are retained as `quality-sidecar-lifecycle-<runner>`
 artifacts. Record the workflow run and commit alongside those reports.
 
-Manual runs also execute the denylist scan. The repository's `DENYLIST` secret
-must be configured; a missing list fails the scan instead of silently marking
-privacy checks complete. Fork pull requests still do not receive that secret.
+Manual runs execute the denylist scan when the repository Actions secret
+`DENYLIST` is set. Its value is the private pattern list, one regular
+expression per line, `#` for comments — the same list as a local `.denylist`.
+Do not commit it. A missing or empty secret skips the scan and records a
+warning. That skip is not a clean result. Fork pull requests cannot receive
+the secret, so they skip the scan the same way. A list that matches still
+fails the job.
 A successful Quality run proves the checks that executed on those runners; it
 does not replace signed installer or native accessibility evidence. Dispatching
 a workflow requires the reviewed changes to be pushed first and is separate

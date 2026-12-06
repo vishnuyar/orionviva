@@ -54,11 +54,19 @@ def test_brokerage_is_a_divergent_investment_profile():
 def test_registering_a_new_balance_type_is_data_only():
     # The claim the architecture rests on: adding a balance-shaped type is a
     # registry row — no change to the reconciliation gate — and it projects.
+    from viva.ingest.registry import _INDEX
     assert not can_project("gift_card_statement")
+    # The row exists for this case only. A later receipt check compares the
+    # installed registry, so the extra profile must not remain.
+    prior = dict(_INDEX)
     register(DocProfile("gift_card_statement", LIABILITY,
                         aliases=frozenset({"gift_card"})))
-    assert can_project("gift_card_statement")
-    assert profile_for("gift_card").account_kind == LIABILITY
+    try:
+        assert can_project("gift_card_statement")
+        assert profile_for("gift_card").account_kind == LIABILITY
+    finally:
+        _INDEX.clear()
+        _INDEX.update(prior)
 
 
 def test_a_read_names_its_own_type_through_its_prompt_version():
