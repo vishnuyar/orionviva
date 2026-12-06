@@ -66,11 +66,28 @@ def main() -> int:
             fail("rustc did not report a host target triple")
 
     # A source change cannot silently ship an artifact built by different code.
+    # The closure is produced by scripts/build_sample_snapshot.py and is not in
+    # git. Its pin stays "unbuilt" until that tool has run. Absence of that
+    # unbuilt closure is not an incompatible artifact: there is nothing to ship
+    # stale. A present closure that fails the pin, the member receipts, or the
+    # source digest still stops the build.
     sys.path[:0] = [str(PRODUCT), str(ROOT/'core'), str(ROOT/'merchant')]
-    from viva.sample.snapshot import _metadata
     from importlib.resources import files
-    from viva.sample.resources import VERSION
-    _metadata(files('viva').joinpath('sample_snapshots', VERSION))
+    from viva.sample.instances import SampleBuildError
+    from viva.sample.resources import SNAPSHOT_MANIFEST_SHA256, VERSION
+    from viva.sample.snapshot import _metadata
+    closure = files('viva').joinpath('sample_snapshots', VERSION)
+    try:
+        _metadata(closure)
+    except SampleBuildError as error:
+        absent = (not closure.joinpath('snapshot.json').is_file()
+                  and not closure.joinpath('vault.zip').is_file())
+        if (str(error) == 'prepared sample resource closure is missing'
+                and absent and SNAPSHOT_MANIFEST_SHA256 == 'unbuilt'):
+            print('sidecar build: prepared sample is unbuilt; packaging without '
+                  f'sample_snapshots/{VERSION}', flush=True)
+        else:
+            raise
 
     pyinstaller = [sys.executable, "-m", "PyInstaller"]
     check = subprocess.run(

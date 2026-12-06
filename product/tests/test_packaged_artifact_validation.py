@@ -784,3 +784,34 @@ def test_frozen_controller_uses_its_own_canonical_disposable_temporary_directory
     assert temporary.resolve(strict=True)==temporary and not temporary.is_symlink()
     assert temporary.stat().st_mode & 0o077 == 0
     assert all('/foreign/' not in value for value in environment.values())
+
+
+def _failed_prepare():
+    failed = {'state': 'failed', 'sample_version': 'five-year-life-v1',
+              'completed_documents': 0, 'total_documents': 794,
+              'posted_documents': 0, 'held_documents': 0,
+              'phase': 'failed', 'message': 'The sample preparation could not complete.'}
+    return {'ok': True, 'result': failed}
+
+
+def test_unbuilt_sample_is_reported_as_unopened(tmp_path, monkeypatch):
+    replies = _working(**{
+        'bridge.sample.prepare': _failed_prepare(),
+        'bridge.sample.status': _failed_prepare(),
+    })
+    monkeypatch.setattr(checker, 'prepared_sample_unbuilt', lambda: True)
+    said = checker.validate(_stand_in(tmp_path, replies))
+    assert any('prepared sample is unbuilt' in line for line in said)
+    assert not any('mints and opens the sample vault' in line for line in said)
+    assert not any('eleven synthetic Review targets' in line for line in said)
+    assert any('refuses an operation the registry does not declare' in line for line in said)
+
+
+def test_failed_preparation_still_fails_when_a_snapshot_should_exist(tmp_path, monkeypatch):
+    replies = _working(**{
+        'bridge.sample.prepare': _failed_prepare(),
+        'bridge.sample.status': _failed_prepare(),
+    })
+    monkeypatch.setattr(checker, 'prepared_sample_unbuilt', lambda: False)
+    with pytest.raises(SystemExit, match='sample preparation failed'):
+        checker.validate(_stand_in(tmp_path, replies))

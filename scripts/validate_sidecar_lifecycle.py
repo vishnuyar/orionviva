@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import sys
 import queue
 import re
 import stat
@@ -194,6 +195,50 @@ class Session:
             raise RuntimeError("sidecar did not exit cleanly")
 
 
+def prepared_sample_unbuilt() -> bool:
+    """True only when no prepared closure has been pinned or written.
+
+    A present snapshot, including one whose pin or bytes are wrong, is not
+    unbuilt. Callers still have to fail that case.
+    """
+    root = Path(__file__).resolve().parents[1]
+    sys.path[:0] = [str(root / "product"), str(root / "core"), str(root / "merchant")]
+    from viva.sample.resources import SNAPSHOT_MANIFEST_SHA256, VERSION
+    closure = root / "product" / "viva" / "sample_snapshots" / VERSION
+    return (SNAPSHOT_MANIFEST_SHA256 == "unbuilt"
+            and not (closure / "snapshot.json").is_file()
+            and not (closure / "vault.zip").is_file())
+
+
+def _harness_vault(home: Path) -> Path:
+    """Mint the small fictional vault the product can already build.
+
+    Used when the five-year prepared closure is unbuilt, so replacement checks
+    still have a real vault to preserve. This is not that prepared closure.
+    """
+    directory = home / "harness-vault"
+    if (directory / "events.jsonl").is_file():
+        return directory
+    environment = isolated_environment(home)
+    root = Path(__file__).resolve().parents[1]
+    environment["PYTHONPATH"] = os.pathsep.join(
+        str(root / name) for name in ("product", "core", "merchant"))
+    code = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from viva.demo import build_demo_vault\n"
+        "build_demo_vault(Path(sys.argv[1]))\n"
+    )
+    created = subprocess.run(
+        [sys.executable, "-c", code, str(directory)],
+        env=environment, cwd=home, capture_output=True, text=True, timeout=120)
+    if created.returncode != 0:
+        detail = (created.stderr or created.stdout or "").strip().splitlines()
+        tail = detail[-1] if detail else "no output"
+        raise RuntimeError(f"harness vault could not be constructed: {tail}")
+    return directory
+
+
 def _sample_status(value):
     fields = {'state','sample_version','completed_documents','total_documents',
               'posted_documents','held_documents','phase','message'}
@@ -276,9 +321,22 @@ def probe(executable: Path, home: Path, *, create: bool, vault_root: Path | None
             raise RuntimeError("sidecar does not report packaged origin")
         deadline = time.monotonic()+90
         if create:
-            prepare_sample(session.ask, deadline=deadline)
-            if session.ask("bridge.open_demo_vault", deadline=deadline).get("sample") is not True:
-                raise RuntimeError("sidecar did not create the fictional sample")
+            try:
+                prepare_sample(session.ask, deadline=deadline)
+            except RuntimeError as error:
+                # A failed prepare is a failed sample when a closure was
+                # supposed to be packaged. The unbuilt pin has no closure to
+                # restore, so preservation is checked on the small harness
+                # vault instead of being reported as a sample open.
+                if str(error) != "sample preparation failed" or not prepared_sample_unbuilt():
+                    raise
+                harness = _harness_vault(home)
+                session.ask("bridge.open_vault", dict(
+                    vault_directory=str(harness), passphrase=SAMPLE_PASSPHRASE,
+                    create=False), deadline=deadline)
+            else:
+                if session.ask("bridge.open_demo_vault", deadline=deadline).get("sample") is not True:
+                    raise RuntimeError("sidecar did not create the fictional sample")
         else:
             if vault_root is None: raise RuntimeError("reopen has no bound canonical vault")
             _ordinary(vault_root, directory=True)
@@ -329,7 +387,8 @@ def validate(baseline: Path, candidate: Path, *, require_distinct: bool = False)
                 raise RuntimeError("artifact changed before launch")
             revisions.append(probe(executable, home, create=index == 0, vault_root=vault))
             if index == 0:
-                vault = resolve_sample_root(home)
+                pointer = home / "vault" / "versioned" / "five-year-sample-active.json"
+                vault = resolve_sample_root(home) if pointer.is_file() else home / "harness-vault"
             if digest(executable) != expected_hash:
                 raise RuntimeError("artifact changed during launch")
             observed = snapshot(vault, canonical=True)
@@ -351,11 +410,15 @@ def validate(baseline: Path, candidate: Path, *, require_distinct: bool = False)
             raise RuntimeError("baseline identity changed across launches")
         if snapshot(vault, canonical=True) != canonical:
             raise RuntimeError("reinstallation changed canonical vault bytes")
+        harness = vault.name == "harness-vault"
     return dict(schema="sidecar-lifecycle-v1", status="passed",
                 scope="packaged-sidecar replacement; not OS installation or signing",
                 mode="distinct-artifact" if distinct else "same-artifact-smoke",
+                prepared_sample="unbuilt" if harness else "five-year-life-v1",
                 baseline_sha256=hashes[0], candidate_sha256=hashes[1],
-                revisions=revisions, checks=["sample-created", "candidate-reopen",
+                revisions=revisions, checks=[
+                "harness-vault-created" if harness else "sample-created",
+                "candidate-reopen",
                 "baseline-rollback-reopen", "application-removal-preserves-vault",
                 "baseline-reinstall-reopen", "canonical-bytes-unchanged"])
 

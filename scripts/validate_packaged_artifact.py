@@ -41,9 +41,9 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 if __package__:
-    from .validate_sidecar_lifecycle import Session, prepare_sample
+    from .validate_sidecar_lifecycle import Session, prepare_sample, prepared_sample_unbuilt
 else:
-    from validate_sidecar_lifecycle import Session, prepare_sample
+    from validate_sidecar_lifecycle import Session, prepare_sample, prepared_sample_unbuilt
 
 ROOT = Path(__file__).resolve().parents[1]
 SIDECAR_NAME = "viva-desktop-bridge"
@@ -637,70 +637,79 @@ def validate(executable: Path) -> list[str]:
         checked.append("reports itself as a packaged build")
 
         deadline = time.monotonic()+90
+        sample_opened = False
         try:
             prepare_sample(lambda operation, **kwargs: _result(sidecar.ask(operation, **kwargs), operation),
                            deadline=deadline)
+            sample_opened = True
         except (RuntimeError, ValueError) as error:
-            fail(str(error))
-        opened = _result(sidecar.ask("bridge.open_demo_vault", deadline=deadline), "bridge.open_demo_vault")
-        if opened.get("sample") is not True:
-            fail("the artifact did not open the sample vault as the sample vault")
-        if not (opened.get("frame") or {}).get("title"):
-            fail("the artifact opened the sample vault with no frame to draw "
-                 "around it, so nothing would say the money in it is invented")
-        checked.append("mints and opens the sample vault, with its frame")
+            # Failed preparation still fails the build when a closure was
+            # packaged. The unbuilt pin has no closure; saying the sample
+            # opened would be the false pass. The handshake already ran, and
+            # the undeclared-operation refusal below still runs.
+            if str(error) != "sample preparation failed" or not prepared_sample_unbuilt():
+                fail(str(error))
+            checked.append("prepared sample is unbuilt; its surfaces were not opened")
+        if sample_opened:
+            opened = _result(sidecar.ask("bridge.open_demo_vault", deadline=deadline), "bridge.open_demo_vault")
+            if opened.get("sample") is not True:
+                fail("the artifact did not open the sample vault as the sample vault")
+            if not (opened.get("frame") or {}).get("title"):
+                fail("the artifact opened the sample vault with no frame to draw "
+                     "around it, so nothing would say the money in it is invented")
+            checked.append("mints and opens the sample vault, with its frame")
 
-        account_id = _current_account(sidecar, deadline=deadline)
-        surface_data: dict[str, dict[str, Any]] = {}
-        for surface in SURFACES:
-            parameters = ({"account_id": account_id}
-                          if surface == "account_ledger" else
-                          {"read_on": READ_ON} if surface == "spending" else {})
-            read = _result(sidecar.ask("viva.surface.read", {
-                "surface": surface, "job_id": f"validate-{surface}",
-                "parameters": parameters}), f"viva.surface.read({surface})")
-            data = read.get("data")
-            if not isinstance(data, dict) or not data.get("state"):
-                fail(f"the {surface} read answered with nothing a screen could show")
-            if surface == 'account_ledger' and (not isinstance(data.get('scope'), dict)
-                    or data['scope'].get('account_id') != account_id):
-                fail('account-ledger scope differs from the selected packaged account')
-            surface_data[surface] = data
-        checked.append(f"answers every surface an opened vault serves ({len(SURFACES)})")
+            account_id = _current_account(sidecar, deadline=deadline)
+            surface_data: dict[str, dict[str, Any]] = {}
+            for surface in SURFACES:
+                parameters = ({"account_id": account_id}
+                              if surface == "account_ledger" else
+                              {"read_on": READ_ON} if surface == "spending" else {})
+                read = _result(sidecar.ask("viva.surface.read", {
+                    "surface": surface, "job_id": f"validate-{surface}",
+                    "parameters": parameters}), f"viva.surface.read({surface})")
+                data = read.get("data")
+                if not isinstance(data, dict) or not data.get("state"):
+                    fail(f"the {surface} read answered with nothing a screen could show")
+                if surface == 'account_ledger' and (not isinstance(data.get('scope'), dict)
+                        or data['scope'].get('account_id') != account_id):
+                    fail('account-ledger scope differs from the selected packaged account')
+                surface_data[surface] = data
+            checked.append(f"answers every surface an opened vault serves ({len(SURFACES)})")
 
-        _spending_contract(surface_data["spending"])
-        checked.append("validates the packaged SpendingBreakdown.v1 contract and authored chart invariants")
+            _spending_contract(surface_data["spending"])
+            checked.append("validates the packaged SpendingBreakdown.v1 contract and authored chart invariants")
 
-        question_ids = _review_conversation_ids(
-            surface_data["review"], surface_data["conversation"])
-        checked.append("pairs every shown sample Review target with conversation")
+            question_ids = _review_conversation_ids(
+                surface_data["review"], surface_data["conversation"])
+            checked.append("pairs every shown sample Review target with conversation")
 
-        pagination_vault = _create_pagination_vault(home)
-        _result(sidecar.ask("bridge.open_vault", {
-            "vault_directory": str(pagination_vault),
-            "passphrase": PAGINATION_PASSPHRASE, "create": False}),
-            "bridge.open_vault")
-        pagination = _pagination_surfaces(sidecar, "pagination")
-        question_ids = _review_conversation_ids(
-            pagination["review"], pagination["conversation"])
-        if (len(question_ids) != PAGINATION_COUNT
-                or pagination["conversation"].get("total") != PAGINATION_COUNT):
-            fail("the pagination vault did not supply all eleven actionable identities")
-        _pagination_identities(pagination["conversation"])
-        beyond_ten = question_ids[10]
-        outcome = _result(sidecar.ask("viva.conversation.decline", {
-            "question_id": beyond_ten, "reason": "not_now"}),
-            "viva.conversation.decline")
-        if outcome.get("kind") != "set_aside":
-            fail("the actionable question beyond index ten was not set aside")
-        refreshed = _pagination_surfaces(sidecar, "refreshed")
-        refreshed_ids = _review_conversation_ids(
-            refreshed["review"], refreshed["conversation"])
-        if (refreshed_ids != [identity for identity in question_ids
-                              if identity != beyond_ten]
-                or refreshed["conversation"].get("total") != PAGINATION_COUNT - 1):
-            fail("an actionable question beyond index ten did not resolve authoritatively")
-        checked.append("pairs all eleven synthetic Review targets with conversation and resolves one beyond index ten, preserving the other ten identities in order")
+            pagination_vault = _create_pagination_vault(home)
+            _result(sidecar.ask("bridge.open_vault", {
+                "vault_directory": str(pagination_vault),
+                "passphrase": PAGINATION_PASSPHRASE, "create": False}),
+                "bridge.open_vault")
+            pagination = _pagination_surfaces(sidecar, "pagination")
+            question_ids = _review_conversation_ids(
+                pagination["review"], pagination["conversation"])
+            if (len(question_ids) != PAGINATION_COUNT
+                    or pagination["conversation"].get("total") != PAGINATION_COUNT):
+                fail("the pagination vault did not supply all eleven actionable identities")
+            _pagination_identities(pagination["conversation"])
+            beyond_ten = question_ids[10]
+            outcome = _result(sidecar.ask("viva.conversation.decline", {
+                "question_id": beyond_ten, "reason": "not_now"}),
+                "viva.conversation.decline")
+            if outcome.get("kind") != "set_aside":
+                fail("the actionable question beyond index ten was not set aside")
+            refreshed = _pagination_surfaces(sidecar, "refreshed")
+            refreshed_ids = _review_conversation_ids(
+                refreshed["review"], refreshed["conversation"])
+            if (refreshed_ids != [identity for identity in question_ids
+                                  if identity != beyond_ten]
+                    or refreshed["conversation"].get("total") != PAGINATION_COUNT - 1):
+                fail("an actionable question beyond index ten did not resolve authoritatively")
+            checked.append("pairs all eleven synthetic Review targets with conversation and resolves one beyond index ten, preserving the other ten identities in order")
 
         refused = sidecar.ask("viva.surface.snapshot")
         if refused.get("ok") is not False:

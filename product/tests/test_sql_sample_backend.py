@@ -52,9 +52,21 @@ PAYROLL_LEGS = (("Income:Salary", "-18333.33"), ("Income:Uncategorized", "12450.
                 ("Assets:Retirement", "1000.00"), ("Expenses:Insurance", "300.00"))
 
 
+def _framework_interpreter():
+    """The candidate binds itself to a macOS Python.framework layout."""
+    executable = Path(sys.executable).resolve()
+    anchor = executable.parent.parent
+    version = f"{sys.version_info.major}.{sys.version_info.minor}"
+    return (executable.parent.name == "bin" and anchor.name == version
+            and anchor.parent.name == "Versions"
+            and anchor.parent.parent.name == "Python.framework")
+
+
 @pytest.fixture(scope="module", autouse=True)
 def owned_isolated_host():
     """Temporarily remove only the declared runner's proven disabled inputs."""
+    if not _framework_interpreter():
+        pytest.skip("SQL sample candidate requires a versioned Python.framework interpreter")
     names = {"VIVA_ENV_FILE", "ORIONVIVA_MODEL_ENV_FILE", "ORIONVIVA_MODEL_SETTINGS_FILE"}
     unknown = {name for name in os.environ if name.startswith("ORIONVIVA_MODEL_")} - names
     assert not unknown, "undeclared model configuration must not be cleared"

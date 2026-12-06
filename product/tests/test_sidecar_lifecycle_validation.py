@@ -250,7 +250,7 @@ def _assert_quality_lifecycle(workflow):
         "macos-latest", "windows-latest", "ubuntu-22.04"}
     assert not desktop.get("if") and not desktop.get("continue-on-error")
     assert desktop["defaults"]["run"] == {"working-directory": "desktop", "shell": "bash"}
-    command = '''python ../scripts/validate_sidecar_lifecycle.py --target "$(rustc -vV | sed -n 's/^host: //p')" --output sidecar-lifecycle.json'''
+    command = '''uv run python ../scripts/validate_sidecar_lifecycle.py --target "$(rustc -vV | sed -n 's/^host: //p')" --output sidecar-lifecycle.json'''
     steps = desktop["steps"]
     gates = [step for step in steps if step.get("run") == command]
     assert len(gates) == 1
@@ -269,10 +269,19 @@ def _assert_quality_lifecycle(workflow):
     assert uploads[0]["uses"] == "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
     assert steps.index(gate) < steps.index(uploads[0])
     privacy = workflow["jobs"]["showcase"]
-    assert " ".join(privacy["if"].split()) == (
-        "github.event_name == 'push' || github.event_name == 'workflow_dispatch' || "
-        "github.event.pull_request.head.repo.full_name == github.repository")
+    condition = " ".join(privacy["if"].split())
+    assert condition == (
+        "secrets.DENYLIST != '' && (github.event_name == 'push' || "
+        "github.event_name == 'workflow_dispatch' || "
+        "github.event.pull_request.head.repo.full_name == github.repository)")
     assert not privacy.get("continue-on-error")
+    notice = workflow["jobs"]["showcase-notice"]
+    assert " ".join(notice["if"].split()) == "secrets.DENYLIST == ''"
+    assert not notice.get("continue-on-error")
+    recorded = next(step for step in notice["steps"] if step.get("run"))
+    assert "DENYLIST" in recorded["run"]
+    assert "not a clean result" in recorded["run"]
+    assert "secrets.DENYLIST" not in recorded["run"]
 
 
 def test_manual_quality_checks_all_platforms_without_skipping_privacy():
@@ -349,6 +358,51 @@ def status_value(state='ready'):
                 completed_documents=complete, total_documents=794,
                 posted_documents=complete, held_documents=0,
                 phase=state if state in {'ready', 'failed'} else 'validating', message='Synthetic status.')
+
+
+def _failed_prepare_session():
+    class Replies:
+        def __init__(self, *args):
+            pass
+        def ask(self, operation, payload=None, **kwargs):
+            Replies.calls.append(operation)
+            if operation == "bridge.handshake":
+                return {"protocol": "2.1", "revision": "synthetic"}
+            if operation == "viva.lifecycle.read":
+                return {"origin": "packaged"}
+            if operation == "bridge.sample.prepare":
+                return {'state': 'failed', 'sample_version': 'five-year-life-v1',
+                        'completed_documents': 0, 'total_documents': 794,
+                        'posted_documents': 0, 'held_documents': 0,
+                        'phase': 'failed', 'message': 'missing'}
+            if operation == "bridge.open_vault":
+                return {"state": "opened"}
+            surface = (payload or {}).get("surface")
+            if surface == "overview_accounts":
+                return {"data": {"freshness": "current", "state": "ready"}}
+            rows = "documents" if surface == "documents" else "items"
+            return {"data": {"state": "ready", rows: [{"id": "synthetic"}]}}
+        def close(self):
+            pass
+    Replies.calls = []
+    return Replies
+
+
+def test_unbuilt_prepare_failure_opens_the_harness_vault(tmp_path, monkeypatch):
+    session = _failed_prepare_session()
+    monkeypatch.setattr(lifecycle, "Session", session)
+    monkeypatch.setattr(lifecycle, "prepared_sample_unbuilt", lambda: True)
+    monkeypatch.setattr(lifecycle, "_harness_vault", lambda home: home / "harness-vault")
+    assert lifecycle.probe(tmp_path / "synthetic", tmp_path, create=True) == "synthetic"
+    assert "bridge.open_demo_vault" not in session.calls
+    assert "bridge.open_vault" in session.calls
+
+
+def test_failed_prepare_still_fails_when_a_snapshot_should_exist(tmp_path, monkeypatch):
+    monkeypatch.setattr(lifecycle, "Session", _failed_prepare_session())
+    monkeypatch.setattr(lifecycle, "prepared_sample_unbuilt", lambda: False)
+    with pytest.raises(RuntimeError, match="sample preparation failed"):
+        lifecycle.probe(tmp_path / "synthetic", tmp_path, create=True)
 
 
 def test_preparation_polls_once_under_one_original_deadline(monkeypatch):

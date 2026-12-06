@@ -776,7 +776,16 @@ print(json.dumps({'created': True, 'format': FORMAT, 'schema_version': SCHEMA_VE
 
 
 def _process(program, payload, cwd, paths=None, timeout=60):
-    request = dict(payload, import_paths=paths or [str(Path(p).resolve()) for p in sys.path])
+    # `-I -S` does not load editable-install finders, and CI does not set
+    # PYTHONPATH. Give the child the workspace source trees plus ordinary
+    # path entries so it imports the same files the parent hashes.
+    if paths is None:
+        root = Path(__file__).resolve().parents[2]
+        sources = [str(root / name) for name in ("product", "core", "merchant")]
+        inherited = [str(Path(entry).resolve()) for entry in sys.path
+                     if entry and not entry.startswith("__editable__") and Path(entry).is_dir()]
+        paths = list(dict.fromkeys([*sources, *inherited]))
+    request = dict(payload, import_paths=paths)
     prefix = "import json,sys\nrequest=json.loads(sys.stdin.read())\nsys.path[:]=request['import_paths']\n"
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", prefix + program],
                           input=json.dumps(request), text=True, capture_output=True,

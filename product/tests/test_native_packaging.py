@@ -177,6 +177,13 @@ def test_sidecar_build_refuses_a_missing_admission_source(monkeypatch, tmp_path)
         _sidecar_analysis_data(monkeypatch, tmp_path, spec)
 
 
+def test_sidecar_build_checks_a_present_sample_closure_and_names_the_unbuilt_pin():
+    source = SIDECAR_SCRIPT.read_text()
+    assert "_metadata(closure)" in source
+    assert "SNAPSHOT_MANIFEST_SHA256 == 'unbuilt'" in source
+    assert "prepared sample resource closure is missing" in source
+
+
 def test_sidecar_build_script_has_reproducible_target_and_output_contract():
     assert SIDECAR_SCRIPT.is_file(), (
         "native packaging is missing scripts/build_desktop_sidecar.py"

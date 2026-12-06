@@ -98,11 +98,15 @@ uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes -
 uv pip install --python .venv -r product/requirements-sidecar-build.txt
 ```
 
-The current prepared-sample implementation requires a complete, compatible
-synthetic snapshot before sidecar packaging. Finish source changes, then build
-and pin that artifact using [the prepared-sample instructions](prepared-sample.md).
-Packaging rejects a missing, unbuilt or incompatible snapshot. Complete artifact
-and installed-host verification remain outstanding in the
+The current prepared-sample implementation checks a complete, compatible
+synthetic snapshot before treating the sidecar as a sample build. Finish source
+changes, then build and pin that artifact using
+[the prepared-sample instructions](prepared-sample.md). Packaging rejects a
+present snapshot that is missing a member or does not match the pin and the
+current sources. While the pin is still `unbuilt` and those files are absent,
+packaging continues without them and the packaged checks say the sample was
+not opened. That is not a sample pass. Complete artifact and installed-host
+verification remain outstanding in the
 [import implementation plan](import-performance-plan.md); these instructions do
 not establish a verified release build.
 
