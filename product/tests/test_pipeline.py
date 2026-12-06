@@ -716,11 +716,19 @@ def test_new_balance_type_via_registry_row_only(tmp_path):
     res = _up_typed(raw, ledger, b"store-unreg", store_card)
     assert res.action == PARKED
 
+    from viva.ingest.registry import _INDEX
+    # The row exists for this case only. A later receipt check compares the
+    # installed registry, so the extra profile must not remain.
+    prior = dict(_INDEX)
     register(DocProfile("store_card_statement", LIABILITY))
-    res2 = _up_typed(raw, ledger, b"store-reg", store_card)
-    assert res2.action == POSTED
-    acct = account_id_for(store_card)
-    assert ledger.projection().account_info(acct).kind == "liability"
+    try:
+        res2 = _up_typed(raw, ledger, b"store-reg", store_card)
+        assert res2.action == POSTED
+        acct = account_id_for(store_card)
+        assert ledger.projection().account_info(acct).kind == "liability"
+    finally:
+        _INDEX.clear()
+        _INDEX.update(prior)
 
 
 def test_transactions_sorted_by_date_after_backfill(tmp_path):
