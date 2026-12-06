@@ -1,0 +1,4467 @@
+{
+  "contract": "curated-source-reading-v2",
+  "readings": [
+    {
+      "currency": "USD",
+      "doc_type": "credit_card_statement",
+      "document_id": "D0002",
+      "document_sha256": "61a54630186858d21461d1fc626ee917faac3ad04af902522f9f65c6dcb9c34f",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Card",
+          "closing": {
+            "amount_raw": "397.00",
+            "date_raw": "2021-01-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "credit_card_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "0.00",
+            "date_raw": "2021-01-01",
+            "page": 1
+          },
+          "source_account_ref": "CARD-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "80.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-12",
+              "description": "Warehouse Club",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "97.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-16",
+              "description": "Broadmart",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "114.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-20",
+              "description": "Redcart",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "131.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-24",
+              "description": "Parcel House",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "25.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-27",
+              "description": "Warehouse Club refund",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-01-12",
+              "kind": "event",
+              "row_reference": "E000002"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "80.00",
+            "page": 1,
+            "raw": "80.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-12",
+              "kind": "event",
+              "row_reference": "E000002"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "80.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-16",
+              "kind": "event",
+              "row_reference": "E000003"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "97.00",
+            "page": 1,
+            "raw": "97.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-16",
+              "kind": "event",
+              "row_reference": "E000003"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "97.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-20",
+              "kind": "event",
+              "row_reference": "E000004"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "114.00",
+            "page": 1,
+            "raw": "114.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-20",
+              "kind": "event",
+              "row_reference": "E000004"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "114.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-24",
+              "kind": "event",
+              "row_reference": "E000005"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "131.00",
+            "page": 1,
+            "raw": "131.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-24",
+              "kind": "event",
+              "row_reference": "E000005"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "131.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-27",
+              "kind": "event",
+              "row_reference": "E000006"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "25.00",
+            "page": 1,
+            "raw": "-25.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-27",
+              "kind": "event",
+              "row_reference": "E000006"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-25.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000002",
+          "E000003",
+          "E000004",
+          "E000005",
+          "E000006"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000002",
+        "E000003",
+        "E000004",
+        "E000005",
+        "E000006"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "checking_statement",
+      "document_id": "D0013",
+      "document_sha256": "fe6895b3d85e96edfdbe2f6607603bf1a5c30e2bcab40c2a668770d8e0e21ea8",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Checking",
+          "closing": {
+            "amount_raw": "105054.45",
+            "date_raw": "2021-01-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "checking_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "100000.00",
+            "date_raw": "2021-01-01",
+            "page": 1
+          },
+          "source_account_ref": "CHECK-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "SAVE-A",
+              "date_raw": "2021-01-10",
+              "description": "Transfer to Fieldstone Bank SAVE-A",
+              "page": 1,
+              "source_reference": "SAVINGS-000"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-A",
+              "date_raw": "2021-01-11",
+              "description": "Transfer to Westmere BROKER-A",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-A-000"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-B",
+              "date_raw": "2021-01-12",
+              "description": "Transfer to Halden Brokerage BROKER-B",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-B-000"
+            },
+            {
+              "amount_raw": "300.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-17",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "200.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-18",
+              "description": "Hearth Cover",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "12450.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "Lumenfield",
+              "date_raw": "2021-01-25",
+              "description": "Lumenfield payroll direct deposit",
+              "page": 1,
+              "source_reference": "PAY-001"
+            },
+            {
+              "amount_raw": "4395.55",
+              "balance_effect": "decrease",
+              "counterparty_reference": "LOAN-A",
+              "date_raw": "2021-01-28",
+              "description": "Stonepath Lending LOAN-A mortgage installment",
+              "page": 1,
+              "source_reference": "MORTGAGE-000"
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-01-10",
+              "kind": "event",
+              "row_reference": "E000023"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-10",
+              "kind": "event",
+              "row_reference": "E000023"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-11",
+              "kind": "event",
+              "row_reference": "E000028"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-11",
+              "kind": "event",
+              "row_reference": "E000028"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-12",
+              "kind": "event",
+              "row_reference": "E000036"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-12",
+              "kind": "event",
+              "row_reference": "E000036"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-17",
+              "kind": "event",
+              "row_reference": "E000026"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "300.00",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-17",
+              "kind": "event",
+              "row_reference": "E000026"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-18",
+              "kind": "event",
+              "row_reference": "E000027"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "200.00",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-18",
+              "kind": "event",
+              "row_reference": "E000027"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-25",
+              "kind": "event",
+              "row_reference": "E000001"
+            },
+            "field": "/transactions/5/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "12450.00",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-25",
+              "kind": "event",
+              "row_reference": "E000001"
+            },
+            "field": "/transactions/5/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-28",
+              "kind": "event",
+              "row_reference": "E000050"
+            },
+            "field": "/transactions/6/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "4395.55",
+            "page": 1,
+            "raw": "-4395.55"
+          },
+          {
+            "association": {
+              "date": "2021-01-28",
+              "kind": "event",
+              "row_reference": "E000050"
+            },
+            "field": "/transactions/6/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-4395.55"
+          }
+        ],
+        "source_event_ids": [
+          "E000023",
+          "E000028",
+          "E000036",
+          "E000026",
+          "E000027",
+          "E000001",
+          "E000050"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000023",
+        "E000028",
+        "E000036",
+        "E000026",
+        "E000027",
+        "E000001",
+        "E000050"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "savings_statement",
+      "document_id": "D0014",
+      "document_sha256": "e0229f49578594d1fc89cdaacc84252836fbf5593a0d40b2e882365f69b608d5",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Fieldstone Savings",
+          "closing": {
+            "amount_raw": "130550.00",
+            "date_raw": "2021-01-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "savings_statement",
+          "institution": "Fieldstone Bank",
+          "opening": {
+            "amount_raw": "150000.00",
+            "date_raw": "2021-01-01",
+            "page": 1
+          },
+          "source_account_ref": "SAVE-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "20000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CD-A",
+              "date_raw": "2021-01-01",
+              "description": "Open Fieldstone Bank CD-A",
+              "page": 1,
+              "source_reference": "CD-FUND-CD-A"
+            },
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-01-10",
+              "description": "Transfer from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "SAVINGS-000"
+            },
+            {
+              "amount_raw": "50.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-01-31",
+              "description": "Assumed savings interest credit",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-01-01",
+              "kind": "event",
+              "row_reference": "E000047"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "20000.00",
+            "page": 1,
+            "raw": "-20000.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-01",
+              "kind": "event",
+              "row_reference": "E000047"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-20000.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-10",
+              "kind": "event",
+              "row_reference": "E000024"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-10",
+              "kind": "event",
+              "row_reference": "E000024"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-31",
+              "kind": "event",
+              "row_reference": "E000025"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "50.00",
+            "page": 1,
+            "raw": "50.00"
+          },
+          {
+            "association": {
+              "date": "2021-01-31",
+              "kind": "event",
+              "row_reference": "E000025"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "50.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000047",
+          "E000024",
+          "E000025"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000047",
+        "E000024",
+        "E000025"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "credit_card_statement",
+      "document_id": "D0016",
+      "document_sha256": "fbc0676498c3d25e4d117451df8ba7a982fcada6a8a54afaad3831c6fdf30434",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Card",
+          "closing": {
+            "amount_raw": "426.00",
+            "date_raw": "2021-02-28",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "credit_card_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "397.00",
+            "date_raw": "2021-02-01",
+            "page": 1
+          },
+          "source_account_ref": "CARD-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "397.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-02-05",
+              "description": "Payment from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-001"
+            },
+            {
+              "amount_raw": "81.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-02-12",
+              "description": "Broadmart",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "98.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-02-16",
+              "description": "Redcart",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "115.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-02-20",
+              "description": "Parcel House",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "132.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-02-24",
+              "description": "Morning Mug",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-02-05",
+              "kind": "event",
+              "row_reference": "E000053"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "397.00",
+            "page": 1,
+            "raw": "-397.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-05",
+              "kind": "event",
+              "row_reference": "E000053"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-397.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-12",
+              "kind": "event",
+              "row_reference": "E000055"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "81.00",
+            "page": 1,
+            "raw": "81.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-12",
+              "kind": "event",
+              "row_reference": "E000055"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "81.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-16",
+              "kind": "event",
+              "row_reference": "E000056"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "98.00",
+            "page": 1,
+            "raw": "98.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-16",
+              "kind": "event",
+              "row_reference": "E000056"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "98.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-20",
+              "kind": "event",
+              "row_reference": "E000057"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "115.00",
+            "page": 1,
+            "raw": "115.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-20",
+              "kind": "event",
+              "row_reference": "E000057"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "115.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-24",
+              "kind": "event",
+              "row_reference": "E000058"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "132.00",
+            "page": 1,
+            "raw": "132.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-24",
+              "kind": "event",
+              "row_reference": "E000058"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "132.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000053",
+          "E000055",
+          "E000056",
+          "E000057",
+          "E000058"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000053",
+        "E000055",
+        "E000056",
+        "E000057",
+        "E000058"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "checking_statement",
+      "document_id": "D0026",
+      "document_sha256": "49e14b89d05f1eb4b6daf0b3d2df06db5a9002059090f34f87db9a4ccfca30f9",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Checking",
+          "closing": {
+            "amount_raw": "107183.90",
+            "date_raw": "2021-02-28",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "checking_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "105054.45",
+            "date_raw": "2021-02-01",
+            "page": 1
+          },
+          "source_account_ref": "CHECK-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "397.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-A",
+              "date_raw": "2021-02-05",
+              "description": "Payment to Harborline Bank CARD-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-001"
+            },
+            {
+              "amount_raw": "506.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-B",
+              "date_raw": "2021-02-06",
+              "description": "Payment to Brightcard CARD-B",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-B-001"
+            },
+            {
+              "amount_raw": "590.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-C",
+              "date_raw": "2021-02-07",
+              "description": "Payment to Lakeshore CARD-C",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-C-001"
+            },
+            {
+              "amount_raw": "674.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-D",
+              "date_raw": "2021-02-08",
+              "description": "Payment to Pinemark CARD-D",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-D-001"
+            },
+            {
+              "amount_raw": "758.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-E",
+              "date_raw": "2021-02-09",
+              "description": "Payment to Copperline CARD-E",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-E-001"
+            },
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "SAVE-A",
+              "date_raw": "2021-02-10",
+              "description": "Transfer to Fieldstone Bank SAVE-A",
+              "page": 1,
+              "source_reference": "SAVINGS-001"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-A",
+              "date_raw": "2021-02-11",
+              "description": "Transfer to Westmere BROKER-A",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-A-001"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-B",
+              "date_raw": "2021-02-12",
+              "description": "Transfer to Halden Brokerage BROKER-B",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-B-001"
+            },
+            {
+              "amount_raw": "300.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-02-17",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "200.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-02-18",
+              "description": "Hearth Cover",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "12450.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "Lumenfield",
+              "date_raw": "2021-02-25",
+              "description": "Lumenfield payroll direct deposit",
+              "page": 1,
+              "source_reference": "PAY-002"
+            },
+            {
+              "amount_raw": "4395.55",
+              "balance_effect": "decrease",
+              "counterparty_reference": "LOAN-A",
+              "date_raw": "2021-02-28",
+              "description": "Stonepath Lending LOAN-A mortgage installment",
+              "page": 1,
+              "source_reference": "MORTGAGE-001"
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-02-05",
+              "kind": "event",
+              "row_reference": "E000054"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "397.00",
+            "page": 1,
+            "raw": "-397.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-05",
+              "kind": "event",
+              "row_reference": "E000054"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-397.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-06",
+              "kind": "event",
+              "row_reference": "E000060"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "506.00",
+            "page": 1,
+            "raw": "-506.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-06",
+              "kind": "event",
+              "row_reference": "E000060"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-506.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-07",
+              "kind": "event",
+              "row_reference": "E000067"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "590.00",
+            "page": 1,
+            "raw": "-590.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-07",
+              "kind": "event",
+              "row_reference": "E000067"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-590.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-08",
+              "kind": "event",
+              "row_reference": "E000073"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "674.00",
+            "page": 1,
+            "raw": "-674.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-08",
+              "kind": "event",
+              "row_reference": "E000073"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-674.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-09",
+              "kind": "event",
+              "row_reference": "E000079"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "758.00",
+            "page": 1,
+            "raw": "-758.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-09",
+              "kind": "event",
+              "row_reference": "E000079"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-758.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-10",
+              "kind": "event",
+              "row_reference": "E000084"
+            },
+            "field": "/transactions/5/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-10",
+              "kind": "event",
+              "row_reference": "E000084"
+            },
+            "field": "/transactions/5/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-11",
+              "kind": "event",
+              "row_reference": "E000089"
+            },
+            "field": "/transactions/6/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-11",
+              "kind": "event",
+              "row_reference": "E000089"
+            },
+            "field": "/transactions/6/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-12",
+              "kind": "event",
+              "row_reference": "E000097"
+            },
+            "field": "/transactions/7/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-12",
+              "kind": "event",
+              "row_reference": "E000097"
+            },
+            "field": "/transactions/7/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-17",
+              "kind": "event",
+              "row_reference": "E000087"
+            },
+            "field": "/transactions/8/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "300.00",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-17",
+              "kind": "event",
+              "row_reference": "E000087"
+            },
+            "field": "/transactions/8/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-18",
+              "kind": "event",
+              "row_reference": "E000088"
+            },
+            "field": "/transactions/9/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "200.00",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-18",
+              "kind": "event",
+              "row_reference": "E000088"
+            },
+            "field": "/transactions/9/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-25",
+              "kind": "event",
+              "row_reference": "E000052"
+            },
+            "field": "/transactions/10/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "12450.00",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-25",
+              "kind": "event",
+              "row_reference": "E000052"
+            },
+            "field": "/transactions/10/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-28",
+              "kind": "event",
+              "row_reference": "E000109"
+            },
+            "field": "/transactions/11/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "4395.55",
+            "page": 1,
+            "raw": "-4395.55"
+          },
+          {
+            "association": {
+              "date": "2021-02-28",
+              "kind": "event",
+              "row_reference": "E000109"
+            },
+            "field": "/transactions/11/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-4395.55"
+          }
+        ],
+        "source_event_ids": [
+          "E000054",
+          "E000060",
+          "E000067",
+          "E000073",
+          "E000079",
+          "E000084",
+          "E000089",
+          "E000097",
+          "E000087",
+          "E000088",
+          "E000052",
+          "E000109"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000054",
+        "E000060",
+        "E000067",
+        "E000073",
+        "E000079",
+        "E000084",
+        "E000089",
+        "E000097",
+        "E000087",
+        "E000088",
+        "E000052",
+        "E000109"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "savings_statement",
+      "document_id": "D0027",
+      "document_sha256": "7e88ddf4e1b59cbbb3afd4779d6487b36790fef8d5d016d754897c72938aefb6",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Fieldstone Savings",
+          "closing": {
+            "amount_raw": "131100.00",
+            "date_raw": "2021-02-28",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "savings_statement",
+          "institution": "Fieldstone Bank",
+          "opening": {
+            "amount_raw": "130550.00",
+            "date_raw": "2021-02-01",
+            "page": 1
+          },
+          "source_account_ref": "SAVE-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-02-10",
+              "description": "Transfer from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "SAVINGS-001"
+            },
+            {
+              "amount_raw": "50.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-02-28",
+              "description": "Assumed savings interest credit",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-02-10",
+              "kind": "event",
+              "row_reference": "E000085"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-10",
+              "kind": "event",
+              "row_reference": "E000085"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-28",
+              "kind": "event",
+              "row_reference": "E000086"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "50.00",
+            "page": 1,
+            "raw": "50.00"
+          },
+          {
+            "association": {
+              "date": "2021-02-28",
+              "kind": "event",
+              "row_reference": "E000086"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "50.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000085",
+          "E000086"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000085",
+        "E000086"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "credit_card_statement",
+      "document_id": "D0029",
+      "document_sha256": "de02159453b0421312649dbde48423a3560e8785aac10ee4feddeba73a71331e",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Card",
+          "closing": {
+            "amount_raw": "430.00",
+            "date_raw": "2021-03-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "credit_card_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "426.00",
+            "date_raw": "2021-03-01",
+            "page": 1
+          },
+          "source_account_ref": "CARD-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "426.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-03-05",
+              "description": "Payment from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-002"
+            },
+            {
+              "amount_raw": "82.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-03-12",
+              "description": "Redcart",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "99.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-03-16",
+              "description": "Parcel House",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "116.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-03-20",
+              "description": "Morning Mug",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "133.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-03-24",
+              "description": "Pumpstop",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-03-05",
+              "kind": "event",
+              "row_reference": "E000112"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "426.00",
+            "page": 1,
+            "raw": "-426.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-05",
+              "kind": "event",
+              "row_reference": "E000112"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-426.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-12",
+              "kind": "event",
+              "row_reference": "E000114"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "82.00",
+            "page": 1,
+            "raw": "82.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-12",
+              "kind": "event",
+              "row_reference": "E000114"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "82.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-16",
+              "kind": "event",
+              "row_reference": "E000115"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "99.00",
+            "page": 1,
+            "raw": "99.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-16",
+              "kind": "event",
+              "row_reference": "E000115"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "99.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-20",
+              "kind": "event",
+              "row_reference": "E000116"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "116.00",
+            "page": 1,
+            "raw": "116.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-20",
+              "kind": "event",
+              "row_reference": "E000116"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "116.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-24",
+              "kind": "event",
+              "row_reference": "E000117"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "133.00",
+            "page": 1,
+            "raw": "133.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-24",
+              "kind": "event",
+              "row_reference": "E000117"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "133.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000112",
+          "E000114",
+          "E000115",
+          "E000116",
+          "E000117"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000112",
+        "E000114",
+        "E000115",
+        "E000116",
+        "E000117"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "checking_statement",
+      "document_id": "D0039",
+      "document_sha256": "4a47f6af4dae2be21d24fa8c6543901853246f82e8d5fcb857158015563845bb",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Checking",
+          "closing": {
+            "amount_raw": "109293.35",
+            "date_raw": "2021-03-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "checking_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "107183.90",
+            "date_raw": "2021-03-01",
+            "page": 1
+          },
+          "source_account_ref": "CHECK-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "426.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-A",
+              "date_raw": "2021-03-05",
+              "description": "Payment to Harborline Bank CARD-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-002"
+            },
+            {
+              "amount_raw": "485.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-B",
+              "date_raw": "2021-03-06",
+              "description": "Payment to Brightcard CARD-B",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-B-002"
+            },
+            {
+              "amount_raw": "594.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-C",
+              "date_raw": "2021-03-07",
+              "description": "Payment to Lakeshore CARD-C",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-C-002"
+            },
+            {
+              "amount_raw": "678.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-D",
+              "date_raw": "2021-03-08",
+              "description": "Payment to Pinemark CARD-D",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-D-002"
+            },
+            {
+              "amount_raw": "762.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-E",
+              "date_raw": "2021-03-09",
+              "description": "Payment to Copperline CARD-E",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-E-002"
+            },
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "SAVE-A",
+              "date_raw": "2021-03-10",
+              "description": "Transfer to Fieldstone Bank SAVE-A",
+              "page": 1,
+              "source_reference": "SAVINGS-002"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-A",
+              "date_raw": "2021-03-11",
+              "description": "Transfer to Westmere BROKER-A",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-A-002"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-B",
+              "date_raw": "2021-03-12",
+              "description": "Transfer to Halden Brokerage BROKER-B",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-B-002"
+            },
+            {
+              "amount_raw": "300.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-03-17",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "200.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-03-18",
+              "description": "Hearth Cover",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "12450.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "Lumenfield",
+              "date_raw": "2021-03-25",
+              "description": "Lumenfield payroll direct deposit",
+              "page": 1,
+              "source_reference": "PAY-003"
+            },
+            {
+              "amount_raw": "4395.55",
+              "balance_effect": "decrease",
+              "counterparty_reference": "LOAN-A",
+              "date_raw": "2021-03-28",
+              "description": "Stonepath Lending LOAN-A mortgage installment",
+              "page": 1,
+              "source_reference": "MORTGAGE-002"
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-03-05",
+              "kind": "event",
+              "row_reference": "E000113"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "426.00",
+            "page": 1,
+            "raw": "-426.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-05",
+              "kind": "event",
+              "row_reference": "E000113"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-426.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-06",
+              "kind": "event",
+              "row_reference": "E000119"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "485.00",
+            "page": 1,
+            "raw": "-485.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-06",
+              "kind": "event",
+              "row_reference": "E000119"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-485.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-07",
+              "kind": "event",
+              "row_reference": "E000125"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "594.00",
+            "page": 1,
+            "raw": "-594.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-07",
+              "kind": "event",
+              "row_reference": "E000125"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-594.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-08",
+              "kind": "event",
+              "row_reference": "E000132"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "678.00",
+            "page": 1,
+            "raw": "-678.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-08",
+              "kind": "event",
+              "row_reference": "E000132"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-678.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-09",
+              "kind": "event",
+              "row_reference": "E000138"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "762.00",
+            "page": 1,
+            "raw": "-762.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-09",
+              "kind": "event",
+              "row_reference": "E000138"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-762.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-10",
+              "kind": "event",
+              "row_reference": "E000143"
+            },
+            "field": "/transactions/5/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-10",
+              "kind": "event",
+              "row_reference": "E000143"
+            },
+            "field": "/transactions/5/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-11",
+              "kind": "event",
+              "row_reference": "E000148"
+            },
+            "field": "/transactions/6/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-11",
+              "kind": "event",
+              "row_reference": "E000148"
+            },
+            "field": "/transactions/6/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-12",
+              "kind": "event",
+              "row_reference": "E000156"
+            },
+            "field": "/transactions/7/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-12",
+              "kind": "event",
+              "row_reference": "E000156"
+            },
+            "field": "/transactions/7/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-17",
+              "kind": "event",
+              "row_reference": "E000146"
+            },
+            "field": "/transactions/8/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "300.00",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-17",
+              "kind": "event",
+              "row_reference": "E000146"
+            },
+            "field": "/transactions/8/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-18",
+              "kind": "event",
+              "row_reference": "E000147"
+            },
+            "field": "/transactions/9/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "200.00",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-18",
+              "kind": "event",
+              "row_reference": "E000147"
+            },
+            "field": "/transactions/9/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-25",
+              "kind": "event",
+              "row_reference": "E000111"
+            },
+            "field": "/transactions/10/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "12450.00",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-25",
+              "kind": "event",
+              "row_reference": "E000111"
+            },
+            "field": "/transactions/10/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-28",
+              "kind": "event",
+              "row_reference": "E000168"
+            },
+            "field": "/transactions/11/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "4395.55",
+            "page": 1,
+            "raw": "-4395.55"
+          },
+          {
+            "association": {
+              "date": "2021-03-28",
+              "kind": "event",
+              "row_reference": "E000168"
+            },
+            "field": "/transactions/11/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-4395.55"
+          }
+        ],
+        "source_event_ids": [
+          "E000113",
+          "E000119",
+          "E000125",
+          "E000132",
+          "E000138",
+          "E000143",
+          "E000148",
+          "E000156",
+          "E000146",
+          "E000147",
+          "E000111",
+          "E000168"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000113",
+        "E000119",
+        "E000125",
+        "E000132",
+        "E000138",
+        "E000143",
+        "E000148",
+        "E000156",
+        "E000146",
+        "E000147",
+        "E000111",
+        "E000168"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "savings_statement",
+      "document_id": "D0040",
+      "document_sha256": "2b2f62085de06a2d82d051ae8866e88a191861c3d59aa356c464400675d8356d",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Fieldstone Savings",
+          "closing": {
+            "amount_raw": "131650.00",
+            "date_raw": "2021-03-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "savings_statement",
+          "institution": "Fieldstone Bank",
+          "opening": {
+            "amount_raw": "131100.00",
+            "date_raw": "2021-03-01",
+            "page": 1
+          },
+          "source_account_ref": "SAVE-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-03-10",
+              "description": "Transfer from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "SAVINGS-002"
+            },
+            {
+              "amount_raw": "50.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-03-31",
+              "description": "Assumed savings interest credit",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-03-10",
+              "kind": "event",
+              "row_reference": "E000144"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-10",
+              "kind": "event",
+              "row_reference": "E000144"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-31",
+              "kind": "event",
+              "row_reference": "E000145"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "50.00",
+            "page": 1,
+            "raw": "50.00"
+          },
+          {
+            "association": {
+              "date": "2021-03-31",
+              "kind": "event",
+              "row_reference": "E000145"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "50.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000144",
+          "E000145"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000144",
+        "E000145"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "credit_card_statement",
+      "document_id": "D0042",
+      "document_sha256": "506f47189c3645a68fe1177a739eedc173715e3c0c85c4a463089832fc421459",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Card",
+          "closing": {
+            "amount_raw": "434.00",
+            "date_raw": "2021-04-30",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "credit_card_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "430.00",
+            "date_raw": "2021-04-01",
+            "page": 1
+          },
+          "source_account_ref": "CARD-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "430.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-04-05",
+              "description": "Payment from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-003"
+            },
+            {
+              "amount_raw": "83.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-04-12",
+              "description": "Parcel House",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "100.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-04-16",
+              "description": "Morning Mug",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "117.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-04-20",
+              "description": "Pumpstop",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "134.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-04-24",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-04-05",
+              "kind": "event",
+              "row_reference": "E000171"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "430.00",
+            "page": 1,
+            "raw": "-430.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-05",
+              "kind": "event",
+              "row_reference": "E000171"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-430.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-12",
+              "kind": "event",
+              "row_reference": "E000173"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "83.00",
+            "page": 1,
+            "raw": "83.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-12",
+              "kind": "event",
+              "row_reference": "E000173"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "83.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-16",
+              "kind": "event",
+              "row_reference": "E000174"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "100.00",
+            "page": 1,
+            "raw": "100.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-16",
+              "kind": "event",
+              "row_reference": "E000174"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "100.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-20",
+              "kind": "event",
+              "row_reference": "E000175"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "117.00",
+            "page": 1,
+            "raw": "117.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-20",
+              "kind": "event",
+              "row_reference": "E000175"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "117.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-24",
+              "kind": "event",
+              "row_reference": "E000176"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "134.00",
+            "page": 1,
+            "raw": "134.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-24",
+              "kind": "event",
+              "row_reference": "E000176"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "134.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000171",
+          "E000173",
+          "E000174",
+          "E000175",
+          "E000176"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000171",
+        "E000173",
+        "E000174",
+        "E000175",
+        "E000176"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "checking_statement",
+      "document_id": "D0052",
+      "document_sha256": "5e3a398865ca4c6cdfc0ddacf6672668b83d994d46d3c2657e96a0a4a7a1057f",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Checking",
+          "closing": {
+            "amount_raw": "111382.80",
+            "date_raw": "2021-04-30",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "checking_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "109293.35",
+            "date_raw": "2021-04-01",
+            "page": 1
+          },
+          "source_account_ref": "CHECK-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "430.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-A",
+              "date_raw": "2021-04-05",
+              "description": "Payment to Harborline Bank CARD-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-003"
+            },
+            {
+              "amount_raw": "514.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-B",
+              "date_raw": "2021-04-06",
+              "description": "Payment to Brightcard CARD-B",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-B-003"
+            },
+            {
+              "amount_raw": "573.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-C",
+              "date_raw": "2021-04-07",
+              "description": "Payment to Lakeshore CARD-C",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-C-003"
+            },
+            {
+              "amount_raw": "682.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-D",
+              "date_raw": "2021-04-08",
+              "description": "Payment to Pinemark CARD-D",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-D-003"
+            },
+            {
+              "amount_raw": "766.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-E",
+              "date_raw": "2021-04-09",
+              "description": "Payment to Copperline CARD-E",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-E-003"
+            },
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "SAVE-A",
+              "date_raw": "2021-04-10",
+              "description": "Transfer to Fieldstone Bank SAVE-A",
+              "page": 1,
+              "source_reference": "SAVINGS-003"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-A",
+              "date_raw": "2021-04-11",
+              "description": "Transfer to Westmere BROKER-A",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-A-003"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-B",
+              "date_raw": "2021-04-12",
+              "description": "Transfer to Halden Brokerage BROKER-B",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-B-003"
+            },
+            {
+              "amount_raw": "300.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-04-17",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "200.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-04-18",
+              "description": "Hearth Cover",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "12450.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "Lumenfield",
+              "date_raw": "2021-04-25",
+              "description": "Lumenfield payroll direct deposit",
+              "page": 1,
+              "source_reference": "PAY-004"
+            },
+            {
+              "amount_raw": "4395.55",
+              "balance_effect": "decrease",
+              "counterparty_reference": "LOAN-A",
+              "date_raw": "2021-04-28",
+              "description": "Stonepath Lending LOAN-A mortgage installment",
+              "page": 1,
+              "source_reference": "MORTGAGE-003"
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-04-05",
+              "kind": "event",
+              "row_reference": "E000172"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "430.00",
+            "page": 1,
+            "raw": "-430.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-05",
+              "kind": "event",
+              "row_reference": "E000172"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-430.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-06",
+              "kind": "event",
+              "row_reference": "E000178"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "514.00",
+            "page": 1,
+            "raw": "-514.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-06",
+              "kind": "event",
+              "row_reference": "E000178"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-514.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-07",
+              "kind": "event",
+              "row_reference": "E000184"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "573.00",
+            "page": 1,
+            "raw": "-573.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-07",
+              "kind": "event",
+              "row_reference": "E000184"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-573.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-08",
+              "kind": "event",
+              "row_reference": "E000190"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "682.00",
+            "page": 1,
+            "raw": "-682.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-08",
+              "kind": "event",
+              "row_reference": "E000190"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-682.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-09",
+              "kind": "event",
+              "row_reference": "E000197"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "766.00",
+            "page": 1,
+            "raw": "-766.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-09",
+              "kind": "event",
+              "row_reference": "E000197"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-766.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-10",
+              "kind": "event",
+              "row_reference": "E000202"
+            },
+            "field": "/transactions/5/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-10",
+              "kind": "event",
+              "row_reference": "E000202"
+            },
+            "field": "/transactions/5/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-11",
+              "kind": "event",
+              "row_reference": "E000207"
+            },
+            "field": "/transactions/6/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-11",
+              "kind": "event",
+              "row_reference": "E000207"
+            },
+            "field": "/transactions/6/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-12",
+              "kind": "event",
+              "row_reference": "E000215"
+            },
+            "field": "/transactions/7/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-12",
+              "kind": "event",
+              "row_reference": "E000215"
+            },
+            "field": "/transactions/7/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-17",
+              "kind": "event",
+              "row_reference": "E000205"
+            },
+            "field": "/transactions/8/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "300.00",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-17",
+              "kind": "event",
+              "row_reference": "E000205"
+            },
+            "field": "/transactions/8/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-18",
+              "kind": "event",
+              "row_reference": "E000206"
+            },
+            "field": "/transactions/9/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "200.00",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-18",
+              "kind": "event",
+              "row_reference": "E000206"
+            },
+            "field": "/transactions/9/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-25",
+              "kind": "event",
+              "row_reference": "E000170"
+            },
+            "field": "/transactions/10/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "12450.00",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-25",
+              "kind": "event",
+              "row_reference": "E000170"
+            },
+            "field": "/transactions/10/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-28",
+              "kind": "event",
+              "row_reference": "E000227"
+            },
+            "field": "/transactions/11/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "4395.55",
+            "page": 1,
+            "raw": "-4395.55"
+          },
+          {
+            "association": {
+              "date": "2021-04-28",
+              "kind": "event",
+              "row_reference": "E000227"
+            },
+            "field": "/transactions/11/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-4395.55"
+          }
+        ],
+        "source_event_ids": [
+          "E000172",
+          "E000178",
+          "E000184",
+          "E000190",
+          "E000197",
+          "E000202",
+          "E000207",
+          "E000215",
+          "E000205",
+          "E000206",
+          "E000170",
+          "E000227"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000172",
+        "E000178",
+        "E000184",
+        "E000190",
+        "E000197",
+        "E000202",
+        "E000207",
+        "E000215",
+        "E000205",
+        "E000206",
+        "E000170",
+        "E000227"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "savings_statement",
+      "document_id": "D0053",
+      "document_sha256": "49d27d64f0f5bc9773a9e9d0f33d7aab8c9dcd8fcab9eadbf8f23f2722542c01",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Fieldstone Savings",
+          "closing": {
+            "amount_raw": "132200.00",
+            "date_raw": "2021-04-30",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "savings_statement",
+          "institution": "Fieldstone Bank",
+          "opening": {
+            "amount_raw": "131650.00",
+            "date_raw": "2021-04-01",
+            "page": 1
+          },
+          "source_account_ref": "SAVE-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-04-10",
+              "description": "Transfer from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "SAVINGS-003"
+            },
+            {
+              "amount_raw": "50.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-04-30",
+              "description": "Assumed savings interest credit",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-04-10",
+              "kind": "event",
+              "row_reference": "E000203"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-10",
+              "kind": "event",
+              "row_reference": "E000203"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-30",
+              "kind": "event",
+              "row_reference": "E000204"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "50.00",
+            "page": 1,
+            "raw": "50.00"
+          },
+          {
+            "association": {
+              "date": "2021-04-30",
+              "kind": "event",
+              "row_reference": "E000204"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "50.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000203",
+          "E000204"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000203",
+        "E000204"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "credit_card_statement",
+      "document_id": "D0055",
+      "document_sha256": "148e580da60af1aa2d562e352b16de568c696b21448529415b8534c2bd564ef5",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Card",
+          "closing": {
+            "amount_raw": "438.00",
+            "date_raw": "2021-05-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "credit_card_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "434.00",
+            "date_raw": "2021-05-01",
+            "page": 1
+          },
+          "source_account_ref": "CARD-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "434.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-05-05",
+              "description": "Payment from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-004"
+            },
+            {
+              "amount_raw": "84.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-05-12",
+              "description": "Morning Mug",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "101.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-05-16",
+              "description": "Pumpstop",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "118.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-05-20",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "135.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-05-24",
+              "description": "Streambox",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-05-05",
+              "kind": "event",
+              "row_reference": "E000230"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "434.00",
+            "page": 1,
+            "raw": "-434.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-05",
+              "kind": "event",
+              "row_reference": "E000230"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-434.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-12",
+              "kind": "event",
+              "row_reference": "E000232"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "84.00",
+            "page": 1,
+            "raw": "84.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-12",
+              "kind": "event",
+              "row_reference": "E000232"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "84.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-16",
+              "kind": "event",
+              "row_reference": "E000233"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "101.00",
+            "page": 1,
+            "raw": "101.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-16",
+              "kind": "event",
+              "row_reference": "E000233"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "101.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-20",
+              "kind": "event",
+              "row_reference": "E000234"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "118.00",
+            "page": 1,
+            "raw": "118.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-20",
+              "kind": "event",
+              "row_reference": "E000234"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "118.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-24",
+              "kind": "event",
+              "row_reference": "E000235"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "135.00",
+            "page": 1,
+            "raw": "135.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-24",
+              "kind": "event",
+              "row_reference": "E000235"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "135.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000230",
+          "E000232",
+          "E000233",
+          "E000234",
+          "E000235"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000230",
+        "E000232",
+        "E000233",
+        "E000234",
+        "E000235"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "checking_statement",
+      "document_id": "D0065",
+      "document_sha256": "06ee02f8ea448332f31d0f6287186ec85193b6ca7c2e064a0e5abcea5ffc3179",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Checking",
+          "closing": {
+            "amount_raw": "113452.25",
+            "date_raw": "2021-05-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "checking_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "111382.80",
+            "date_raw": "2021-05-01",
+            "page": 1
+          },
+          "source_account_ref": "CHECK-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "434.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-A",
+              "date_raw": "2021-05-05",
+              "description": "Payment to Harborline Bank CARD-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-004"
+            },
+            {
+              "amount_raw": "518.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-B",
+              "date_raw": "2021-05-06",
+              "description": "Payment to Brightcard CARD-B",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-B-004"
+            },
+            {
+              "amount_raw": "602.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-C",
+              "date_raw": "2021-05-07",
+              "description": "Payment to Lakeshore CARD-C",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-C-004"
+            },
+            {
+              "amount_raw": "661.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-D",
+              "date_raw": "2021-05-08",
+              "description": "Payment to Pinemark CARD-D",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-D-004"
+            },
+            {
+              "amount_raw": "770.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-E",
+              "date_raw": "2021-05-09",
+              "description": "Payment to Copperline CARD-E",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-E-004"
+            },
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "SAVE-A",
+              "date_raw": "2021-05-10",
+              "description": "Transfer to Fieldstone Bank SAVE-A",
+              "page": 1,
+              "source_reference": "SAVINGS-004"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-A",
+              "date_raw": "2021-05-11",
+              "description": "Transfer to Westmere BROKER-A",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-A-004"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-B",
+              "date_raw": "2021-05-12",
+              "description": "Transfer to Halden Brokerage BROKER-B",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-B-004"
+            },
+            {
+              "amount_raw": "300.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-05-17",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "200.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-05-18",
+              "description": "Hearth Cover",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "12450.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "Lumenfield",
+              "date_raw": "2021-05-25",
+              "description": "Lumenfield payroll direct deposit",
+              "page": 1,
+              "source_reference": "PAY-005"
+            },
+            {
+              "amount_raw": "4395.55",
+              "balance_effect": "decrease",
+              "counterparty_reference": "LOAN-A",
+              "date_raw": "2021-05-28",
+              "description": "Stonepath Lending LOAN-A mortgage installment",
+              "page": 1,
+              "source_reference": "MORTGAGE-004"
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-05-05",
+              "kind": "event",
+              "row_reference": "E000231"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "434.00",
+            "page": 1,
+            "raw": "-434.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-05",
+              "kind": "event",
+              "row_reference": "E000231"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-434.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-06",
+              "kind": "event",
+              "row_reference": "E000237"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "518.00",
+            "page": 1,
+            "raw": "-518.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-06",
+              "kind": "event",
+              "row_reference": "E000237"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-518.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-07",
+              "kind": "event",
+              "row_reference": "E000243"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "602.00",
+            "page": 1,
+            "raw": "-602.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-07",
+              "kind": "event",
+              "row_reference": "E000243"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-602.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-08",
+              "kind": "event",
+              "row_reference": "E000249"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "661.00",
+            "page": 1,
+            "raw": "-661.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-08",
+              "kind": "event",
+              "row_reference": "E000249"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-661.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-09",
+              "kind": "event",
+              "row_reference": "E000255"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "770.00",
+            "page": 1,
+            "raw": "-770.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-09",
+              "kind": "event",
+              "row_reference": "E000255"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-770.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-10",
+              "kind": "event",
+              "row_reference": "E000261"
+            },
+            "field": "/transactions/5/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-10",
+              "kind": "event",
+              "row_reference": "E000261"
+            },
+            "field": "/transactions/5/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-11",
+              "kind": "event",
+              "row_reference": "E000266"
+            },
+            "field": "/transactions/6/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-11",
+              "kind": "event",
+              "row_reference": "E000266"
+            },
+            "field": "/transactions/6/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-12",
+              "kind": "event",
+              "row_reference": "E000274"
+            },
+            "field": "/transactions/7/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-12",
+              "kind": "event",
+              "row_reference": "E000274"
+            },
+            "field": "/transactions/7/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-17",
+              "kind": "event",
+              "row_reference": "E000264"
+            },
+            "field": "/transactions/8/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "300.00",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-17",
+              "kind": "event",
+              "row_reference": "E000264"
+            },
+            "field": "/transactions/8/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-18",
+              "kind": "event",
+              "row_reference": "E000265"
+            },
+            "field": "/transactions/9/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "200.00",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-18",
+              "kind": "event",
+              "row_reference": "E000265"
+            },
+            "field": "/transactions/9/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-25",
+              "kind": "event",
+              "row_reference": "E000229"
+            },
+            "field": "/transactions/10/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "12450.00",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-25",
+              "kind": "event",
+              "row_reference": "E000229"
+            },
+            "field": "/transactions/10/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-28",
+              "kind": "event",
+              "row_reference": "E000286"
+            },
+            "field": "/transactions/11/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "4395.55",
+            "page": 1,
+            "raw": "-4395.55"
+          },
+          {
+            "association": {
+              "date": "2021-05-28",
+              "kind": "event",
+              "row_reference": "E000286"
+            },
+            "field": "/transactions/11/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-4395.55"
+          }
+        ],
+        "source_event_ids": [
+          "E000231",
+          "E000237",
+          "E000243",
+          "E000249",
+          "E000255",
+          "E000261",
+          "E000266",
+          "E000274",
+          "E000264",
+          "E000265",
+          "E000229",
+          "E000286"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000231",
+        "E000237",
+        "E000243",
+        "E000249",
+        "E000255",
+        "E000261",
+        "E000266",
+        "E000274",
+        "E000264",
+        "E000265",
+        "E000229",
+        "E000286"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "savings_statement",
+      "document_id": "D0066",
+      "document_sha256": "d87361ae3e7151ba3a4b74b8be2ac19533a5df697dc22c3f0101bb984c051ff4",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Fieldstone Savings",
+          "closing": {
+            "amount_raw": "132750.00",
+            "date_raw": "2021-05-31",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "savings_statement",
+          "institution": "Fieldstone Bank",
+          "opening": {
+            "amount_raw": "132200.00",
+            "date_raw": "2021-05-01",
+            "page": 1
+          },
+          "source_account_ref": "SAVE-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-05-10",
+              "description": "Transfer from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "SAVINGS-004"
+            },
+            {
+              "amount_raw": "50.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-05-31",
+              "description": "Assumed savings interest credit",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-05-10",
+              "kind": "event",
+              "row_reference": "E000262"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-10",
+              "kind": "event",
+              "row_reference": "E000262"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "500.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-31",
+              "kind": "event",
+              "row_reference": "E000263"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "50.00",
+            "page": 1,
+            "raw": "50.00"
+          },
+          {
+            "association": {
+              "date": "2021-05-31",
+              "kind": "event",
+              "row_reference": "E000263"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "50.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000262",
+          "E000263"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000262",
+        "E000263"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "credit_card_statement",
+      "document_id": "D0068",
+      "document_sha256": "51e3eca6d3a733dc1daf5b4e64edb2570874b46d0b343200e5bae35dedbe7a23",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Card",
+          "closing": {
+            "amount_raw": "442.00",
+            "date_raw": "2021-06-30",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "credit_card_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "438.00",
+            "date_raw": "2021-06-01",
+            "page": 1
+          },
+          "source_account_ref": "CARD-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "438.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CHECK-A",
+              "date_raw": "2021-06-05",
+              "description": "Payment from Harborline Bank CHECK-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-005"
+            },
+            {
+              "amount_raw": "85.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-06-12",
+              "description": "Pumpstop",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "102.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-06-16",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "119.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-06-20",
+              "description": "Streambox",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "136.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "",
+              "date_raw": "2021-06-24",
+              "description": "Timber Mart",
+              "page": 1,
+              "source_reference": ""
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-06-05",
+              "kind": "event",
+              "row_reference": "E000289"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "438.00",
+            "page": 1,
+            "raw": "-438.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-05",
+              "kind": "event",
+              "row_reference": "E000289"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-438.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-12",
+              "kind": "event",
+              "row_reference": "E000291"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "85.00",
+            "page": 1,
+            "raw": "85.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-12",
+              "kind": "event",
+              "row_reference": "E000291"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "85.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-16",
+              "kind": "event",
+              "row_reference": "E000292"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "102.00",
+            "page": 1,
+            "raw": "102.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-16",
+              "kind": "event",
+              "row_reference": "E000292"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "102.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-20",
+              "kind": "event",
+              "row_reference": "E000293"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "119.00",
+            "page": 1,
+            "raw": "119.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-20",
+              "kind": "event",
+              "row_reference": "E000293"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "119.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-24",
+              "kind": "event",
+              "row_reference": "E000294"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "136.00",
+            "page": 1,
+            "raw": "136.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-24",
+              "kind": "event",
+              "row_reference": "E000294"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "136.00"
+          }
+        ],
+        "source_event_ids": [
+          "E000289",
+          "E000291",
+          "E000292",
+          "E000293",
+          "E000294"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000289",
+        "E000291",
+        "E000292",
+        "E000293",
+        "E000294"
+      ]
+    },
+    {
+      "currency": "USD",
+      "doc_type": "checking_statement",
+      "document_id": "D0078",
+      "document_sha256": "d8b87210b94f08dc7a59580c39359f98c55b10e019199516fd86e49236dc6925",
+      "envelope": {
+        "contract": "curated-source-reading-v2",
+        "parser_input": {
+          "account_names": [
+            "Alex Morgan"
+          ],
+          "account_number": "",
+          "account_ref": "Harborline Checking",
+          "closing": {
+            "amount_raw": "115501.70",
+            "date_raw": "2021-06-30",
+            "page": 1
+          },
+          "currency": "USD",
+          "doc_type": "checking_statement",
+          "institution": "Harborline Bank",
+          "opening": {
+            "amount_raw": "113452.25",
+            "date_raw": "2021-06-01",
+            "page": 1
+          },
+          "source_account_ref": "CHECK-A",
+          "source_account_ref_page": 1,
+          "transactions": [
+            {
+              "amount_raw": "438.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-A",
+              "date_raw": "2021-06-05",
+              "description": "Payment to Harborline Bank CARD-A",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-A-005"
+            },
+            {
+              "amount_raw": "522.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-B",
+              "date_raw": "2021-06-06",
+              "description": "Payment to Brightcard CARD-B",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-B-005"
+            },
+            {
+              "amount_raw": "606.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-C",
+              "date_raw": "2021-06-07",
+              "description": "Payment to Lakeshore CARD-C",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-C-005"
+            },
+            {
+              "amount_raw": "690.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-D",
+              "date_raw": "2021-06-08",
+              "description": "Payment to Pinemark CARD-D",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-D-005"
+            },
+            {
+              "amount_raw": "749.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "CARD-E",
+              "date_raw": "2021-06-09",
+              "description": "Payment to Copperline CARD-E",
+              "page": 1,
+              "source_reference": "CARD-PAY-CARD-E-005"
+            },
+            {
+              "amount_raw": "500.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "SAVE-A",
+              "date_raw": "2021-06-10",
+              "description": "Transfer to Fieldstone Bank SAVE-A",
+              "page": 1,
+              "source_reference": "SAVINGS-005"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-A",
+              "date_raw": "2021-06-11",
+              "description": "Transfer to Westmere BROKER-A",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-A-005"
+            },
+            {
+              "amount_raw": "1000.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "BROKER-B",
+              "date_raw": "2021-06-12",
+              "description": "Transfer to Halden Brokerage BROKER-B",
+              "page": 1,
+              "source_reference": "INVEST-BROKER-B-005"
+            },
+            {
+              "amount_raw": "300.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-06-17",
+              "description": "Wireline",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "200.00",
+              "balance_effect": "decrease",
+              "counterparty_reference": "",
+              "date_raw": "2021-06-18",
+              "description": "Hearth Cover",
+              "page": 1,
+              "source_reference": ""
+            },
+            {
+              "amount_raw": "12450.00",
+              "balance_effect": "increase",
+              "counterparty_reference": "Lumenfield",
+              "date_raw": "2021-06-25",
+              "description": "Lumenfield payroll direct deposit",
+              "page": 1,
+              "source_reference": "PAY-006"
+            },
+            {
+              "amount_raw": "4395.55",
+              "balance_effect": "decrease",
+              "counterparty_reference": "LOAN-A",
+              "date_raw": "2021-06-28",
+              "description": "Stonepath Lending LOAN-A mortgage installment",
+              "page": 1,
+              "source_reference": "MORTGAGE-005"
+            }
+          ]
+        },
+        "source_cells": [
+          {
+            "association": {
+              "date": "2021-06-05",
+              "kind": "event",
+              "row_reference": "E000290"
+            },
+            "field": "/transactions/0/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "438.00",
+            "page": 1,
+            "raw": "-438.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-05",
+              "kind": "event",
+              "row_reference": "E000290"
+            },
+            "field": "/transactions/0/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-438.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-06",
+              "kind": "event",
+              "row_reference": "E000296"
+            },
+            "field": "/transactions/1/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "522.00",
+            "page": 1,
+            "raw": "-522.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-06",
+              "kind": "event",
+              "row_reference": "E000296"
+            },
+            "field": "/transactions/1/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-522.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-07",
+              "kind": "event",
+              "row_reference": "E000302"
+            },
+            "field": "/transactions/2/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "606.00",
+            "page": 1,
+            "raw": "-606.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-07",
+              "kind": "event",
+              "row_reference": "E000302"
+            },
+            "field": "/transactions/2/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-606.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-08",
+              "kind": "event",
+              "row_reference": "E000308"
+            },
+            "field": "/transactions/3/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "690.00",
+            "page": 1,
+            "raw": "-690.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-08",
+              "kind": "event",
+              "row_reference": "E000308"
+            },
+            "field": "/transactions/3/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-690.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-09",
+              "kind": "event",
+              "row_reference": "E000314"
+            },
+            "field": "/transactions/4/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "749.00",
+            "page": 1,
+            "raw": "-749.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-09",
+              "kind": "event",
+              "row_reference": "E000314"
+            },
+            "field": "/transactions/4/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-749.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-10",
+              "kind": "event",
+              "row_reference": "E000319"
+            },
+            "field": "/transactions/5/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "500.00",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-10",
+              "kind": "event",
+              "row_reference": "E000319"
+            },
+            "field": "/transactions/5/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-500.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-11",
+              "kind": "event",
+              "row_reference": "E000324"
+            },
+            "field": "/transactions/6/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-11",
+              "kind": "event",
+              "row_reference": "E000324"
+            },
+            "field": "/transactions/6/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-12",
+              "kind": "event",
+              "row_reference": "E000332"
+            },
+            "field": "/transactions/7/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "1000.00",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-12",
+              "kind": "event",
+              "row_reference": "E000332"
+            },
+            "field": "/transactions/7/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-1000.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-17",
+              "kind": "event",
+              "row_reference": "E000322"
+            },
+            "field": "/transactions/8/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "300.00",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-17",
+              "kind": "event",
+              "row_reference": "E000322"
+            },
+            "field": "/transactions/8/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-300.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-18",
+              "kind": "event",
+              "row_reference": "E000323"
+            },
+            "field": "/transactions/9/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "200.00",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-18",
+              "kind": "event",
+              "row_reference": "E000323"
+            },
+            "field": "/transactions/9/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-200.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-25",
+              "kind": "event",
+              "row_reference": "E000288"
+            },
+            "field": "/transactions/10/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "12450.00",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-25",
+              "kind": "event",
+              "row_reference": "E000288"
+            },
+            "field": "/transactions/10/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "increase",
+            "page": 1,
+            "raw": "12450.00"
+          },
+          {
+            "association": {
+              "date": "2021-06-28",
+              "kind": "event",
+              "row_reference": "E000344"
+            },
+            "field": "/transactions/11/amount_raw",
+            "normalization": "magnitude",
+            "normalized": "4395.55",
+            "page": 1,
+            "raw": "-4395.55"
+          },
+          {
+            "association": {
+              "date": "2021-06-28",
+              "kind": "event",
+              "row_reference": "E000344"
+            },
+            "field": "/transactions/11/balance_effect",
+            "normalization": "balance_effect",
+            "normalized": "decrease",
+            "page": 1,
+            "raw": "-4395.55"
+          }
+        ],
+        "source_event_ids": [
+          "E000290",
+          "E000296",
+          "E000302",
+          "E000308",
+          "E000314",
+          "E000319",
+          "E000324",
+          "E000332",
+          "E000322",
+          "E000323",
+          "E000288",
+          "E000344"
+        ]
+      },
+      "locale": "en-US",
+      "source_event_ids": [
+        "E000290",
+        "E000296",
+        "E000302",
+        "E000308",
+        "E000314",
+        "E000319",
+        "E000324",
+        "E000332",
+        "E000322",
+        "E000323",
+        "E000288",
+        "E000344"
+      ]
+    }
+  ],
+  "source_event_count": 108,
+  "source_ledger_sha256": "e4f805f47717d99262a720a8c7e284180f2b157b3713b40ea41efc682a84fb54"
+}

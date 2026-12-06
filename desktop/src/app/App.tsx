@@ -315,7 +315,7 @@ export function App() {
   // overlays go, the session is rebuilt from nothing, and no row from the
   // vault that was open survives into the one that is not.
   async function leaveVault() { if (openingVault) return; if (control.hostCloseAvailable && !(await control.closeVault())) return; evidenceDialog.cancelPendingRestore(); conversationDialog.cancelPendingRestore(); setConversationPlanDraft(null); setPlanActionReceipt(null); control.resetDemo(); setVaultSetup(false); setPassphrase(""); setOverlay(null); requestAnimationFrame(() => pageTitleRef.current?.focus()); }
-  async function openSampleVault() {
+  async function openSampleVault(sampleVersion: "starter-h1-2021-v1" | "five-year-life-v1" = "starter-h1-2021-v1") {
     if (anyVaultOpen.current || openingVault || !control.hostAvailable) return;
     anyVaultOpen.current = true;
     evidenceDialog.cancelPendingRestore();
@@ -324,7 +324,7 @@ export function App() {
     setPlanActionReceipt(null);
     setOverlay(null);
     try {
-      const opened = await control.openSampleVault();
+      const opened = await control.openSampleVault(sampleVersion);
       if (opened) requestAnimationFrame(() => pageTitleRef.current?.focus());
     } finally {
       anyVaultOpen.current = false;
@@ -558,7 +558,7 @@ export function App() {
     setMakeVault(create);
     setVaultSetup(true);
   }
-  const samplePreparationStatus = control.samplePreparation?.state === "preparing" ? <section id="vault-application-waiting" className="welcome-status" role="status" aria-live="polite"><strong>Preparing Alex Morgan’s five-year sample</strong><p>{control.samplePreparation.completed_documents} of {control.samplePreparation.total_documents} documents processed · {control.samplePreparation.posted_documents} posted · {control.samplePreparation.held_documents} held.</p><p>{control.samplePreparation.phase === "validating" ? "Checking the synthetic source documents." : control.samplePreparation.phase === "capturing" ? "Importing the synthetic records on this computer." : "Checking the completed financial picture before opening."} The sample will open when preparation is complete.</p></section> : null;
+  const samplePreparationStatus = control.samplePreparation?.state === "preparing" ? <section id="vault-application-waiting" className="welcome-status" role="status" aria-live="polite"><strong>{control.samplePreparation.sample_version === "five-year-life-v1" ? "Preparing Alex Morgan’s five-year sample" : "Preparing the six-month sample"}</strong><p>{control.samplePreparation.completed_documents} of {control.samplePreparation.total_documents} documents processed · {control.samplePreparation.posted_documents} posted · {control.samplePreparation.held_documents} held.</p><p>{control.samplePreparation.phase === "validating" ? "Checking the synthetic source documents." : control.samplePreparation.phase === "capturing" ? "Importing the synthetic records on this computer." : "Checking the completed financial picture before opening."} The sample will open when preparation is complete.</p></section> : null;
   if (!session.source) return <main className="welcome-screen">
     <div className="welcome-brand"><span className="brand-mark" aria-hidden="true">O</span><strong>OrionViva</strong><span>Private financial picture</span></div>
     <StatusNotice notice={session.notice} onDismiss={() => control.setNotice(null)} icons={noticeIcons} dismissIcon={<X />} />
@@ -567,7 +567,7 @@ export function App() {
       <div className="welcome-intro"><p className="section-kicker">Your records. Your understanding.</p><h1 ref={pageTitleRef} id="page-title" tabIndex={-1}>Your financial picture</h1><p>Bring your statements together, understand your money, and see the sources behind every figure.</p></div>
       {vaultRecovery ? <VaultRecovery restore={control.restoreBackup} pickArchive={control.backupPickerAvailable ? control.pickBackupArchive : undefined} pickDirectory={control.pickerAvailable ? control.pickVaultDirectory : undefined} onBack={() => { setVaultRecovery(false); requestAnimationFrame(() => restoreChoiceRef.current?.focus()); }} onOpen={(directory) => { setVaultDirectory(directory); setPassphrase(""); setMakeVault(false); setVaultRecovery(false); setVaultSetup(true); }} /> : vaultSetup ? <div className="welcome-setup"><button className="text-button" type="button" aria-disabled={openingVault} onClick={() => { if (openingVault) return; setVaultSetup(false); setPassphrase(""); requestAnimationFrame(() => setupChoiceRef.current?.focus()); }}>Back to getting started</button><h2 ref={setupHeadingRef} tabIndex={-1}>{makeVault ? "Set up your private vault" : "Open your existing vault"}</h2>{vaultForm}</div> : <>
         <div className="welcome-choices">
-          <article><h2>See how it works</h2><p>Explore Alex Morgan’s fictional finances from 2021–2025. Institution and security names are real; records and transactions are synthetic.</p><button className="secondary-button" type="button" aria-disabled={openingVault || !control.hostAvailable} aria-describedby={!control.hostAvailable ? "welcome-host-note" : undefined} onClick={openSampleVault}>{openingVault ? "Opening sample vault…" : "Try sample data"}</button></article>
+          <article><h2>See how it works</h2><p>Open a six-month slice of Alex Morgan’s fictional finances, January through June 2021: checking, one card, and savings. Institution and employer names are invented, and every page is marked synthetic. The June savings statement is left out on purpose, so savings stays at its May balance and the total names that figure as its oldest measurement.</p><button className="secondary-button" type="button" aria-disabled={openingVault || !control.hostAvailable} aria-describedby={!control.hostAvailable ? "welcome-host-note" : undefined} onClick={() => openSampleVault("starter-h1-2021-v1")}>{openingVault ? "Opening sample vault…" : "Try sample data"}</button><button className="text-button" type="button" aria-disabled={openingVault || !control.hostAvailable} onClick={() => openSampleVault("five-year-life-v1")}>{openingVault ? "Opening sample vault…" : "Open the five-year life"}</button><p>The five-year life is 794 synthetic documents from 2021–2025. Institution and security names there are real. Preparing it reads every document on this computer and can take a long time. There is no packaged snapshot.</p></article>
           <article><h2>Start with your statements</h2><p>Create an encrypted vault on this computer, then add your first statement.</p><button ref={setupChoiceRef} className="primary-button" type="button" aria-disabled={openingVault || !control.hostAvailable} aria-describedby={!control.hostAvailable ? "welcome-host-note" : undefined} onClick={() => chooseVaultSetup(true)}>Set up my vault</button></article>
         </div>
         {control.hostAvailable ? <button className="text-button welcome-existing" type="button" aria-disabled={openingVault} onClick={() => chooseVaultSetup(false)}>Open existing vault</button> : <p id="welcome-host-note">To use sample data or your own vault, open the desktop app or use its Open in browser action.</p>}

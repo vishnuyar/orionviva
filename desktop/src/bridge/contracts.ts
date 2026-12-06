@@ -41,7 +41,8 @@ export const REQUEST_REFUSED = "invalid_request";
 // engine's, not this window's: the one sentence in this product that says
 // nothing here is real is a shipped sentence, and a shell composing its own
 // would put it out of the pack's reach.
-export type SamplePreparation = { state: "preparing" | "ready" | "failed"; sample_version: "five-year-life-v1"; completed_documents: number; total_documents: 794; posted_documents: number; held_documents: number; phase: "validating" | "capturing" | "checking" | "ready" | "failed"; message: string };
+export type SampleVersion = "starter-h1-2021-v1" | "five-year-life-v1";
+export type SamplePreparation = { state: "preparing" | "ready" | "failed"; sample_version: SampleVersion; completed_documents: number; total_documents: 17 | 794; posted_documents: number; held_documents: number; phase: "validating" | "capturing" | "checking" | "ready" | "failed"; message: string };
 export type SampleFrame = { title: string; detail: string; leave: string };
 export type RememberedVaultOpen =
   | { state: "absent" }
@@ -105,9 +106,9 @@ export type BridgeClient = {
   // no passphrase: where it lives and what opens it are the engine's, so there
   // is nowhere here to point it at a folder somebody keeps their own records
   // in, and nowhere to learn what would open it.
-  openSampleVault: () => Promise<SampleFrame | null>;
-  prepareSampleVault?: () => Promise<SamplePreparation>;
-  readSamplePreparation?: () => Promise<SamplePreparation>;
+  openSampleVault: (sampleVersion?: SampleVersion) => Promise<SampleFrame | null>;
+  prepareSampleVault?: (sampleVersion?: SampleVersion) => Promise<SamplePreparation>;
+  readSamplePreparation?: (sampleVersion?: SampleVersion) => Promise<SamplePreparation>;
   pickVaultDirectory?: () => Promise<string | null>;
   pickBackupSavePath?: () => Promise<string | null>;
   readOverview: (parameters?: SurfaceParameters) => Promise<SurfaceReadResult>;

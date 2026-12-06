@@ -112,19 +112,27 @@ class RetainedCuratedReader:
                           source_locale=body['normalization_locale'], acquisition=dict(body['acquisition']))
 
 
+def _reload(pack):
+    """Re-read the installed pack named by an already-built handle."""
+    from .resources import VERSION, load_pack
+    if getattr(pack, "version", VERSION) == VERSION:
+        return load_pack(pack.root)
+    from .starter import load_pack as load_starter
+    return load_starter(pack.root)
+
+
 class CuratedReader:
     """Issue local readings only after the complete installed pack is validated."""
     def __init__(self, pack):
-        from .resources import load_pack
-        self.pack = load_pack(pack.root)
+        self.pack = _reload(pack)
 
     def __call__(self, data, doc_id):
-        from .resources import VERSION, MANIFEST_SHA256, READINGS_SHA256
         if hashlib.sha256(data).hexdigest() != doc_id or doc_id not in self.pack.readings:
             raise ValueError('document is not an installed sample source')
         row = self.pack.readings[doc_id]; text = canonical(row['envelope']).decode()
-        source = {'kind': 'local-curation-v1', 'sample_version': VERSION,
-                  'corpus_manifest_sha256': MANIFEST_SHA256, 'readings_sha256': READINGS_SHA256,
+        source = {'kind': 'local-curation-v1', 'sample_version': self.pack.version,
+                  'corpus_manifest_sha256': self.pack.manifest_sha256,
+                  'readings_sha256': self.pack.readings_sha256,
                   'reading_contract': CONTRACT, 'document_sha256': doc_id,
                   'reading_sha256': hashlib.sha256(text.encode()).hexdigest()}
         body = {'doc_id': doc_id, 'doc_type': row['doc_type'], 'response_text': text,

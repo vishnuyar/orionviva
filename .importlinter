@@ -108,6 +108,7 @@ ignore_imports =
     viva.sample.activation -> viva.demo
     viva.sample.instances -> viva.demo
     viva.sample.snapshot -> viva.demo
+    viva.sample.starter -> viva.demo
     # Sample curation still replays through rebuild.
     viva.sample.curation -> viva.rebuild
     # The sample SQL backend still drives the experimental SQL authority.
@@ -121,6 +122,7 @@ ignore_imports =
     viva.sample.activation -> viva.vault
     viva.sample.instances -> viva.vault
     viva.sample.snapshot -> viva.vault
+    viva.sample.starter -> viva.vault
     # The schema pack still checks document types against the ingest registry.
     viva.schemas -> viva.ingest.registry
     # Tools still reach the instrument runtime, which opens a vault.

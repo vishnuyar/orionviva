@@ -17,16 +17,23 @@ function sampleFrame(result: unknown): SampleFrame | null {
   return { title: said.title, detail: said.detail, leave: said.leave };
 }
 
+const SAMPLE_TOTALS: Record<string, number> = { "starter-h1-2021-v1": 17, "five-year-life-v1": 794 };
+
+function samplePayload(sampleVersion?: string): Record<string, unknown> {
+  return sampleVersion ? { sample_version: sampleVersion } : {};
+}
+
 function samplePreparation(result: unknown): SamplePreparation {
   const operation = "bridge.sample.status";
   if (typeof result !== "object" || result === null || Array.isArray(result)) throw new BridgeUnreadable(operation);
   const value = result as Record<string, unknown>;
   const fields = ["state", "sample_version", "completed_documents", "total_documents", "posted_documents", "held_documents", "phase", "message"];
-  if (Object.keys(value).length !== fields.length || !fields.every((field) => Object.hasOwn(value, field)) || value.sample_version !== "five-year-life-v1" || value.total_documents !== 794) throw new BridgeUnreadable(operation);
-  if (!["completed_documents", "posted_documents", "held_documents"].every((field) => typeof value[field] === "number" && Number.isSafeInteger(value[field]) && value[field] >= 0 && value[field] <= 794)) throw new BridgeUnreadable(operation);
+  const total = SAMPLE_TOTALS[String(value.sample_version)];
+  if (Object.keys(value).length !== fields.length || !fields.every((field) => Object.hasOwn(value, field)) || total === undefined || value.total_documents !== total) throw new BridgeUnreadable(operation);
+  if (!["completed_documents", "posted_documents", "held_documents"].every((field) => typeof value[field] === "number" && Number.isSafeInteger(value[field]) && value[field] >= 0 && value[field] <= total)) throw new BridgeUnreadable(operation);
   if (typeof value.message !== "string" || value.message.length > 1000) throw new BridgeUnreadable(operation);
   const preparing = value.state === "preparing" && ["validating", "capturing", "checking"].includes(String(value.phase));
-  const ready = value.state === "ready" && value.phase === "ready" && value.completed_documents === 794;
+  const ready = value.state === "ready" && value.phase === "ready" && value.completed_documents === total;
   const failed = value.state === "failed" && value.phase === "failed";
   if (!preparing && !ready && !failed) throw new BridgeUnreadable(operation);
   return value as SamplePreparation;
@@ -62,10 +69,10 @@ export function createHostBridgeClient(transport: BridgeTransport): BridgeClient
     ...(transport.openRememberedVault ? { openRememberedVault: transport.openRememberedVault } : {}),
     ...(transport.closeVault ? { closeVault: transport.closeVault } : {}),
     ...(transport.rememberVault ? { rememberVault: transport.rememberVault } : {}),
-    prepareSampleVault: async () => samplePreparation(await request("bridge.sample.prepare", {})),
-    readSamplePreparation: async () => samplePreparation(await request("bridge.sample.status", {})),
-    openSampleVault: async () => {
-      const opened = await request<{ surfaces?: unknown; priority_reads?: unknown }>("bridge.open_demo_vault", {});
+    prepareSampleVault: async (sampleVersion) => samplePreparation(await request("bridge.sample.prepare", samplePayload(sampleVersion))),
+    readSamplePreparation: async (sampleVersion) => samplePreparation(await request("bridge.sample.status", samplePayload(sampleVersion))),
+    openSampleVault: async (sampleVersion) => {
+      const opened = await request<{ surfaces?: unknown; priority_reads?: unknown }>("bridge.open_demo_vault", samplePayload(sampleVersion));
       if (Array.isArray(opened.priority_reads) || Array.isArray(opened.surfaces)) {
         priorityBundleSupported = (Array.isArray(opened.priority_reads) && opened.priority_reads.includes("overview_accounts")) || (Array.isArray(opened.surfaces) && opened.surfaces.includes("overview_accounts"));
       }

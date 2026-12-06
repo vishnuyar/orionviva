@@ -66,9 +66,9 @@ PAYLOAD_FIELDS: dict[str, set[str]] = {
     # It defaults to false, so a path typed with a letter wrong is refused
     # rather than answered with a brand-new empty vault.
     BRIDGE_OPEN_VAULT: {"vault_directory", "passphrase", "create"},
-    BRIDGE_OPEN_DEMO_VAULT: set(),
-    "bridge.sample.prepare": set(),
-    "bridge.sample.status": set(),
+    BRIDGE_OPEN_DEMO_VAULT: {"sample_version"},
+    "bridge.sample.prepare": {"sample_version"},
+    "bridge.sample.status": {"sample_version"},
     SURFACE_CAPABILITIES: set(),
     SURFACE_READ: {"surface", "parameters", "job_id"},
     CONVERSATION_OPERATIONS["answer"]: {"question_id", "said"},

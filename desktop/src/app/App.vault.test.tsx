@@ -1068,7 +1068,7 @@ describe("five-year sample preparation entry",()=>{
  it("keeps incomplete preparation outside the financial shell",async()=>{
   const restore=installSampleBridge();const base=window.orionVivaBridge!;const operations:string[]=[];
   window.orionVivaBridge={...base,request:async<T,>(frame:{requestId:string;operation:string;payload:Record<string,unknown>})=>{operations.push(frame.operation);if(frame.operation==="bridge.sample.prepare")return {protocol:"2.0",request_id:frame.requestId,ok:true,result:{...complete,state:"failed",completed_documents:17,posted_documents:16,held_documents:1,phase:"failed",message:"Failure fixture"} as T};return base.request<T>(frame);}};
-  try{const view=render(<App/>);fireEvent.click(view.getByRole("button",{name:"Try sample data"}));await waitFor(()=>expect(view.getByText("The five-year sample is not ready. Preparation could not be completed. Try again to check it.")).toBeInTheDocument());expect(operations).not.toContain("bridge.open_demo_vault");expect(view.queryByRole("button",{name:sampleFrame.leave})).toBeNull();}finally{restore();}
+  try{const view=render(<App/>);fireEvent.click(view.getByRole("button",{name:"Try sample data"}));await waitFor(()=>expect(view.getByText("The six-month sample is not ready. Preparation could not be completed. Try again to check it.")).toBeInTheDocument());expect(operations).not.toContain("bridge.open_demo_vault");expect(view.queryByRole("button",{name:sampleFrame.leave})).toBeNull();}finally{restore();}
  });
  it("does not poll or open from a preparation reply arriving after unmount",async()=>{
   const restore=installSampleBridge();const base=window.orionVivaBridge!;const operations:string[]=[];let resolvePreparation:((value:unknown)=>void)|undefined;

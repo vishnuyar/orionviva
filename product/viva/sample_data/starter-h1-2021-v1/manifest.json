@@ -1,0 +1,180 @@
+{
+  "document_count": 17,
+  "documents": [
+    {
+      "account_ref": "CARD-A",
+      "family": "credit-card",
+      "file": "D0002-credit-card-CARD-A-2021-01-31.pdf",
+      "id": "D0002",
+      "page_count": 1,
+      "period_end": "2021-01-31",
+      "period_start": "2021-01-01",
+      "sha256": "61a54630186858d21461d1fc626ee917faac3ad04af902522f9f65c6dcb9c34f"
+    },
+    {
+      "account_ref": "CHECK-A",
+      "family": "checking",
+      "file": "D0013-checking-CHECK-A-2021-01-31.pdf",
+      "id": "D0013",
+      "page_count": 1,
+      "period_end": "2021-01-31",
+      "period_start": "2021-01-01",
+      "sha256": "fe6895b3d85e96edfdbe2f6607603bf1a5c30e2bcab40c2a668770d8e0e21ea8"
+    },
+    {
+      "account_ref": "SAVE-A",
+      "family": "savings",
+      "file": "D0014-savings-SAVE-A-2021-01-31.pdf",
+      "id": "D0014",
+      "page_count": 1,
+      "period_end": "2021-01-31",
+      "period_start": "2021-01-01",
+      "sha256": "e0229f49578594d1fc89cdaacc84252836fbf5593a0d40b2e882365f69b608d5"
+    },
+    {
+      "account_ref": "CARD-A",
+      "family": "credit-card",
+      "file": "D0016-credit-card-CARD-A-2021-02-28.pdf",
+      "id": "D0016",
+      "page_count": 1,
+      "period_end": "2021-02-28",
+      "period_start": "2021-02-01",
+      "sha256": "fbc0676498c3d25e4d117451df8ba7a982fcada6a8a54afaad3831c6fdf30434"
+    },
+    {
+      "account_ref": "CHECK-A",
+      "family": "checking",
+      "file": "D0026-checking-CHECK-A-2021-02-28.pdf",
+      "id": "D0026",
+      "page_count": 1,
+      "period_end": "2021-02-28",
+      "period_start": "2021-02-01",
+      "sha256": "49e14b89d05f1eb4b6daf0b3d2df06db5a9002059090f34f87db9a4ccfca30f9"
+    },
+    {
+      "account_ref": "SAVE-A",
+      "family": "savings",
+      "file": "D0027-savings-SAVE-A-2021-02-28.pdf",
+      "id": "D0027",
+      "page_count": 1,
+      "period_end": "2021-02-28",
+      "period_start": "2021-02-01",
+      "sha256": "7e88ddf4e1b59cbbb3afd4779d6487b36790fef8d5d016d754897c72938aefb6"
+    },
+    {
+      "account_ref": "CARD-A",
+      "family": "credit-card",
+      "file": "D0029-credit-card-CARD-A-2021-03-31.pdf",
+      "id": "D0029",
+      "page_count": 1,
+      "period_end": "2021-03-31",
+      "period_start": "2021-03-01",
+      "sha256": "de02159453b0421312649dbde48423a3560e8785aac10ee4feddeba73a71331e"
+    },
+    {
+      "account_ref": "CHECK-A",
+      "family": "checking",
+      "file": "D0039-checking-CHECK-A-2021-03-31.pdf",
+      "id": "D0039",
+      "page_count": 1,
+      "period_end": "2021-03-31",
+      "period_start": "2021-03-01",
+      "sha256": "4a47f6af4dae2be21d24fa8c6543901853246f82e8d5fcb857158015563845bb"
+    },
+    {
+      "account_ref": "SAVE-A",
+      "family": "savings",
+      "file": "D0040-savings-SAVE-A-2021-03-31.pdf",
+      "id": "D0040",
+      "page_count": 1,
+      "period_end": "2021-03-31",
+      "period_start": "2021-03-01",
+      "sha256": "2b2f62085de06a2d82d051ae8866e88a191861c3d59aa356c464400675d8356d"
+    },
+    {
+      "account_ref": "CARD-A",
+      "family": "credit-card",
+      "file": "D0042-credit-card-CARD-A-2021-04-30.pdf",
+      "id": "D0042",
+      "page_count": 1,
+      "period_end": "2021-04-30",
+      "period_start": "2021-04-01",
+      "sha256": "506f47189c3645a68fe1177a739eedc173715e3c0c85c4a463089832fc421459"
+    },
+    {
+      "account_ref": "CHECK-A",
+      "family": "checking",
+      "file": "D0052-checking-CHECK-A-2021-04-30.pdf",
+      "id": "D0052",
+      "page_count": 1,
+      "period_end": "2021-04-30",
+      "period_start": "2021-04-01",
+      "sha256": "5e3a398865ca4c6cdfc0ddacf6672668b83d994d46d3c2657e96a0a4a7a1057f"
+    },
+    {
+      "account_ref": "SAVE-A",
+      "family": "savings",
+      "file": "D0053-savings-SAVE-A-2021-04-30.pdf",
+      "id": "D0053",
+      "page_count": 1,
+      "period_end": "2021-04-30",
+      "period_start": "2021-04-01",
+      "sha256": "49d27d64f0f5bc9773a9e9d0f33d7aab8c9dcd8fcab9eadbf8f23f2722542c01"
+    },
+    {
+      "account_ref": "CARD-A",
+      "family": "credit-card",
+      "file": "D0055-credit-card-CARD-A-2021-05-31.pdf",
+      "id": "D0055",
+      "page_count": 1,
+      "period_end": "2021-05-31",
+      "period_start": "2021-05-01",
+      "sha256": "148e580da60af1aa2d562e352b16de568c696b21448529415b8534c2bd564ef5"
+    },
+    {
+      "account_ref": "CHECK-A",
+      "family": "checking",
+      "file": "D0065-checking-CHECK-A-2021-05-31.pdf",
+      "id": "D0065",
+      "page_count": 1,
+      "period_end": "2021-05-31",
+      "period_start": "2021-05-01",
+      "sha256": "06ee02f8ea448332f31d0f6287186ec85193b6ca7c2e064a0e5abcea5ffc3179"
+    },
+    {
+      "account_ref": "SAVE-A",
+      "family": "savings",
+      "file": "D0066-savings-SAVE-A-2021-05-31.pdf",
+      "id": "D0066",
+      "page_count": 1,
+      "period_end": "2021-05-31",
+      "period_start": "2021-05-01",
+      "sha256": "d87361ae3e7151ba3a4b74b8be2ac19533a5df697dc22c3f0101bb984c051ff4"
+    },
+    {
+      "account_ref": "CARD-A",
+      "family": "credit-card",
+      "file": "D0068-credit-card-CARD-A-2021-06-30.pdf",
+      "id": "D0068",
+      "page_count": 1,
+      "period_end": "2021-06-30",
+      "period_start": "2021-06-01",
+      "sha256": "51e3eca6d3a733dc1daf5b4e64edb2570874b46d0b343200e5bae35dedbe7a23"
+    },
+    {
+      "account_ref": "CHECK-A",
+      "family": "checking",
+      "file": "D0078-checking-CHECK-A-2021-06-30.pdf",
+      "id": "D0078",
+      "page_count": 1,
+      "period_end": "2021-06-30",
+      "period_start": "2021-06-01",
+      "sha256": "d8b87210b94f08dc7a59580c39359f98c55b10e019199516fd86e49236dc6925"
+    }
+  ],
+  "parent_source_ledger_sha256": "e4f805f47717d99262a720a8c7e284180f2b157b3713b40ea41efc682a84fb54",
+  "parent_version": "five-year-life-v1",
+  "savings_through": "2021-05-31",
+  "version": "starter-h1-2021-v1",
+  "withheld_savings_document": "D0079"
+}
