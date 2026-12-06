@@ -1,23 +1,22 @@
 # Installing OrionViva
 
-OrionViva is an early desktop application for macOS, Windows, and Linux. The
-desktop interface and its Python financial engine are packaged together; an end
-user does not install Python or Node.js separately when using a release build.
+OrionViva is an early desktop application for macOS, Windows, and Linux, in
+developer preview. There is no published release. The
+[Releases page](https://github.com/vishnuyar/orionviva/releases) has no
+installer, so do not download one. The way to run the application today is to
+build it from source, below.
 
-## Install a published build
+A future release build would package the desktop interface and its Python
+financial engine together, so an end user would not install Python or Node.js.
+That build is not published.
 
-Download the installer for your platform from
-[GitHub Releases](https://github.com/vishnuyar/orionviva/releases). Use only an
-artifact attached to the intended release and verify its
-published signature when signing information is available.
+## No installer to download
+
+Nothing on GitHub Releases is an OrionViva installer. Building from source is
+the only current path. The notes below describe the application once that
+build is running, including the credential store each platform uses.
 
 ### macOS
-
-1. Download the DMG matching your Mac: Apple silicon (`aarch64`) or Intel
-   (`x86_64`).
-2. Open the DMG and move OrionViva to Applications.
-3. Launch OrionViva from Applications.
-4. Complete any macOS trust prompt for the signed application.
 
 OrionViva uses macOS Keychain to protect the default vault's directory and
 vaultphrase. macOS may ask for permission to use that credential. Denying
@@ -26,31 +25,22 @@ credential can be accessed or is replaced by opening the vault again.
 
 ### Windows
 
-1. Download the published NSIS (`.exe`) or MSI installer.
-2. Run the installer and review the publisher information shown by Windows.
-3. Launch OrionViva from the Start menu.
-
 OrionViva uses Windows Credential Manager to protect the default vault's
 directory and vaultphrase. The credential belongs to the signed-in Windows
 user. A different Windows account must unlock the vault separately.
 
 ### Linux
 
-Published Linux builds are provided as AppImage and Debian packages. The
-current automatic protected-credential implementation targets macOS Keychain
-and Windows Credential Manager; Linux builds require the vaultphrase after an
-application restart.
-
-For an AppImage, mark the downloaded file executable and run it. For a Debian
-package, install it with the package-management tool approved for the machine.
-Required WebKit and desktop libraries vary by distribution.
+The current automatic protected-credential implementation targets macOS Keychain
+and Windows Credential Manager. A Linux build requires the vaultphrase after an
+application restart. Required WebKit and desktop libraries vary by distribution.
 
 ## Browser option
 
 Builds containing **Open in browser** can serve the interface to your default
 browser on the same computer. Launch OrionViva, then choose that action. The app
 must keep running; no separate Python, Node.js or web server setup is required
-for an installed build. Older published installers may not contain this feature.
+beyond the source build below. There is no separate published installer.
 See [usage](usage-guide.md) for creating/opening vaults and ending browser access.
 
 Only one instance of this build runs per operating-system user. Use the existing
@@ -177,9 +167,9 @@ based engine configuration. Copy only required values into a git-ignored
 
 ## Updating and uninstalling
 
-OrionViva currently has no automatic update channel. Install a newer reviewed
-release using its platform installer. Updating the application must not require
-deleting or replacing the vault.
+OrionViva currently has no automatic update channel and no published installer
+to replace. Updating means building a newer checkout. Updating the application
+must not require deleting or replacing the vault.
 
 Before uninstalling, keep the vault directory and vaultphrase if the data must
 remain accessible. Removing the application does not make a copied vault
