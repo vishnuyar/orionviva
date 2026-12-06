@@ -171,8 +171,14 @@ class OpenAICompatAdapter:
                                            "description": t["description"],
                                            "parameters": t["parameters"]}}
                              for t in tools]
-            body["tool_choice"] = "required"
-            body["parallel_tool_calls"] = False
+            # Gemini's compatible route rejects OpenAI's required-tool fields
+            # and answers 400 before any tool call. The compiler still requires
+            # exactly one call.
+            if "gemini" in c.model.lower():
+                body["tool_choice"] = "auto"
+            else:
+                body["tool_choice"] = "required"
+                body["parallel_tool_calls"] = False
 
         is_openrouter = "openrouter.ai" in (c.base_url or "")
         headers = {}

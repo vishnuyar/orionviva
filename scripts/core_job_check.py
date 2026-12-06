@@ -153,10 +153,6 @@ def _prepare_answering():
     spec = speak_spec()
     if spec is None:
         raise RuntimeError("no speak model after configuration")
-    # The default witness compiler speaks with native tool calling. This
-    # model's OpenAI-compatible route rejects that request, so the check uses
-    # the product's text protocol: the same compiler, answering in JSON.
-    os.environ.setdefault("VIVA_SPEAK_PROTOCOL", "text")
     if os.environ.get("VIVA_ADMISSION_PROFILE", "").strip():
         compiler_factory(spec, locale=locale_from_env())
         return "profile", None
