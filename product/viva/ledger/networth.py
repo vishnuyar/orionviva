@@ -23,6 +23,7 @@ from .events import ASSERTED, CORROBORATED, ISSUED, VERIFIED, UNVERIFIED
 from .projection import MIXED
 from .projection.movements import money_effect
 from .postings import MAJOR_UNCATEGORIZED
+from .transfer_candidate import is_transfer_candidate
 
 ASSET_ROOT = "Assets:"
 LIABILITY_ROOT = "Liabilities:"
@@ -173,24 +174,75 @@ def unresolved_counterpart(proj, recorded_account: str, account: str, as_of: str
     return True
 
 
+class _IssuedTransferIndex:
+    """Unlinked movements on issued accounts, grouped by currency and magnitude.
+
+    Built on the first lookup and kept when the grouping is empty, so one
+    net-worth point walks the ledger once even when nothing could be a
+    counterpart."""
+
+    def __init__(self) -> None:
+        self._groups: dict | None = None
+
+    def candidates(self, proj, issued: set, movement):
+        if self._groups is None:
+            groups: dict = {}
+            for other in proj.movements():
+                if not other.linked and other.account in issued:
+                    groups.setdefault((other.currency, abs(other.amount)), []).append(other)
+            self._groups = groups
+        return self._groups.get((movement.currency, abs(movement.amount)), ())
+
+
+def measured_counterpart(proj, m, issued: set, as_of: str,
+                         index: _IssuedTransferIndex) -> str:
+    """The issued account whose measured balance may already hold ``m``'s money.
+
+    A ruling can name a holding that no document measures while the other side
+    of the same movement sits, unlinked, on an issued account whose statement
+    closed after it arrived. That closing balance already contains the money,
+    so a cost line for the named holding would count it a second time. Returns
+    that account, or '' when no measured counterpart exists. When several
+    qualify, the lexicographically first is returned, so the in-memory fold and
+    the SQL read store name the same account. ``index`` caches the candidate
+    movements for this point."""
+    found = []
+    for other in index.candidates(proj, issued, m):
+        if other.account == m.account or other.date > as_of:
+            continue
+        if not (is_transfer_candidate(m, other) or is_transfer_candidate(other, m)):
+            continue
+        if any(value.currency == m.currency and value.dates
+               and max(value.dates) >= other.date
+               for value in proj.composed_values(other.account, as_of)):
+            found.append(other.account)
+    return min(found) if found else ""
+
+
 def _asserted_lines(proj, as_of: str):
     """Accounts a person's rulings brought into being. Returns
     ``(lines, missing, unresolved source ids)``.
 
     Registered unresolved asset counterparts disclose coverage, not a holding.
-    Identified counterpart accounts retain three cases:
+    Identified counterpart accounts retain these cases:
 
     * ``Assets:`` with every contributing movement decided — a line at **cost**,
       what was paid, never a present-day value. Badged `asserted`.
     * ``Assets:`` where any movement was ``MIXED`` — the cash is a fact, but how
       much of it bought equity is not. Goes to `missing`, naming what would fix
       it.
+    * ``Assets:`` whose money also sits, unlinked, on an issued account measured
+      after it arrived — not counted again. Goes to `missing`, naming that
+      account.
     * ``Liabilities:`` — always refused from cash flow alone, because money
       reaching a lender says nothing about the balance owed. Goes to `missing`
       with the ask and the document that would answer it.
     """
     groups: dict[tuple, dict] = {}
     unresolved: dict[tuple, list] = {}
+    unresolved_keys: set = set()
+    contained: dict[str, set] = {}
+    counterpart_index = _IssuedTransferIndex()
     component_groups: set[tuple] = set()
     inactive = _inactive_accounts(proj)
     rulings = {(row["scope"], row["subject"]): row for row in proj.rulings()}
@@ -233,6 +285,14 @@ def _asserted_lines(proj, as_of: str):
                     and any(value.currency == m.currency
                             for value in proj.composed_values(account, as_of))):
                 continue
+            # The money may already be inside another account's measured
+            # balance: disclose that instead of adding it again at cost.
+            if account.startswith(ASSET_ROOT):
+                measured = measured_counterpart(proj, m, issued, as_of, counterpart_index)
+                if measured:
+                    contained.setdefault(account, set()).add(measured)
+                    unresolved_keys.add(m.key)
+                    continue
             # A resolved clearing destination already measured contributes its
             # observation, never a second cash-derived holding.
             if (recorded_account == MAJOR_UNCATEGORIZED["asset"]
@@ -251,6 +311,11 @@ def _asserted_lines(proj, as_of: str):
             if (m.nature == MIXED or len(ruling.get("legs") or []) > 1) and shares is None:
                 g["reliable"] = False
 
+    return _asserted_results(groups, unresolved, component_groups, contained, unresolved_keys)
+
+
+def _asserted_results(groups, unresolved, component_groups, contained, unresolved_keys):
+    """Lines, disclosures and source ids for one asserted-cost fold."""
     lines, missing = [], []
     for (account, currency), movements in sorted(unresolved.items()):
         names = {"depository": "bank account", "liability": "debt account",
@@ -265,6 +330,16 @@ def _asserted_lines(proj, as_of: str):
                    "already included in another measured balance.",
             "ask": "",
             "would_fix": "identify what remains held or establish that the destination is already measured"})
+    for account, measured in sorted(contained.items()):
+        missing.append({
+            "account": account,
+            "why": "money recorded as moving here also appears, unlinked, on "
+                   + ", ".join(sorted(measured))
+                   + ", whose measured balance may already include it, so it is "
+                   "not counted again",
+            "ask": "",
+            "would_fix": "confirm or reject the suggested transfer, or name the "
+                         "measured account it went to"})
     for (account, currency), g in groups.items():
         if account.startswith(LIABILITY_ROOT):
             missing.append({
@@ -296,7 +371,8 @@ def _asserted_lines(proj, as_of: str):
             # neither becomes a document-corroborated asset valuation.
             as_of=g["as_of"], grade=UNVERIFIED if g["inferred"] else VERIFIED,
             origin=ASSERTED, kind="asserted"))
-    return lines, missing, sorted({m.key for movements in unresolved.values() for m in movements})
+    return lines, missing, sorted({m.key for movements in unresolved.values() for m in movements}
+                                  | unresolved_keys)
 
 
 def _asserted_asset_lines(proj, as_of: str, valued: set):
