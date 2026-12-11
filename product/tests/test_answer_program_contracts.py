@@ -1250,7 +1250,7 @@ def test_all_six_families_and_separate_inventory_use_the_one_runtime():
             "to": "2026-01-31"},
         "account_inventory": {},
     }
-    assert set(samples) - {"account_inventory"} <= set(families.supported_ids)
+    assert set(samples) <= set(families.supported_ids)
     assert {item["id"] for item in manifest.known_intents} == set(families.ids)
     for family_id, parameters in samples.items():
         family_registry = registry
@@ -1692,7 +1692,7 @@ def test_promoted_semantic_prompt_invalidates_old_profiles(monkeypatch):
                         lambda _measured: report)
     profile = admitted_profile(object(), manifest=manifest)
 
-    assert versions.active(PACKAGE, "semantic_request") == "semantic-request-v21"
+    assert versions.active(PACKAGE, "semantic_request") == "semantic-request-v22"
     assert versions.active(PACKAGE, "semantic_request_retry") == \
         "semantic-request-retry-v19"
     assert profile.prompt_digest == current_contract_digests(

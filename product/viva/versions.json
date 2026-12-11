@@ -10,11 +10,11 @@
     },
     "semantic_request_schema": {
       "in": "schemas",
-      "active": "semantic-request-schema-v19"
+      "active": "semantic-request-schema-v20"
     },
     "semantic_request": {
       "in": "prompts",
-      "active": "semantic-request-v21"
+      "active": "semantic-request-v22"
     },
     "semantic_request_retry": {
       "in": "prompts",
@@ -374,6 +374,8 @@
     "semantic-request-schema-v19": "a43a64642a0b7b18",
     "extract-brokerage-base-v7": "7fb629462fb37ad4",
     "extract-term-deposit-v2": "f73c4cf87f0aea41",
-    "extract-base-v3": "ea48760e2a98a60f"
+    "extract-base-v3": "ea48760e2a98a60f",
+    "semantic-request-v22": "6f4b4da667f2dea5",
+    "semantic-request-schema-v20": "a9c99cfbd4574afb"
   }
 }

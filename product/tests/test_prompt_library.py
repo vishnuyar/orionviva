@@ -400,7 +400,7 @@ def test_semantic_v10_is_pinned_and_preserves_prior_prompt_bytes():
     from vivacore import promptstore
     text = promptstore.load(PACKAGE / 'prompts', 'semantic-request-v10')
     released = manifest.manifest(PACKAGE)['released']
-    assert manifest.active(PACKAGE, 'semantic_request') == 'semantic-request-v21'
+    assert manifest.active(PACKAGE, 'semantic_request') == 'semantic-request-v22'
     assert hashlib.sha256(text.encode()).hexdigest()[:16] == released['semantic-request-v10']
     for version in ('semantic-request-v9', 'semantic-request-retry-v8'):
         previous = promptstore.load(PACKAGE / 'prompts', version)
@@ -436,7 +436,7 @@ def test_current_claim_and_recorded_start_guidance_is_immutable_and_generic():
 def test_monthly_loan_guidance_is_versioned_without_changing_predecessors():
     import json
     from viva.answer_program.intents import SemanticFamilyRegistry
-    for family,active,previous in [('semantic_request','semantic-request-v21','semantic-request-v19'),('semantic_request_retry','semantic-request-retry-v19','semantic-request-retry-v17')]:
+    for family,active,previous in [('semantic_request','semantic-request-v22','semantic-request-v21'),('semantic_request_retry','semantic-request-retry-v19','semantic-request-retry-v17')]:
         assert manifest.active(PACKAGE,family)==active
         current=manifest.path_of(PACKAGE,active).read_text()
         predecessor=manifest.path_of(PACKAGE,previous).read_bytes()

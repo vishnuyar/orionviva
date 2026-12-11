@@ -57,7 +57,7 @@ def test_schema_successor_and_predecessors_preserve_the_contract():
     active = json.loads(versions.path_of(PACKAGE, versions.active(PACKAGE, 'semantic_request_schema')).read_text())
     expected = json.loads(current)
     for branch in expected['oneOf']:
-        branch['properties']['request_version']['enum'] = ['semantic-request-v21']
+        branch['properties']['request_version']['enum'] = ['semantic-request-v22']
         if 'catalog_digest' in branch['properties']:
             branch['properties']['catalog_digest']['enum'] = [SemanticFamilyRegistry().catalog_digest]
         if branch['properties']['outcome']['enum'] == ['clarify']:
@@ -79,7 +79,7 @@ def test_schema_successor_and_predecessors_preserve_the_contract():
     }
     legacy=[branch for branch in active['oneOf']
             if not source_family(branch).startswith(('instrument_','investment_','retirement_'))
-            and source_family(branch) != 'selected_account_balances']
+            and source_family(branch) not in {'selected_account_balances', 'account_inventory'}]
     assert {**active,'oneOf':legacy} == expected
     added={branch['properties']['family']['enum'][0] for branch in active['oneOf'] if branch['properties'].get('family',{}).get('enum',[''])[0].startswith('instrument_')}
     assert added=={'instrument_terms','instrument_period_components','instrument_maturities','instrument_refinances','instrument_tax_payments','instrument_allocation','instrument_allocation_target','instrument_monthly_loan_principal','instrument_monthly_payment_escrow','instrument_annual_summary','instrument_deposit_annual_components','instrument_deposit_transactions','instrument_monthly_loan_payments'}
