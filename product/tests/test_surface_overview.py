@@ -108,17 +108,23 @@ def test_a_same_day_complete_corroborated_figure_declares_routine_proof():
     assert "caveats" in figure
 
 
-def test_an_older_single_day_requires_proof_without_being_called_stale():
-    """No threshold turns an older statement into a financial ruling."""
+def test_a_filed_statement_read_later_stays_current_for_its_month():
+    """A June close read in September is the measurement for June.
+
+    The as-of date stays on the figure. Freshness does not turn that month
+    into missing evidence, and it does not call the statement stale.
+    """
     figure = overview(
         LedgerProjection(_events()), "en-US", "2026-09-30"
     )["accounts"][0]["balance"]
 
-    assert figure["proof_presentation"]["emphasis"] == "required"
-    assert "missing_evidence" in figure["proof_presentation"]["reasons"]
+    assert figure["as_of"] == "2026-06-30"
+    assert figure["proof_presentation"] == {
+        "emphasis": "routine",
+        "reasons": [],
+        "qualifications": [],
+    }
     assert "stale_boundary" not in figure["proof_presentation"]["reasons"]
-    assert moment("proof_missing_evidence") in (
-        figure["proof_presentation"]["qualifications"])
 
 
 def test_a_ledger_bucket_is_not_an_account_on_the_picture():
@@ -210,6 +216,27 @@ def test_a_composed_figure_claims_no_page_of_the_part_it_was_summed_from():
     assert citation["document_id"] == "doc-portfolio"
     assert citation["page"] == ""
     assert citation["label"] == ""
+
+
+def test_a_total_across_two_statement_months_is_mixed_not_missing():
+    """May and June are two measurement days, not a missing receipt.
+
+    Each account is current for its own month. The total says the dates
+    differ, and it does not call that gap missing evidence.
+    """
+    events = _events(
+        account_opened("acct:two", "depository", "Savings", "USD", "2026-05-01"),
+        closing_balance_observed(
+            "acct:two", "50.00", "2026-05-31",
+            Provenance("doc-two", 1, "", "closing balance")),
+    )
+    figure = overview(
+        LedgerProjection(events), "en-US", "2026-09-30"
+    )["picture"]["figures"][0]
+
+    assert "mixed_vintage" in figure["proof_presentation"]["reasons"]
+    assert "missing_evidence" not in figure["proof_presentation"]["reasons"]
+    assert "stale_boundary" not in figure["proof_presentation"]["reasons"]
 
 
 def test_a_mixed_vintage_account_uses_its_structured_condition_not_copy():

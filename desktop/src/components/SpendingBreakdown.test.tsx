@@ -18,7 +18,7 @@ function data(label = "groceries", overrides: Partial<SpendingBreakdownData> = {
     },
     sections: [{ currency: "USD", order: 0, includedCount: 2, totalDisplay: "USD 125.00", emptyMessage: "", bars: [{ id: `bar-${label}`, order: 0, label, amountDisplay: "USD 125.00", shareBasisPoints: 10000, barBasisPoints: 3750, count: 2, colorToken: "category-1" }] }],
     coverage: { state: "partial", label: "Partial attested statement coverage; uncovered dates are excluded.", coveredFrom: "2026-08-01", coveredTo: "2026-08-31", includedCount: 2, excludedCount: 1, gaps: [{ order: 0, accountId: "acct:one", accountLabel: "Everyday", from: "2026-08-20", to: "2026-08-21", reason: "missing_statement_coverage", sentence: "Everyday has no attested statement coverage from Aug 20 through Aug 21." }], unsupportedAccounts: [] },
-    exclusions: [{ kind: "transfer", count: 1, sentence: "Own-account transfers were excluded." }], notes: ["No cross-currency total is used."], ...overrides,
+    exclusions: [{ kind: "transfer", count: 1, sentence: "Own-account transfers were excluded." }], notes: ["No cross-currency total is used."], comparison: null, ...overrides,
   };
 }
 const ready = (value: SpendingBreakdownData): FeatureResult<SpendingBreakdownData> => ({ state: "ready", data: value });

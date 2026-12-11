@@ -235,18 +235,26 @@ def test_invalid_policy_facts_never_become_routine(field, value):
     assert ProofReason.MISSING_EVIDENCE in presentation.reasons
 
 
-def test_freshness_uses_structured_days_without_inventing_an_age_threshold():
+def test_a_filed_statement_is_current_for_the_month_it_covers():
+    """The read day is not the only current day. A statement is current for
+    the latest month its own dates cover, including when that month has
+    already closed. Days that span two months are not one current period,
+    and nothing here calls an older month stale."""
     assert freshness_confirmed_on(("2026-06-30",), "2026-06-30") is True
     assert freshness_confirmed_on(
-        ("2026-06-30", "2026-06-30"), "2026-06-30") is True
-    assert freshness_confirmed_on(("2026-06-29",), "2026-06-30") is None
+        ("2026-06-30", "2026-06-15"), "2026-09-30") is True
+    assert freshness_confirmed_on(("2026-06-30",), "2026-09-30") is True
+    assert freshness_confirmed_on(("2026-05-31",), "2026-06-30") is True
+    assert freshness_confirmed_on(("2026-01-31",), "2026-12-11") is True
     assert freshness_confirmed_on((), "2026-06-30") is None
-    # Date comparison itself invents no ruling. The existing mixed-vintage
-    # flag is passed to the policy separately and tested above.
+    assert freshness_confirmed_on(("2026-06-30",), "") is None
+    assert freshness_confirmed_on(("2026-02-31",), "2026-06-30") is None
+    assert freshness_confirmed_on(("not-a-date",), "2026-06-30") is None
+    assert freshness_confirmed_on(("2026-07-01",), "2026-06-30") is None
     assert freshness_confirmed_on(
-        ("2026-06-29", "2026-06-30"), "2026-06-30") is None
+        ("2026-05-31", "2026-06-30"), "2026-06-30") is None
     assert freshness_confirmed_on(
-        ("2026-06-30", "2026-06-29"), "2026-06-30") is None
+        ("2026-06-30", "2026-05-31"), "2026-09-30") is None
 
 
 def test_policy_uses_caveat_presence_without_interpreting_its_copy():

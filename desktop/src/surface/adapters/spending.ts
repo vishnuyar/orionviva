@@ -1,4 +1,4 @@
-import type { SpendingBar, SpendingBreakdownData, SpendingGranularity, SpendingPeriodId } from "../types";
+import type { SpendingBar, SpendingBreakdownData, SpendingGranularity, SpendingPeriodId, SpendingSection } from "../types";
 
 type Row = Record<string, unknown>;
 const PERIODS: readonly SpendingPeriodId[] = ["latest_complete_month", "current_month", "last_3_months", "year_to_date", "custom"];
@@ -6,7 +6,8 @@ const GRANULARITIES: readonly SpendingGranularity[] = ["category", "subcategory"
 const COLORS: readonly SpendingBar["colorToken"][] = ["category-1", "category-2", "category-3", "category-4", "category-5", "category-6"];
 const EXCLUSIONS = ["outside_attested_coverage", "unattested_posting", "conflicted_posting", "provisional_treatment", "transfer", "debt_or_settlement", "mixed_treatment", "income_or_non_expense", "unknown_treatment", "undecided_treatment", "duplicate_conflict", "account_scope_conflict", "invalid_date"] as const;
 const UNSUPPORTED = ["missing_account_id", "missing_account_name", "unsupported_account_kind", "missing_account_currency"] as const;
-const TOP_KEYS = ["contract", "state", "title", "as_of", "timezone_policy", "period", "granularity", "scope_summary", "controls", "sections", "coverage", "exclusions", "notes"];
+const TOP_KEYS = ["contract", "state", "title", "as_of", "timezone_policy", "period", "granularity", "scope_summary", "controls", "sections", "coverage", "exclusions", "notes", "comparison"];
+const DIRECTIONS = ["higher", "lower", "unchanged"] as const;
 
 function row(value: unknown): Row | null { return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Row : null; }
 function exact(value: Row, keys: readonly string[]): boolean { const actual = Object.keys(value).sort(); const wanted = [...keys].sort(); return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]); }
@@ -117,10 +118,28 @@ export function adaptSpendingBreakdown(value: unknown): SpendingBreakdownData | 
   for (const section of sections) authoredIncludedCount += section.includedCount;
   for (const item of exclusions) authoredExcludedCount += item.count;
   if (includedCount !== authoredIncludedCount || excludedCount !== authoredExcludedCount || (source.state === "ready") !== sections.some((section) => section.bars.length > 0)) return null;
+  const comparison = comparisonOf(source.comparison, sections);
+  if (comparison === undefined) return null;
   if ((coveredFrom || coveredTo) && (!iso(coveredFrom) || !iso(coveredTo) || coveredFrom > coveredTo || coveredFrom < startDate || coveredTo > endDate)) return null;
   if (coverageState === "complete" && (gaps.length > 0 || unsupportedAccounts.length > 0 || coveredFrom !== startDate || coveredTo !== endDate)) return null;
   if (coverageState === "partial" && (!coveredFrom || !coveredTo || (!gaps.length && !unsupportedAccounts.length))) return null;
   if (coverageState === "unavailable" && (coveredFrom || coveredTo || includedCount !== 0)) return null;
 
-  return { contract: "SpendingBreakdown.v1", state: source.state, title, asOf, timezonePolicy, period: { id: periodId, label: periodLabel, startDate, endDate }, granularity, scopeSummary, controls: { periods: periodOptions, granularities: granularityOptions, accounts: accountOptions, currencies: currencyOptions, selectedPeriod, selectedGranularity, selectedAccountId, selectedCurrency }, sections, coverage: { state: coverageState, label: coverageLabel, coveredFrom, coveredTo, includedCount, excludedCount, gaps, unsupportedAccounts }, exclusions, notes };
+  return { contract: "SpendingBreakdown.v1", state: source.state, title, asOf, timezonePolicy, period: { id: periodId, label: periodLabel, startDate, endDate }, granularity, scopeSummary, controls: { periods: periodOptions, granularities: granularityOptions, accounts: accountOptions, currencies: currencyOptions, selectedPeriod, selectedGranularity, selectedAccountId, selectedCurrency }, sections, coverage: { state: coverageState, label: coverageLabel, coveredFrom, coveredTo, includedCount, excludedCount, gaps, unsupportedAccounts }, exclusions, notes, comparison };
+}
+
+function comparisonOf(value: unknown, sections: readonly SpendingSection[]): SpendingBreakdownData["comparison"] | undefined {
+  if (value === null) return null;
+  const item = row(value);
+  if (!item || !exact(item, ["basis", "prior_label", "sections"]) || item.basis !== "prior_complete_month") return undefined;
+  const priorLabel = text(item.prior_label);
+  const rows = list(item.sections, (entry) => {
+    const part = row(entry);
+    if (!part || !exact(part, ["currency", "direction", "current_total_display", "prior_total_display"])) return null;
+    const currency = text(part.currency), direction = DIRECTIONS.find((known) => known === part.direction);
+    const currentTotalDisplay = text(part.current_total_display), priorTotalDisplay = text(part.prior_total_display);
+    return currency && direction && currentTotalDisplay && priorTotalDisplay ? { currency, direction, currentTotalDisplay, priorTotalDisplay } : null;
+  });
+  if (!priorLabel || !rows || !rows.length || !unique(rows.map((part) => part.currency)) || rows.some((part) => !sections.some((section) => section.currency === part.currency))) return undefined;
+  return { basis: "prior_complete_month", priorLabel, sections: rows };
 }

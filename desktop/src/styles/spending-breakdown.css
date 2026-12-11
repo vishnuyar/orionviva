@@ -20,8 +20,13 @@
 .spending-figure figcaption > div { display: grid; gap: var(--space-xs); }
 .spending-figure figcaption span, .spending-figure figcaption small { color: var(--ink); font-size: var(--text-fine); }
 .spending-figure figcaption strong { font-size: var(--text-title); }
+.spending-directions { display: grid; gap: var(--space-xs); margin-top: var(--space-md); }
+.spending-direction { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); margin: 0; color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-body); }
+.spending-direction strong { color: var(--ink); font-weight: var(--weight-medium); }
 .spending-bars { display: grid; gap: var(--space-md); margin-top: var(--space-lg); padding: 0; list-style: none; }
 .spending-bars li { display: grid; gap: var(--space-xs); min-width: 0; }
+.spending-bar-button { display: grid; gap: var(--space-xs); width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.spending-bar-button:focus-visible { outline: var(--stroke-width) solid var(--moss); outline-offset: var(--space-xs); }
 .spending-bar-label strong { min-width: 0; overflow-wrap: anywhere; }
 .spending-bar-label span { flex: none; font-variant-numeric: tabular-nums; font-weight: var(--weight-strong); }
 .spending-bar-track { display: block; width: 100%; height: var(--space-md); overflow: hidden; border: 1px solid var(--ink); border-radius: var(--radius-pill); }

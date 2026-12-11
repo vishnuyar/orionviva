@@ -297,9 +297,10 @@ describe("shell", () => {
     expect(getByText("USD 17,486.45", { selector: ".hero-amount" })).toBeInTheDocument();
     expect(getAllByText("Sample vault")[0]).toBeInTheDocument();
     expect(getByText(moments.sample_frame)).toBeInTheDocument();
-    const disclosure = getByRole("complementary", { name: "Vault source" });
+    const frame = document.querySelector(".sample-frame");
     const hero = document.querySelector(".hero-grid");
-    expect(disclosure.compareDocumentPosition(hero as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(frame).not.toBeNull();
+    expect(frame!.compareDocumentPosition(hero as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("opens an exact Overview account in its ledger and returns focus to the originating card", async () => {
@@ -425,10 +426,12 @@ describe("shell", () => {
     ] as const;
     for (const [name, selector] of destinations) {
       await user.click(view.getByRole("button", { name }));
-      const source = view.getByRole("complementary", { name: "Vault source" });
+      const source = view.container.querySelector(".sample-frame");
       const facts = view.container.querySelector(selector);
       expect(facts).not.toBeNull();
-      expect(source.compareDocumentPosition(facts as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(source).not.toBeNull();
+      expect(source!.compareDocumentPosition(facts as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(view.queryByRole("complementary", { name: "Vault source" })).not.toBeInTheDocument();
       expect(view.container.querySelectorAll("h1")).toHaveLength(1);
       expect(view.container.querySelectorAll('.sidebar [aria-current="page"]')).toHaveLength(1);
     }

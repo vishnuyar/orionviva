@@ -210,7 +210,9 @@ describe("the overview a real vault produces, read by the real adapter", () => {
     }
     const missingEvidence = figures.filter((figure) => figure.proofPresentation.reasons.includes("missing_evidence"));
     const mixedVintage = figures.filter((figure) => figure.proofPresentation.reasons.includes("mixed_vintage"));
-    expect(missingEvidence.length).toBeGreaterThan(0);
+    // A filed statement is current for the month it covers, so this vault's
+    // older closes are not missing evidence. Mixed dates stay required.
+    expect(missingEvidence.length).toBe(0);
     expect(mixedVintage.length).toBeGreaterThan(0);
     for (const figure of missingEvidence) expect(figure.proofPresentation.qualifications, figure.id).toContain(moments.proof_missing_evidence);
     for (const figure of mixedVintage) expect(figure.proofPresentation.qualifications, figure.id).toContain(moments.proof_mixed_vintage);

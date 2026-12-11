@@ -139,6 +139,8 @@ def test_breakdown_authors_exact_currency_totals_groups_deduplication_and_exclus
         "debt_or_settlement": 1, "mixed_treatment": 1,
         "income_or_non_expense": 1}
     assert "exact duplicate" in " ".join(result["notes"])
+    assert result["comparison"] is None
+    assert "total_exact" not in result["sections"][0]
 
 
 def test_subcategory_account_and_currency_are_compound_and_exactly_scoped():
@@ -152,6 +154,30 @@ def test_subcategory_account_and_currency_are_compound_and_exactly_scoped():
     assert result["controls"]["selected_account_id"] == "acct:usd"
     assert result["controls"]["selected_currency"] == "USD"
     assert [item["id"] for item in result["controls"]["accounts"]] == ["acct:usd"]
+
+
+def test_two_complete_months_author_a_direction_and_no_rate():
+    projection = Projection()
+    projection.rows = [
+        Movement("july", "acct:usd", "2026-07-15", "-40", "July", "USD", "july"),
+        Movement("august", "acct:usd", "2026-08-15", "-10", "August", "USD", "august"),
+    ]
+    projection.usd = AccountStatements("acct:usd", [
+        StatementRecord("july", "acct:usd", "2026-07-01", Decimal("0"), "2026-07-31", Decimal("0")),
+        StatementRecord("august", "acct:usd", "2026-08-01", Decimal("0"), "2026-08-31", Decimal("0")),
+    ], [("2026-07-01", "2026-07-31"), ("2026-08-01", "2026-08-31")])
+    result = spending_breakdown(projection, "en-US", "2026-09-04", currency="USD")
+
+    assert result["coverage"]["state"] == "complete"
+    assert result["comparison"]["basis"] == "prior_complete_month"
+    assert result["comparison"]["prior_label"] == "July 2026"
+    assert result["comparison"]["sections"] == [{
+        "currency": "USD", "direction": "lower",
+        "current_total_display": "USD 10.00",
+        "prior_total_display": "USD 40.00",
+    }]
+    assert "total_exact" not in result["sections"][0]
+    assert "%" not in str(result["comparison"])
 
 
 def test_currency_filter_authors_coverage_for_only_that_currency_scope():

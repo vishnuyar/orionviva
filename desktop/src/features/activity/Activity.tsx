@@ -13,7 +13,7 @@ export type ActivityCorrectionControls = {
   onRejectTransfer: (movementId: string) => void;
   onUnlinkTransfer: (movementId: string, counterpartId: string) => void;
 };
-type ActivityProps = { result: FeatureResult<ActivityData>; correction?: ActivityCorrectionControls | null; onOpenEvidence: (link: EvidenceLink) => void; onLoadMore?: (() => void) | null; selectedMovement?: string; onExplainMovement?: ((movementId: string) => void) | null };
+type ActivityProps = { result: FeatureResult<ActivityData>; correction?: ActivityCorrectionControls | null; onOpenEvidence: (link: EvidenceLink) => void; onLoadMore?: (() => void) | null; selectedMovement?: string; onExplainMovement?: ((movementId: string) => void) | null; initialQuery?: string };
 
 function transferVerbTitle(verb: ActivityCorrectionVerb, state: "completed" | "refused" | "stale"): string | null {
   const titles = {
@@ -162,7 +162,7 @@ function MovementCorrection({ movement, data, controls }: { movement: MovementVi
 // Every financial word here is the backend's. Corrections appear only where
 // the same row advertises one, and their choices come only from the complete
 // read-level vocabularies.
-function Movements({ data, correction, onLoadMore, selectedMovement, onOpenEvidence, onExplainMovement }: { data: ActivityData; correction: ActivityCorrectionControls | null; onLoadMore: (() => void) | null; selectedMovement: string; onOpenEvidence: (link: EvidenceLink) => void; onExplainMovement?: ((movementId: string) => void) | null }) {
+function Movements({ data, correction, onLoadMore, selectedMovement, onOpenEvidence, onExplainMovement, initialQuery = "" }: { data: ActivityData; correction: ActivityCorrectionControls | null; onLoadMore: (() => void) | null; selectedMovement: string; onOpenEvidence: (link: EvidenceLink) => void; onExplainMovement?: ((movementId: string) => void) | null; initialQuery?: string }) {
   const movements = data.movements ?? [];
   const remaining = data.page?.remainingCount ?? data.beyond.count;
   const [query, setQuery] = useState("");
@@ -199,6 +199,7 @@ function Movements({ data, correction, onLoadMore, selectedMovement, onOpenEvide
     if (!selectedMovement || !selectedRowAvailable) return;
     rows.current.get(selectedMovement)?.focus();
   }, [selectedMovement, selectedRowAvailable]);
+  useEffect(() => { if (initialQuery) setQuery(initialQuery); }, [initialQuery]);
   return <section className="feature-panel activity-panel" aria-labelledby="transactions-panel-title">
     <header className="activity-header"><div className="detail-panel-label">Your recorded activity</div><h2 id="transactions-panel-title">Transactions</h2><p>{data.sentence}</p></header>
     {correction ? <CorrectionStatus state={correction.state} outcomeRef={outcomeRef} /> : null}
@@ -224,6 +225,6 @@ function Movements({ data, correction, onLoadMore, selectedMovement, onOpenEvide
   </section>;
 }
 
-export function Activity({ result, correction, onOpenEvidence, onLoadMore = null, selectedMovement = "", onExplainMovement = null }: ActivityProps) {
-  return <PanelStateView result={result} copy={{ partial: "Some transaction details are unavailable. Available transactions are shown below.", needsInput: "Some transactions need more information. Available transactions are shown below.", unavailable: { title: "Transactions unavailable", detail: "Transactions are unavailable for this vault." }, failed: { title: "Transactions could not be read", detail: "Transactions could not be read. The vault is still open." } }}>{(data) => <Movements data={data} correction={correction ?? null} onLoadMore={onLoadMore} selectedMovement={selectedMovement} onExplainMovement={onExplainMovement} onOpenEvidence={onOpenEvidence} />}</PanelStateView>;
+export function Activity({ result, correction, onOpenEvidence, onLoadMore = null, selectedMovement = "", onExplainMovement = null, initialQuery = "" }: ActivityProps) {
+  return <PanelStateView result={result} copy={{ partial: "Some transaction details are unavailable. Available transactions are shown below.", needsInput: "Some transactions need more information. Available transactions are shown below.", unavailable: { title: "Transactions unavailable", detail: "Transactions are unavailable for this vault." }, failed: { title: "Transactions could not be read", detail: "Transactions could not be read. The vault is still open." } }}>{(data) => <Movements data={data} correction={correction ?? null} onLoadMore={onLoadMore} selectedMovement={selectedMovement} onExplainMovement={onExplainMovement} onOpenEvidence={onOpenEvidence} initialQuery={initialQuery} />}</PanelStateView>;
 }

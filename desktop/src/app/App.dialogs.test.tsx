@@ -152,7 +152,8 @@ describe("dialogs", () => {
 
     expect(getByText("Abroad Current", { selector: ".coverage-account-title" })).toBeInTheDocument();
 
-    const origin = container.querySelectorAll(".account-card-button")[4] as HTMLElement;
+    const origin = [...container.querySelectorAll<HTMLElement>(".account-card-button")].find((button) => button.textContent?.includes("Household Card"));
+    if (!origin) throw new Error("Household Card card is missing");
     await user.click(origin);
 
     expect(getByRole("heading", { name: "Household Card" })).toBeInTheDocument();
@@ -419,7 +420,9 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getByRole, getByText, container } = await openSample();
 
-    await user.click(container.querySelectorAll(".account-card-button")[1] as HTMLElement);
+    const dormant = [...container.querySelectorAll<HTMLElement>(".account-card-button")].find((button) => button.textContent?.includes("Dormant Savings"));
+    if (!dormant) throw new Error("Dormant Savings card is missing");
+    await user.click(dormant);
     expect(getByRole("heading", { name: "Dormant Savings" })).toBeInTheDocument();
     await user.click(getByRole("button", { name: "Back to Overview" }));
     expect(getByText("Dormant Savings", { selector: ".coverage-account-title" })).toBeInTheDocument();
@@ -451,7 +454,9 @@ describe("dialogs", () => {
     expect(getByRole("heading", { name: "Abroad Current" })).toBeInTheDocument();
     expect(getByText("Grade")).toBeInTheDocument();
 
-    await user.click(container.querySelectorAll(".detail-row-button")[4] as HTMLElement);
+    const household = [...container.querySelectorAll<HTMLElement>(".detail-row-button")].find((button) => button.textContent?.includes("Household Card"));
+    if (!household) throw new Error("Household Card row is missing");
+    await user.click(household);
 
     expect(getByRole("heading", { name: "Household Card" })).toBeInTheDocument();
   });
@@ -479,14 +484,15 @@ describe("dialogs", () => {
     expect(getByText("Local source", { selector: ".privacy-lock span" })).toBeInTheDocument();
     expect(getByText("Vault & privacy").closest("details")).not.toHaveAttribute("open");
     expect(queryByRole("button", { name: "Add statement" })).toBeInTheDocument();
-    const source = getByRole("complementary", { name: "Vault source" });
+    const source = document.querySelector(".sample-frame");
     const trustHeader = getByRole("heading", { name: "Trust and limitations" });
-    expect(source.compareDocumentPosition(trustHeader) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(source).not.toBeNull();
+    expect(source!.compareDocumentPosition(trustHeader) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("states the fictional sample boundary", async () => {
     const { getByRole, getByText } = await openSample();
-    expect(getByRole("complementary", { name: "Vault source" })).toBeInTheDocument();
+    expect(document.querySelector(".sample-frame")).not.toBeNull();
     expect(getByText(moments.sample_frame_detail)).toBeInTheDocument();
   });
 

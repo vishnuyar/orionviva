@@ -410,8 +410,9 @@ describe("vault", () => {
       await waitFor(() => expect(getAllByText("Private checking", { ignore: "script, style, .figure-invitation" })).toHaveLength(2));
       expect(getByText("Private vault")).toBeInTheDocument();
       expect(getByText("Opened on this device")).toBeInTheDocument();
-      expect(getByText("Private vault · Opened on this device")).toBeInTheDocument();
-      expect(getByRole("complementary", { name: "Vault source" })).toHaveTextContent("The surfaces below are read from this vault. Features that are not connected stay hidden or say so.");
+      expect(queryByText("Private vault · Opened on this device")).not.toBeInTheDocument();
+      expect(queryByRole("complementary", { name: "Vault source" })).not.toBeInTheDocument();
+      expect(getByText("The surfaces below are read from this vault. Features that are not connected stay hidden or say so.")).toBeInTheDocument();
       expect(getAllByText("Conflicting evidence").length).toBeGreaterThan(0);
       expect(queryByText("101.25")).not.toBeInTheDocument();
       expect(getAllByText("Amount unavailable from this preview read.").length).toBeGreaterThan(0);

@@ -42,7 +42,8 @@ def spending_breakdown(projection, locale: str, read_on: str, *,
                        period: str = "latest_complete_month",
                        granularity: str = "category", currency: str = "",
                        account_id: str = "", start_date: str = "",
-                       end_date: str = "") -> dict[str, Any]:
+                       end_date: str = "",
+                       retain_totals: bool = False) -> dict[str, Any]:
     """Return ``SpendingBreakdown.v1`` for one exact, inclusive date window."""
     today = _date(read_on, "read_on")
     period_ids = {item[0] for item in PERIODS}
@@ -176,6 +177,16 @@ def spending_breakdown(projection, locale: str, read_on: str, *,
     if coverage["state"] != "complete":
         notes.append(
             "The selected range is not fully covered by continuous attested statements; totals include covered dates only.")
+    comparison = None
+    if (not retain_totals and period == "latest_complete_month"
+            and coverage["state"] == "complete"):
+        comparison = _prior_month_comparison(
+            projection, locale, today, granularity, currency, account_id,
+            sections)
+
+    if not retain_totals:
+        for section in sections:
+            section.pop("total_exact", None)
 
     return {
         "contract": "SpendingBreakdown.v1",
@@ -204,6 +215,7 @@ def spending_breakdown(projection, locale: str, read_on: str, *,
                      "excluded_count": sum(exclusions.values())},
         "exclusions": exclusion_rows,
         "notes": notes,
+        "comparison": comparison,
     }
 
 
@@ -526,9 +538,58 @@ def _section(currency: str, grouped: dict, locale: str,
     return {"currency": currency, "order": section_order,
             "included_count": sum(row[3] for row in rows),
             "total_display": str(render.money(total, currency, locale=locale)),
+            "total_exact": format(total, "f"),
             "bars": bars,
             "empty_message": ("No eligible spending is attested for this selection."
                               if not bars else "")}
+
+
+def _prior_month_comparison(projection, locale: str, today: datetime.date,
+                            granularity: str, currency: str, account_id: str,
+                            sections: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Direction against the previous complete month, when both are covered.
+
+    The cue is only higher, lower, or unchanged. No rate is authored.
+    """
+    prior_start = _month_start(today, -2)
+    prior_end = _month_start(today, -1) - datetime.timedelta(days=1)
+    try:
+        prior = spending_breakdown(
+            projection, locale, today.isoformat(), period="custom",
+            granularity=granularity, currency=currency, account_id=account_id,
+            start_date=prior_start.isoformat(), end_date=prior_end.isoformat(),
+            retain_totals=True)
+    except SpendingBreakdownRequestError:
+        return None
+    if prior["coverage"]["state"] != "complete":
+        return None
+    prior_by = {section["currency"]: section for section in prior["sections"]}
+    rows = []
+    for section in sections:
+        other = prior_by.get(section["currency"])
+        if other is None:
+            continue
+        current_total = Decimal(section["total_exact"])
+        prior_total = Decimal(other["total_exact"])
+        if current_total > prior_total:
+            direction = "higher"
+        elif current_total < prior_total:
+            direction = "lower"
+        else:
+            direction = "unchanged"
+        rows.append({
+            "currency": section["currency"],
+            "direction": direction,
+            "current_total_display": section["total_display"],
+            "prior_total_display": other["total_display"],
+        })
+    if not rows:
+        return None
+    return {
+        "basis": "prior_complete_month",
+        "prior_label": f"{calendar.month_name[prior_start.month]} {prior_start.year}",
+        "sections": rows,
+    }
 
 
 def _non_spending_reason(nature: str, expense_shaped: bool) -> str:

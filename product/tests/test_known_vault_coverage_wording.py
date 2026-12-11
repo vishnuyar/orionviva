@@ -120,6 +120,6 @@ def test_known_coverage_preserves_mixed_dates_and_unavailable_standing():
     figure, = picture["figures"]
     qualifications = figure["proof_presentation"]["qualifications"]
     assert any("records of more than one date" in line for line in qualifications)
-    assert moment("proof_missing_evidence") in qualifications
+    assert moment("proof_missing_evidence") not in qualifications
     assert figure["as_of"] == TODAY
     assert figure["exact_value"] == "246.90"

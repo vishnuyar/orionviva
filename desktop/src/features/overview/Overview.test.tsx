@@ -65,8 +65,10 @@ describe("the picture on the overview", () => {
     const review = rendered.container.querySelector(".overview-review-summary");
     const accounts = rendered.getByRole("heading", { name: "Accounts" }).closest("section");
     const recent = rendered.getByRole("heading", { name: "Recent transactions" }).closest("section");
-    expect(hero?.nextElementSibling).toBe(spending);
-    expect(spending?.nextElementSibling).toBe(accounts);
+    const board = rendered.container.querySelector(".overview-board");
+    expect(hero?.nextElementSibling).toBe(board);
+    expect(board?.contains(spending ?? null)).toBe(true);
+    expect(board?.contains(accounts ?? null)).toBe(true);
     expect(review).toBeNull();
     expect(accounts?.compareDocumentPosition(recent!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(rendered.queryByRole("heading", { name: "Questions for you" })).not.toBeInTheDocument();
@@ -450,10 +452,10 @@ describe("the picture on the overview", () => {
     expect(rendered.getByText("Rent is due September 1.")).toBeInTheDocument();
     const hero = rendered.container.querySelector(".hero-grid");
     const review = rendered.container.querySelector(".overview-review-summary");
-    const upcoming = rendered.getByRole("heading", { name: "Coming up" }).closest("section");
+    const upcoming = rendered.getByRole("heading", { name: "Recurring & fees" }).closest("section");
     const accounting = rendered.getByRole("heading", { name: "Balance sheet" });
     expect(hero?.nextElementSibling).toBe(review);
-    expect(review?.nextElementSibling).toBe(upcoming);
+    expect(review?.nextElementSibling).toHaveClass("overview-board");
     expect(upcoming?.compareDocumentPosition(accounting)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 
     expect(rendered.getByText("A fee was observed.")).toBeInTheDocument();
