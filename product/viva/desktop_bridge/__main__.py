@@ -73,12 +73,18 @@ def _open_vault(payload: dict[str, Any]) -> tuple[Vault, bool]:
 
 
 def _open_demo_vault(payload: dict[str, Any]) -> tuple[Vault, bool]:
-    """Open or create the persistent sample vault from an empty payload."""
-    allowed = ()
+    """Open one installed sample vault. An empty payload is the five-year life."""
+    allowed = {"sample_version"}
     extra = set(payload).difference(allowed)
     if extra:
         raise ValueError("bridge.open_demo_vault does not accept fields: "
                          + ", ".join(sorted(extra)))
+    version = payload.get("sample_version", "")
+    if version not in ("", "five-year-life-v1", "starter-h1-2021-v1"):
+        raise ValueError("bridge.open_demo_vault does not accept fields: sample_version")
+    if version == "starter-h1-2021-v1":
+        from viva.sample.starter import open_ready
+        return open_ready()
     from viva.demo import open_demo_vault
 
     return open_demo_vault()
@@ -91,11 +97,15 @@ OPEN_OPERATIONS = {
 }
 
 
-def _sample_frame() -> dict[str, str]:
-    """Return the reviewed sample-frame copy."""
+def _sample_frame(payload: dict[str, Any] | None = None) -> dict[str, str]:
+    """Return the reviewed sample-frame copy for the pack that was opened."""
+    leave = _moment("sample_frame_leave")
+    if isinstance(payload, dict) and payload.get("sample_version") == "starter-h1-2021-v1":
+        from viva.sample.starter import FRAME
+        return {"title": FRAME["title"], "detail": FRAME["detail"], "leave": leave}
     return {"title": _moment("sample_frame"),
             "detail": _moment("sample_frame_detail"),
-            "leave": _moment("sample_frame_leave")}
+            "leave": leave}
 
 
 def _what_opened(made: bool, sample: bool) -> str:
@@ -300,7 +310,7 @@ class Sidecar:
                        "message": _moment(_what_opened(made, sample)),
                        "sample": sample,
                        # Supply the shipped sample-frame copy.
-                       **({"frame": _sample_frame()} if sample else {}),
+                       **({"frame": _sample_frame(payload)} if sample else {}),
                        "surfaces": sorted(_surface_names()),
                        "priority_reads": ["overview_accounts"]},
         })

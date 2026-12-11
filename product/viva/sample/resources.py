@@ -27,6 +27,9 @@ class SourcePack:
     documents: tuple
     readings: object
     source_event_count: int
+    version: str = VERSION
+    manifest_sha256: str = MANIFEST_SHA256
+    readings_sha256: str = READINGS_SHA256
     def original(self, document):
         data = self.root.joinpath(document['file']).read_bytes()
         if digest(data) != document['sha256']:

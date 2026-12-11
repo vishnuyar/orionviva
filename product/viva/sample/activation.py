@@ -105,9 +105,21 @@ def _status(base):
         'phase':phase,'message':message}
 
 
+def _choice(payload, label):
+    """The sample a caller named, or the five-year life when the caller named none."""
+    if not payload:
+        return VERSION
+    if (type(payload) is not dict or set(payload) != {'sample_version'}
+            or type(payload.get('sample_version')) is not str
+            or payload['sample_version'] not in {VERSION, 'starter-h1-2021-v1'}):
+        raise ValueError(f'sample {label} does not accept fields')
+    return payload['sample_version']
+
+
 def status(payload=None,*,base=None):
-    if payload:
-        raise ValueError('sample status does not accept fields')
+    if _choice(payload, 'status') == 'starter-h1-2021-v1':
+        from .starter import status as starter_status
+        return starter_status(base=base)
     with _lock:
         try:return _status(_base(base))
         except (ValueError,OSError):
@@ -139,8 +151,9 @@ def _prepare(base):
 
 
 def prepare(payload=None,*,base=None):
-    if payload:
-        raise ValueError('sample preparation does not accept fields')
+    if _choice(payload, 'preparation') == 'starter-h1-2021-v1':
+        from .starter import prepare as prepare_starter
+        return prepare_starter(base=base)
     root=_base(base);key=str(root)
     with _lock:
         current=_threads.get(key)
@@ -177,5 +190,6 @@ def open_ready(base=None):
 
 def reference_day(vault):
     import datetime
+    from .starter import REFERENCE_DAY as STARTER_DAY
     day=getattr(vault,'_sample_reference_day','')
-    return day if day==REFERENCE_DAY else datetime.date.today().isoformat()
+    return day if day in {REFERENCE_DAY, STARTER_DAY} else datetime.date.today().isoformat()
