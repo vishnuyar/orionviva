@@ -88,9 +88,11 @@ financial runtime, prompt or interface behavior.
 
 The historical v14 candidate used semantic selection v14, retry v12, semantic schema v11, `answer-program-schema-v3` and tools v25. Those prompts clarify contiguous source quotes and ordinary month/year periods; scenario date proofs retain complete role clauses. Schema v11 changes only 27 request-version labels from v13 to v14; earlier prompts and schemas remain immutable. Qualification005 admitted all 123 cases on their first attempts for its original frozen candidate. Its record remains immutable. The earlier source-inspection packaging repair preserved its 56 admitted raw sources and 13 admission contracts; that historical equality did not itself accept a new artifact. That net-worth and Overview change had a strict 60-source inventory and requires fresh exact-candidate qualification and complete host/sidecar binding. Qualification007 and qualification008 were not admitted. That v14 candidate had public model-free verification and matching rebuilt source/artifact evidence, but no paid qualification. Its formal browser acceptance was NOT READY: four passed, one failed, six incomplete and seventeen not verified. Retained-vault browser Witness, including the repaired Q06 retest, remains pending. Native packaging includes the exact authenticated new and reused numerical/source authority bytes. The normal authority digest is scoped to declared execution paths; whole-candidate binding remains separate.
 
-Current resources are `semantic-request-v21`, `semantic-request-retry-v19`,
-`semantic-request-schema-v19` and `answer-program-schema-v7`, with `tools-v29`
-and `pack-v62`. Qualification037 and qualification039 were NOT_ADMITTED.
+Current resources are `semantic-request-v22`, `semantic-request-retry-v19`,
+`semantic-request-schema-v20` and `answer-program-schema-v7`, with `tools-v29`
+and `pack-v62`. `semantic-request-v21` and `semantic-request-schema-v19` were
+the previous selection prompt and schema; v22 offers account inventory for a
+question that asks for each account balance and each amount owed. Qualification037 and qualification039 were NOT_ADMITTED.
 Qualification and browser Witness results apply only to their recorded exact
 candidate. Earlier first-39-document browser smoke evidence does not qualify
 these changed resources or establish completion of the 794-document,
