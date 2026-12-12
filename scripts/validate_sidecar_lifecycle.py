@@ -70,13 +70,24 @@ class Session:
     """Bound each reply and shut down only the subprocess this session owns."""
     def __init__(self, executable: Path, home: Path, timeout: float = 90, *, environment=None):
         self.timeout = timeout
+        self.executable = executable
         self.frames: queue.Queue = queue.Queue(maxsize=32)
         self.reader_error = None
         self.number = 0
-        self.process = subprocess.Popen(
-            [str(executable)], cwd=home, env=isolated_environment(home) if environment is None else environment,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            text=True, encoding="utf-8")
+        # A pipe for stderr deadlocks once the child fills the buffer, because
+        # nothing reads it while this session is blocked on stdout. A file
+        # does not have that bound.
+        descriptor, name = tempfile.mkstemp(prefix="orionviva-sidecar-stderr-")
+        self._stderr_path = Path(name)
+        self._stderr_handle = os.fdopen(descriptor, "wb", buffering=0)
+        try:
+            self.process = subprocess.Popen(
+                [str(executable)], cwd=home, env=isolated_environment(home) if environment is None else environment,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self._stderr_handle,
+                text=True, encoding="utf-8")
+        except Exception:
+            self._release_stderr()
+            raise
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
 
@@ -127,7 +138,10 @@ class Session:
             writer.join(timeout=1)
             raise RuntimeError(f"timed out writing {operation}")
         writer.join(timeout=1)
-        if errors: raise RuntimeError(f'sidecar stopped accepting {operation}') from errors[0]
+        if errors:
+            self._settle_process()
+            raise RuntimeError(
+                f"sidecar stopped accepting {operation}\n{self._crash_detail()}") from errors[0]
         while True:
             remaining = expires-time.monotonic()
             if remaining <= 0:
@@ -139,7 +153,9 @@ class Session:
             except queue.Empty:
                 raise RuntimeError(f"timed out during {operation}") from None
             if line is None:
-                raise RuntimeError(f"sidecar stopped answering during {operation}")
+                self._settle_process()
+                raise RuntimeError(
+                    f"sidecar stopped answering during {operation}\n{self._crash_detail()}")
             def closed(pairs):
                 value = {}
                 for key, item in pairs:
@@ -181,7 +197,95 @@ class Session:
                                f"{frame['error'].get('code', 'no-code')}")
         return frame['result']
 
+    def _release_stderr(self) -> None:
+        handle = getattr(self, "_stderr_handle", None)
+        if handle is not None and not handle.closed:
+            try:
+                handle.close()
+            except OSError:
+                pass
+        path = getattr(self, "_stderr_path", None)
+        if path is not None:
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    def _settle_process(self) -> None:
+        if self.process.poll() is not None:
+            return
+        try:
+            self.process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+
+    def _captured_stderr(self) -> str:
+        handle = getattr(self, "_stderr_handle", None)
+        if handle is not None and not handle.closed:
+            try:
+                handle.flush()
+            except OSError:
+                pass
+        path = getattr(self, "_stderr_path", None)
+        if path is None or not path.is_file():
+            return ""
+        try:
+            data = path.read_bytes()
+        except OSError:
+            return ""
+        text = data.decode("utf-8", "replace").strip()
+        limit = 12_000
+        if len(text) <= limit:
+            return text
+        return f"(stderr truncated to the last {limit} characters)\n{text[-limit:]}"
+
+    def _process_status(self) -> str:
+        code = self.process.returncode
+        if code is None:
+            poll = getattr(self.process, "poll", None)
+            if poll is not None:
+                code = poll()
+        if code is None:
+            return "still running"
+        if code < 0:
+            return f"signal {-code}"
+        return f"exit code {code}"
+
+    def _macos_binary_notes(self) -> str:
+        """Best-effort ``file`` and ``codesign`` output for a macOS crash."""
+        if sys.platform != "darwin":
+            return ""
+        executable = getattr(self, "executable", None)
+        if executable is None:
+            return ""
+        lines = ["macOS binary:"]
+        for command in (
+            ["/usr/bin/file", str(executable)],
+            ["/usr/bin/codesign", "-dv", "--verbose=2", str(executable)],
+        ):
+            try:
+                result = subprocess.run(
+                    command, capture_output=True, text=True, timeout=15, check=False)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                lines.append(f"{' '.join(command)} failed: {error}")
+                continue
+            detail = "\n".join(
+                part.strip() for part in (result.stdout, result.stderr) if part and part.strip())
+            if len(detail) > 4_000:
+                detail = detail[-4_000:]
+            lines.append(
+                f"{' '.join(command)} (exit {result.returncode})\n{detail or '(no output)'}")
+        return "\n".join(lines)
+
+    def _crash_detail(self) -> str:
+        parts = [self._process_status(), "stderr:", self._captured_stderr() or "(empty)"]
+        notes = self._macos_binary_notes()
+        if notes:
+            parts.append(notes)
+        return "\n".join(parts)
+
     def close(self):
+        detail = ""
         try:
             self.process.stdin.close()
             self.process.wait(timeout=20)
@@ -191,8 +295,11 @@ class Session:
         finally:
             self.process.stdout.close()
             self.reader.join(timeout=1)
+            if self.process.returncode != 0:
+                detail = self._crash_detail()
+            self._release_stderr()
         if self.process.returncode != 0:
-            raise RuntimeError("sidecar did not exit cleanly")
+            raise RuntimeError(f"sidecar did not exit cleanly\n{detail}")
 
 
 def prepared_sample_unbuilt() -> bool:

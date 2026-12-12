@@ -564,6 +564,72 @@ def test_duplicate_frame_fields_are_rejected():
     with pytest.raises(RuntimeError,match='duplicate'):session.ask('bridge.handshake')
 
 
+def _replace_launch(monkeypatch, code):
+    import subprocess
+    import sys
+    original = subprocess.Popen
+
+    def launch(command, **kwargs):
+        # file and codesign are diagnostics. Only the sidecar launch is a stand-in.
+        program = Path(command[0]).name if command else ""
+        if program in {"file", "codesign"}:
+            return original(command, **kwargs)
+        return original([sys.executable, "-c", code], **kwargs)
+
+    monkeypatch.setattr(lifecycle.subprocess, "Popen", launch)
+
+
+def test_large_stderr_cannot_deadlock_the_handshake(tmp_path, monkeypatch):
+    frame = '{"protocol":"2.1","request_id":"lifecycle-1","ok":true,"result":{}}\\n'
+    _replace_launch(monkeypatch, (
+        "import sys\n"
+        "sys.stderr.write('x' * 262144)\n"
+        f"sys.stdout.write('{frame}')\n"
+        "sys.stdout.flush()\n"
+        "sys.stdin.readline()\n"
+    ))
+    session = lifecycle.Session(tmp_path / "synthetic", tmp_path, timeout=3)
+    try:
+        assert session.ask("bridge.handshake") == {}
+    finally:
+        session.close()
+    assert not session._stderr_path.exists()
+
+
+def test_sidecar_crash_reports_exit_code_stderr_and_macos_binary(tmp_path, monkeypatch):
+    executable = tmp_path / "synthetic"
+    executable.write_bytes(b"synthetic sidecar bytes")
+    monkeypatch.setattr(lifecycle.sys, "platform", "darwin")
+    _replace_launch(
+        monkeypatch,
+        "import sys; sys.stderr.write('synthetic sidecar boom\\n'); raise SystemExit(7)\n")
+    session = lifecycle.Session(executable, tmp_path, timeout=3)
+    try:
+        with pytest.raises(RuntimeError, match="synthetic sidecar boom") as caught:
+            session.ask("bridge.handshake")
+        message = str(caught.value)
+        assert "exit code 7" in message
+        assert "/usr/bin/file" in message
+        assert "/usr/bin/codesign -dv --verbose=2" in message
+    finally:
+        with pytest.raises(RuntimeError, match="exit code 7") as closed:
+            session.close()
+    assert "synthetic sidecar boom" in str(closed.value)
+    assert "/usr/bin/codesign -dv --verbose=2" in str(closed.value)
+    assert not session._stderr_path.exists()
+
+
+def test_sidecar_signal_is_named_when_it_stops_answering(tmp_path, monkeypatch):
+    _replace_launch(monkeypatch, "import os, signal; os.kill(os.getpid(), signal.SIGKILL)")
+    session = lifecycle.Session(tmp_path / "synthetic", tmp_path, timeout=3)
+    try:
+        with pytest.raises(RuntimeError, match="signal 9"):
+            session.ask("bridge.handshake")
+    finally:
+        with pytest.raises(RuntimeError, match="signal 9"):
+            session.close()
+
+
 def test_canonical_snapshot_rejects_a_linked_raw_root(tmp_path):
     root=tmp_path/'vault';root.mkdir()
     (root/'events.jsonl').write_bytes(b'synthetic canonical ledger')

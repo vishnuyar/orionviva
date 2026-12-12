@@ -242,6 +242,83 @@ def test_sidecar_launcher_uses_path_python_when_clean_target_has_no_venv(tmp_pat
     assert "missing PyInstaller spec" in result.stderr
 
 
+def test_macos_sidecar_build_refuses_a_dynamic_openssl(monkeypatch, tmp_path):
+    import scripts.build_desktop_sidecar as build
+
+    extension = tmp_path / "_rust.abi3.so"
+    extension.write_bytes(b"synthetic")
+    monkeypatch.setattr(build.sys, "platform", "darwin")
+    monkeypatch.setattr(build, "cryptography_extension", lambda: extension)
+
+    def fake_run(command, **kwargs):
+        assert command[:2] == ["otool", "-L"]
+        return subprocess.CompletedProcess(
+            command, 0,
+            stdout=(
+                f"{extension}:\n"
+                "\t/usr/local/opt/openssl@3/lib/libssl.3.dylib "
+                "(compatibility version 3.0.0)\n"
+                "\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n"
+            ),
+            stderr="")
+
+    monkeypatch.setattr(build.subprocess, "run", fake_run)
+    with pytest.raises(SystemExit, match="libssl"):
+        build.assert_macos_cryptography_is_static()
+
+
+def test_macos_sidecar_build_accepts_static_openssl(monkeypatch, tmp_path):
+    import scripts.build_desktop_sidecar as build
+
+    extension = tmp_path / "_rust.abi3.so"
+    extension.write_bytes(b"synthetic")
+    monkeypatch.setattr(build.sys, "platform", "darwin")
+    monkeypatch.setattr(build, "cryptography_extension", lambda: extension)
+
+    def fake_run(command, **kwargs):
+        return subprocess.CompletedProcess(
+            command, 0,
+            stdout=f"{extension}:\n\t/usr/lib/libSystem.B.dylib\n",
+            stderr="")
+
+    monkeypatch.setattr(build.subprocess, "run", fake_run)
+    build.assert_macos_cryptography_is_static()
+
+
+def test_non_macos_sidecar_build_does_not_inspect_openssl(monkeypatch):
+    import scripts.build_desktop_sidecar as build
+
+    monkeypatch.setattr(build.sys, "platform", "linux")
+
+    def explode(*args, **kwargs):
+        raise AssertionError("otool should not run off macOS")
+
+    monkeypatch.setattr(build.subprocess, "run", explode)
+    build.assert_macos_cryptography_is_static()
+
+
+def test_intel_macos_release_links_cryptography_statically_before_sync():
+    import yaml
+
+    workflow = yaml.safe_load(RELEASE_WORKFLOW.read_text())
+    steps = workflow["jobs"]["package"]["steps"]
+    syncs = [index for index, step in enumerate(steps)
+             if step.get("run", "").strip() == "uv sync --frozen --no-dev --python python"]
+    assert len(syncs) == 1
+    link = next(step for step in steps
+                if step.get("name") == "Link cryptography statically on macOS Intel")
+    assert link.get("if") == "matrix.target == 'x86_64-apple-darwin'"
+    assert steps.index(link) < syncs[0]
+    run = link["run"]
+    assert "brew --prefix openssl@3" in run
+    assert "OPENSSL_STATIC=1" in run
+    assert 'echo "OPENSSL_DIR=${openssl_prefix}"' in run
+    assert "uv cache clean cryptography" in run
+    assert "GITHUB_ENV" in run
+    body = SIDECAR_SCRIPT.read_text().split("def main", 1)[1]
+    assert "assert_macos_cryptography_is_static()" in body
+
+
 def test_sidecar_build_uses_a_run_owned_pyinstaller_cache():
     source = SIDECAR_SCRIPT.read_text()
 
