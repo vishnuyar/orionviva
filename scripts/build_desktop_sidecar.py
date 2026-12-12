@@ -23,6 +23,77 @@ def fail(message: str) -> "NoReturn":
     raise SystemExit(f"sidecar build: {message}")
 
 
+def cryptography_extension() -> Path:
+    import cryptography.hazmat.bindings._rust as rust_binding
+    return Path(rust_binding.__file__)
+
+
+def linked_openssl_libraries(extension: Path) -> list[str]:
+    """Return dynamic OpenSSL entries reported by ``otool -L``."""
+    try:
+        listed = subprocess.run(
+            ["otool", "-L", str(extension)],
+            capture_output=True, text=True, check=False)
+    except OSError as error:
+        fail(f"otool could not read {extension.name}: {error}")
+    if listed.returncode != 0:
+        detail = (listed.stderr or listed.stdout or "").strip()
+        fail(f"otool could not read {extension.name}: {detail or 'no output'}")
+    return [
+        line.strip() for line in listed.stdout.splitlines()
+        if "libssl" in line or "libcrypto" in line
+    ]
+
+
+def assert_macos_cryptography_is_static() -> None:
+    """Refuse a freeze that loads OpenSSL from outside the sidecar.
+
+    Official macOS wheels statically link OpenSSL. There is no x86_64 wheel,
+    so a source build that finds Homebrew links ``libssl`` dynamically.
+    PyInstaller then resolves a different ``libssl``, and the sidecar dies
+    on import.
+    """
+    if sys.platform != "darwin":
+        return
+    linked = linked_openssl_libraries(cryptography_extension())
+    if not linked:
+        return
+    fail(
+        "cryptography is dynamically linked to OpenSSL ("
+        + "; ".join(linked)
+        + "). Rebuild it with OPENSSL_STATIC=1 and OPENSSL_DIR set to the "
+        "openssl prefix before freezing the sidecar."
+    )
+
+
+def require_sample_closure() -> None:
+    """Stop when a present sample closure does not match its pin.
+
+    The closure is produced by scripts/build_sample_snapshot.py and is not in
+    git. Its pin stays "unbuilt" until that tool has run. Absence of that
+    unbuilt closure is not an incompatible artifact: there is nothing to ship
+    stale. A present closure that fails the pin, the member receipts, or the
+    source digest still stops the build.
+    """
+    sys.path[:0] = [str(PRODUCT), str(ROOT/'core'), str(ROOT/'merchant')]
+    from importlib.resources import files
+    from viva.sample.instances import SampleBuildError
+    from viva.sample.resources import SNAPSHOT_MANIFEST_SHA256, VERSION
+    from viva.sample.snapshot import _metadata
+    closure = files('viva').joinpath('sample_snapshots', VERSION)
+    try:
+        _metadata(closure)
+    except SampleBuildError as error:
+        absent = (not closure.joinpath('snapshot.json').is_file()
+                  and not closure.joinpath('vault.zip').is_file())
+        if (str(error) == 'prepared sample resource closure is missing'
+                and absent and SNAPSHOT_MANIFEST_SHA256 == 'unbuilt'):
+            print('sidecar build: prepared sample is unbuilt; packaging without '
+                  f'sample_snapshots/{VERSION}', flush=True)
+        else:
+            raise
+
+
 def build_revision() -> str:
     """Name the exact source state embedded in this packaged executable."""
     found = subprocess.run(
@@ -66,28 +137,7 @@ def main() -> int:
             fail("rustc did not report a host target triple")
 
     # A source change cannot silently ship an artifact built by different code.
-    # The closure is produced by scripts/build_sample_snapshot.py and is not in
-    # git. Its pin stays "unbuilt" until that tool has run. Absence of that
-    # unbuilt closure is not an incompatible artifact: there is nothing to ship
-    # stale. A present closure that fails the pin, the member receipts, or the
-    # source digest still stops the build.
-    sys.path[:0] = [str(PRODUCT), str(ROOT/'core'), str(ROOT/'merchant')]
-    from importlib.resources import files
-    from viva.sample.instances import SampleBuildError
-    from viva.sample.resources import SNAPSHOT_MANIFEST_SHA256, VERSION
-    from viva.sample.snapshot import _metadata
-    closure = files('viva').joinpath('sample_snapshots', VERSION)
-    try:
-        _metadata(closure)
-    except SampleBuildError as error:
-        absent = (not closure.joinpath('snapshot.json').is_file()
-                  and not closure.joinpath('vault.zip').is_file())
-        if (str(error) == 'prepared sample resource closure is missing'
-                and absent and SNAPSHOT_MANIFEST_SHA256 == 'unbuilt'):
-            print('sidecar build: prepared sample is unbuilt; packaging without '
-                  f'sample_snapshots/{VERSION}', flush=True)
-        else:
-            raise
+    require_sample_closure()
 
     pyinstaller = [sys.executable, "-m", "PyInstaller"]
     check = subprocess.run(
@@ -98,6 +148,7 @@ def main() -> int:
             f"PyInstaller is unavailable for {sys.executable}; "
             "install product/requirements-sidecar-build.txt"
         )
+    assert_macos_cryptography_is_static()
 
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)

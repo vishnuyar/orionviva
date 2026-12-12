@@ -522,6 +522,92 @@ def test_release_workflow_publishes_a_draft_with_checksums_and_honest_signing():
     assert not package.get("continue-on-error")
 
 
+def _notarization_step(workflow):
+    steps = workflow["jobs"]["package"]["steps"]
+    return next(step for step in steps
+                if step.get("name") == "Pass Apple notarization credentials only when they are set")
+
+
+def _run_notarization_step(tmp_path, values):
+    import os
+    import subprocess
+    import yaml
+
+    workflow = yaml.safe_load((WORKFLOWS / "release-desktop.yml").read_text())
+    step = _notarization_step(workflow)
+    env_file = tmp_path / "github-env"
+    environment = os.environ.copy()
+    environment["GITHUB_ENV"] = str(env_file)
+    environment.update(values)
+    result = subprocess.run(
+        ["bash", "-e", "-c", step["run"]],
+        env=environment, capture_output=True, text=True, check=False)
+    recorded = env_file.read_text() if env_file.is_file() else ""
+    return result, recorded
+
+
+def test_bundle_steps_do_not_receive_blank_apple_notarization_variables():
+    import yaml
+
+    workflow = yaml.safe_load((WORKFLOWS / "release-desktop.yml").read_text())
+    steps = workflow["jobs"]["package"]["steps"]
+    actions = [step for step in steps
+               if str(step.get("uses", "")).startswith("tauri-apps/tauri-action@")]
+    assert len(actions) == 2
+    export = _notarization_step(workflow)
+    assert export.get("if") == "matrix.platform == 'macos'"
+    assert steps.index(export) < min(steps.index(action) for action in actions)
+    for action in actions:
+        env = action.get("env") or {}
+        for name in ("APPLE_ID", "APPLE_PASSWORD", "APPLE_TEAM_ID"):
+            assert name not in env
+        assert "TAURI_SIGNING_PRIVATE_KEY" in env
+
+
+def test_blank_apple_credentials_are_not_exported_for_notarization(tmp_path):
+    result, recorded = _run_notarization_step(tmp_path, {
+        "APPLE_ID": "",
+        "APPLE_PASSWORD": "",
+        "APPLE_TEAM_ID": "",
+    })
+    assert result.returncode == 0, result.stderr
+    assert recorded == ""
+    assert "will not notarize" in result.stdout
+
+    whitespace, recorded = _run_notarization_step(tmp_path, {
+        "APPLE_ID": "  ",
+        "APPLE_PASSWORD": "\n",
+        "APPLE_TEAM_ID": " \t ",
+    })
+    assert whitespace.returncode == 0, whitespace.stderr
+    assert recorded == ""
+
+
+def test_configured_apple_credentials_are_exported_for_notarization(tmp_path):
+    result, recorded = _run_notarization_step(tmp_path, {
+        "APPLE_ID": "person@example.com",
+        "APPLE_PASSWORD": "abcd-efgh-ijkl-mnop",
+        "APPLE_TEAM_ID": "ABCDE12345",
+    })
+    assert result.returncode == 0, result.stderr
+    assert "will notarize" in result.stdout
+    for value in ("person@example.com", "abcd-efgh-ijkl-mnop", "ABCDE12345"):
+        assert value in recorded
+    for name in ("APPLE_ID", "APPLE_PASSWORD", "APPLE_TEAM_ID"):
+        assert f"{name}<<" in recorded
+
+
+def test_partial_apple_credentials_are_refused(tmp_path):
+    result, recorded = _run_notarization_step(tmp_path, {
+        "APPLE_ID": "person@example.com",
+        "APPLE_PASSWORD": "abcd-efgh-ijkl-mnop",
+        "APPLE_TEAM_ID": "   ",
+    })
+    assert result.returncode != 0
+    assert recorded == ""
+    assert "partly set" in result.stdout
+
+
 def test_manual_quality_workflow_is_not_a_signing_release():
     import yaml
 

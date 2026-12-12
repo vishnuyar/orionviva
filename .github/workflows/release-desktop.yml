@@ -115,6 +115,22 @@ jobs:
           workspaces: desktop/src-tauri
       - name: Install uv
         run: python -m pip install --disable-pip-version-check "uv==0.9.17"
+      # cryptography publishes no macOS x86_64 wheel, so this target builds it
+      # from source. That build links Homebrew OpenSSL dynamically, and
+      # PyInstaller then loads a different libssl. The frozen sidecar dies on
+      # import. Static linkage matches the official wheels. uv's built-wheel
+      # cache is not keyed by these variables, so drop any earlier build first.
+      - name: Link cryptography statically on macOS Intel
+        if: matrix.target == 'x86_64-apple-darwin'
+        run: |
+          openssl_prefix="$(brew --prefix openssl@3)"
+          test -n "$openssl_prefix"
+          test -d "$openssl_prefix"
+          {
+            echo "OPENSSL_STATIC=1"
+            echo "OPENSSL_DIR=${openssl_prefix}"
+          } >> "$GITHUB_ENV"
+          uv cache clean cryptography
       - name: Install the workspace
         env:
           UV_PYTHON_DOWNLOADS: never
@@ -263,6 +279,46 @@ jobs:
       # GITHUB_ENV only after a real certificate is imported. An empty identity
       # would be a fake signature, so the unsigned path leaves the variable unset
       # and the generated config uses the ad-hoc identity instead.
+      # APPLE_ID, APPLE_PASSWORD, and APPLE_TEAM_ID are the same kind of trap.
+      # An empty GitHub secret is exported as "", and Tauri treats that as a
+      # notarization request. Pass them only when all three are non-empty.
+      - name: Pass Apple notarization credentials only when they are set
+        if: matrix.platform == 'macos'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          trimmed() {
+            local value="$1"
+            value="${value#"${value%%[![:space:]]*}"}"
+            value="${value%"${value##*[![:space:]]}"}"
+            printf '%s' "$value"
+          }
+          write_secret() {
+            local name="$1"
+            local value="$2"
+            local marker="ORIONVIVA_${name}_${RANDOM}_$$"
+            {
+              printf '%s<<%s\n' "$name" "$marker"
+              printf '%s\n' "$value"
+              printf '%s\n' "$marker"
+            } >> "$GITHUB_ENV"
+          }
+          apple_id="$(trimmed "$APPLE_ID")"
+          apple_password="$(trimmed "$APPLE_PASSWORD")"
+          apple_team_id="$(trimmed "$APPLE_TEAM_ID")"
+          if [ -n "$apple_id" ] && [ -n "$apple_password" ] && [ -n "$apple_team_id" ]; then
+            write_secret APPLE_ID "$apple_id"
+            write_secret APPLE_PASSWORD "$apple_password"
+            write_secret APPLE_TEAM_ID "$apple_team_id"
+            echo "Apple notarization credentials are set. Tauri will notarize this build."
+          elif [ -z "$apple_id" ] && [ -z "$apple_password" ] && [ -z "$apple_team_id" ]; then
+            echo "Apple notarization credentials are not set. Tauri will not notarize this ad-hoc build."
+          else
+            echo "Apple notarization credentials are only partly set. Refusing to pass a blank value to Tauri."
+            exit 1
+          fi
       - name: Build bundles and attach them to the draft release
         if: needs.prepare.outputs.dry_run != 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
@@ -270,9 +326,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           projectPath: desktop
           tagName: ${{ needs.prepare.outputs.tag }}
@@ -294,9 +347,6 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           projectPath: desktop
           uploadUpdaterJson: false
