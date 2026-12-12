@@ -79,8 +79,12 @@ jobs:
     needs: prepare
     environment: native-release
     # release-targets.json is the source of truth for this matrix.
-    # Runners match the Quality desktop jobs: macos-latest, windows-latest,
-    # and ubuntu-22.04. Intel macOS is cross-built on macos-latest.
+    # Linux and Windows use the Quality desktop runners. Apple Silicon uses
+    # macos-latest. Intel macOS uses macos-15-intel. The sidecar is a
+    # PyInstaller freeze of the host interpreter, so an arm64 runner would
+    # stage an arm64 binary under the x86_64 triple. rustup adds
+    # matrix.target through the toolchain step; that does not cross-compile
+    # the sidecar.
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
@@ -144,6 +148,34 @@ jobs:
           ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT: ${{ vars.ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT }}
           ORIONVIVA_WINDOWS_TIMESTAMP_URL: ${{ vars.ORIONVIVA_WINDOWS_TIMESTAMP_URL }}
         run: uv run --no-sync python scripts/prepare_native_release.py --target "${{ matrix.target }}" --posture-output signing-posture.json --github-output
+      # PyInstaller records the architecture of the Python that runs it.
+      # matrix.target only renames the file. On macOS that name has to match
+      # uname, or the later "run the sidecar" step executes the wrong binary
+      # and still passes.
+      - name: Require the macOS runner architecture to match the target
+        if: matrix.platform == 'macos'
+        env:
+          RELEASE_TARGET: ${{ matrix.target }}
+        run: |
+          host="$(uname -m)"
+          case "$RELEASE_TARGET" in
+            x86_64-apple-darwin)
+              if [ "$host" != "x86_64" ]; then
+                echo "x86_64-apple-darwin is running on ${host}. The sidecar is frozen from the host Python, so this runner would stage the wrong architecture."
+                exit 1
+              fi
+              ;;
+            aarch64-apple-darwin)
+              if [ "$host" != "arm64" ] && [ "$host" != "aarch64" ]; then
+                echo "aarch64-apple-darwin is running on ${host}."
+                exit 1
+              fi
+              ;;
+            *)
+              echo "Unexpected macOS release target: ${RELEASE_TARGET} (host ${host})."
+              exit 1
+              ;;
+          esac
       - name: Build target-native sidecar
         run: uv run --no-sync python scripts/build_desktop_sidecar.py --output-dir desktop/src-tauri/binaries --target "${{ matrix.target }}"
       - name: Validate staged sidecar
@@ -180,6 +212,12 @@ jobs:
           path: sidecar-lifecycle.json
           if-no-files-found: error
 
+      # tauri::generate_context!() reads frontendDist at compile time.
+      # desktop/dist is gitignored, and npm ci does not create it. The Tauri
+      # bundle step runs beforeBuildCommand later; cargo test does not.
+      - name: Build the desktop frontend
+        working-directory: desktop
+        run: npm run build
       - name: Test target-native host
         run: cargo test --locked --manifest-path desktop/src-tauri/Cargo.toml --target "${{ matrix.target }}"
 

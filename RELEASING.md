@@ -23,10 +23,11 @@ nothing to download.
    versions, the target matrix, tag shape when supplied, and the deliberate
    absence of a half-configured updater.
 4. Review `desktop/src-tauri/release-targets.json`. It is the source of truth for
-   supported runners, Rust targets, and bundle formats. The runners are the
-   same ones the Quality desktop jobs already use: `macos-latest`,
-   `windows-latest`, and `ubuntu-22.04`. Intel macOS
-   (`x86_64-apple-darwin`) is cross-built on `macos-latest`.
+   supported runners, Rust targets, and bundle formats. Linux uses
+   `ubuntu-22.04` and Windows uses `windows-latest`, the same runners as the
+   Quality desktop jobs. Apple Silicon uses `macos-latest`. Intel macOS
+   (`x86_64-apple-darwin`) uses `macos-15-intel`, because the sidecar is
+   frozen from the host Python.
 5. Confirm that no generated sidecar, release override, installer, signing
    certificate, key, posture file, or local vault is staged for commit.
 
