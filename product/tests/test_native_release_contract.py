@@ -423,6 +423,30 @@ def test_release_targets_use_the_quality_desktop_runners():
     assert {"linux", "macos", "windows"} == {entry["platform"] for entry in manifest["include"]}
 
 
+def test_release_python_steps_run_the_prepared_venv_without_resync():
+    """Bare `python` is the setup-python interpreter, which has no PyInstaller.
+
+    The release sync is `--no-dev`. PyInstaller is installed into `.venv`
+    afterwards, and the dev group is a default group, so a later `uv run`
+    without `--no-sync` would change that environment before the sidecar build.
+    """
+    import yaml
+
+    workflow = yaml.safe_load((WORKFLOWS / "release-desktop.yml").read_text())
+    for job_name, job in workflow["jobs"].items():
+        runs = [step.get("run", "") for step in job.get("steps", [])
+                if isinstance(step.get("run"), str)]
+        script_runs = [run for run in runs if "scripts/" in run]
+        assert script_runs, job_name
+        for run in script_runs:
+            assert "uv run --no-sync python " in run, (
+                f"{job_name} runs a repository script outside .venv:\n{run}"
+            )
+            assert not run.lstrip().startswith("python "), job_name
+        assert any("uv sync --frozen --no-dev --python python" == run.strip()
+                   for run in runs), job_name
+
+
 def test_release_workflow_publishes_a_draft_with_checksums_and_honest_signing():
     import yaml
 

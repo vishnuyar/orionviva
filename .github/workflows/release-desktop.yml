@@ -41,12 +41,21 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Install uv
+        run: python -m pip install --disable-pip-version-check "uv==0.9.17"
+      - name: Install the workspace
+        env:
+          UV_PYTHON_DOWNLOADS: never
+        run: uv sync --frozen --no-dev --python python
+      - name: Install the hash-locked SQLCipher wheel
+        run: |
+          uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes --no-deps -r product/requirements-sqlcipher-wheels.txt
       - name: Validate release metadata
         id: meta
         env:
           ORIONVIVA_RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || (github.ref_type == 'tag' && github.ref_name || '') }}
           ORIONVIVA_RELEASE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && 'true' || 'false' }}
-        run: python scripts/prepare_native_release.py --metadata-only --github-output
+        run: uv run --no-sync python scripts/prepare_native_release.py --metadata-only --github-output
       - name: Require the release tag to already point at this commit
         if: steps.meta.outputs.dry_run != 'true'
         env:
@@ -111,6 +120,9 @@ jobs:
           uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes --no-deps -r product/requirements-sqlcipher-wheels.txt
       - name: Install sidecar build dependencies
         run: uv pip install --python .venv -r product/requirements-sidecar-build.txt
+      # Later Python steps use `uv run --no-sync` so they run this .venv.
+      # A sync installs the dev group, which is a default group, and replaces
+      # the PyInstaller hooks package installed above.
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm ci
@@ -131,9 +143,9 @@ jobs:
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
           ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT: ${{ vars.ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT }}
           ORIONVIVA_WINDOWS_TIMESTAMP_URL: ${{ vars.ORIONVIVA_WINDOWS_TIMESTAMP_URL }}
-        run: python scripts/prepare_native_release.py --target "${{ matrix.target }}" --posture-output signing-posture.json --github-output
+        run: uv run --no-sync python scripts/prepare_native_release.py --target "${{ matrix.target }}" --posture-output signing-posture.json --github-output
       - name: Build target-native sidecar
-        run: python scripts/build_desktop_sidecar.py --output-dir desktop/src-tauri/binaries --target "${{ matrix.target }}"
+        run: uv run --no-sync python scripts/build_desktop_sidecar.py --output-dir desktop/src-tauri/binaries --target "${{ matrix.target }}"
       - name: Validate staged sidecar
         env:
           ORIONVIVA_RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
@@ -150,17 +162,17 @@ jobs:
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
           ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT: ${{ vars.ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT }}
           ORIONVIVA_WINDOWS_TIMESTAMP_URL: ${{ vars.ORIONVIVA_WINDOWS_TIMESTAMP_URL }}
-        run: python scripts/prepare_native_release.py --target "${{ matrix.target }}" --check-sidecar
+        run: uv run --no-sync python scripts/prepare_native_release.py --target "${{ matrix.target }}" --check-sidecar
 
       # The artifact, run. Everything above this checks the tree; this starts
       # the executable that will be bundled, opens the sample vault through it
       # and reads every surface. It runs before bundling, so a build that
       # cannot answer a frame is never uploaded.
       - name: Validate the packaged sidecar by running it
-        run: python scripts/validate_packaged_artifact.py --target "${{ matrix.target }}"
+        run: uv run --no-sync python scripts/validate_packaged_artifact.py --target "${{ matrix.target }}"
 
       - name: Check packaged-sidecar restart and vault preservation
-        run: python scripts/validate_sidecar_lifecycle.py --target "${{ matrix.target }}" --output sidecar-lifecycle.json
+        run: uv run --no-sync python scripts/validate_sidecar_lifecycle.py --target "${{ matrix.target }}" --output sidecar-lifecycle.json
       - name: Preserve scoped sidecar lifecycle evidence
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -256,7 +268,7 @@ jobs:
           args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.generated.json
       - name: Hash installer files
         run: |
-          python scripts/release_checksums.py \
+          uv run --no-sync python scripts/release_checksums.py \
             --bundle-dir "desktop/src-tauri/target/${{ matrix.target }}/release/bundle" \
             --copy-to release-installers \
             --output "checksums-${{ matrix.target }}.txt"
@@ -289,6 +301,15 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+      - name: Install uv
+        run: python -m pip install --disable-pip-version-check "uv==0.9.17"
+      - name: Install the workspace
+        env:
+          UV_PYTHON_DOWNLOADS: never
+        run: uv sync --frozen --no-dev --python python
+      - name: Install the hash-locked SQLCipher wheel
+        run: |
+          uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes --no-deps -r product/requirements-sqlcipher-wheels.txt
       - name: Download signing postures
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -302,7 +323,7 @@ jobs:
           path: checksum-fragments
       - name: Merge dry-run checksums
         if: needs.prepare.outputs.dry_run == 'true'
-        run: python scripts/release_checksums.py --fragments checksum-fragments --output SHA256SUMS.txt
+        run: uv run --no-sync python scripts/release_checksums.py --fragments checksum-fragments --output SHA256SUMS.txt
       - name: Hash the draft release assets
         if: needs.prepare.outputs.dry_run != 'true'
         env:
@@ -322,12 +343,12 @@ jobs:
             echo "The draft contains latest.json. This application has no update channel."
             exit 1
           fi
-          python scripts/release_checksums.py --directory release-assets --output SHA256SUMS.txt
+          uv run --no-sync python scripts/release_checksums.py --directory release-assets --output SHA256SUMS.txt
       - name: Write release notes
         env:
           ORIONVIVA_RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           ORIONVIVA_RELEASE_DRY_RUN: ${{ needs.prepare.outputs.dry_run }}
-        run: python scripts/prepare_native_release.py --release-notes notes.md --posture-dir postures
+        run: uv run --no-sync python scripts/prepare_native_release.py --release-notes notes.md --posture-dir postures
       - name: Preserve the checksum manifest and notes
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
