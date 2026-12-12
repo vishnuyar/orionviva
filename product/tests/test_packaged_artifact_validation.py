@@ -67,6 +67,7 @@ def _spending() -> dict:
                      "gaps": [], "unsupported_accounts": [],
                      "included_count": 1, "excluded_count": 0},
         "exclusions": [], "notes": ["Currencies remain separate."],
+        "comparison": None,
     }
 
 
