@@ -178,9 +178,20 @@ def _assert_native_test_gates(workflows):
         release, package,
         'cargo test --locked --manifest-path desktop/src-tauri/Cargo.toml --target "${{ matrix.target }}"')
     steps = package["steps"]
+    frontend = [
+        index for index, step in enumerate(steps)
+        if step.get("working-directory") == "desktop"
+        and step.get("run", "").strip() == "npm run build"
+    ]
+    assert len(frontend) == 1, (
+        "cargo test compiles tauri::generate_context!(), which requires "
+        "desktop/dist; npm ci does not create it"
+    )
+    frontend_step = steps[frontend[0]]
+    assert not frontend_step.get("if") and not frontend_step.get("continue-on-error")
     publish = next(index for index, step in enumerate(steps)
                    if step.get("uses", "").startswith("tauri-apps/tauri-action@"))
-    assert steps.index(native) < publish
+    assert frontend[0] < steps.index(native) < publish
 
 
 def test_native_host_and_storage_tests_gate_supported_platforms():
@@ -416,11 +427,36 @@ def test_release_notes_describe_unsigned_builds_and_checksums():
     assert "<rust-target>__<filename>" in dry
 
 
-def test_release_targets_use_the_quality_desktop_runners():
+def test_release_targets_match_the_host_that_freezes_the_sidecar():
+    """The sidecar build freezes the host interpreter and then renames the file.
+
+    An arm64 `macos-latest` job for `x86_64-apple-darwin` would stage an arm64
+    binary under the Intel triple. The packaged-sidecar check would run that
+    binary on the arm64 host and pass. `rustup target add` does not change
+    the Python freeze. Intel macOS therefore has its own runner.
+    """
+    import yaml
+
     manifest = json.loads(RELEASE_TARGETS.read_text())
-    runners = {entry["runner"] for entry in manifest["include"]}
-    assert runners <= {"macos-latest", "windows-latest", "ubuntu-22.04"}
+    by_target = {entry["target"]: entry for entry in manifest["include"]}
+    assert by_target["x86_64-unknown-linux-gnu"]["runner"] == "ubuntu-22.04"
+    assert by_target["x86_64-pc-windows-msvc"]["runner"] == "windows-latest"
+    assert by_target["aarch64-apple-darwin"]["runner"] == "macos-latest"
+    assert by_target["x86_64-apple-darwin"]["runner"] == "macos-15-intel"
+    assert by_target["x86_64-apple-darwin"]["platform"] == "macos"
     assert {"linux", "macos", "windows"} == {entry["platform"] for entry in manifest["include"]}
+
+    workflow = yaml.safe_load((WORKFLOWS / "release-desktop.yml").read_text())
+    steps = workflow["jobs"]["package"]["steps"]
+    checks = [step for step in steps if "uname -m" in step.get("run", "")]
+    assert len(checks) == 1
+    assert checks[0].get("if") == "matrix.platform == 'macos'"
+    assert not checks[0].get("continue-on-error")
+    assert "x86_64-apple-darwin" in checks[0]["run"]
+    assert "aarch64-apple-darwin" in checks[0]["run"]
+    build = next(index for index, step in enumerate(steps)
+                 if "build_desktop_sidecar.py" in step.get("run", ""))
+    assert steps.index(checks[0]) < build
 
 
 def test_release_python_steps_run_the_prepared_venv_without_resync():
