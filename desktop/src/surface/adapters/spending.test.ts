@@ -31,6 +31,7 @@ function payload() {
     coverage: { state: "partial", label: "Partial attested coverage.", covered_from: "2026-08-01", covered_to: "2026-08-31", gaps: [{ order: 0, account_id: "acct:eur", account_label: "Travel", from: "2026-08-16", to: "2026-08-31", reason: "missing_statement_coverage", sentence: "Travel has no attested statement coverage from 2026-08-16 through 2026-08-31." }], unsupported_accounts: [], included_count: 3, excluded_count: 1 },
     exclusions: [{ kind: "transfer", count: 1, sentence: "Transfers were excluded." }],
     notes: ["Currencies are separate."],
+    comparison: null,
   };
 }
 

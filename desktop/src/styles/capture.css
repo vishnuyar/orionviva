@@ -207,7 +207,8 @@
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
-.sample-frame-copy { display: grid; gap: var(--space-xs); }
+.sample-frame-copy { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm); }
+.sample-frame-rest { display: none; }
 .sample-frame-copy strong { font-size: var(--text-body); font-weight: var(--weight-strong); line-height: var(--leading-tight); }
 .sample-frame-copy span { color: var(--muted); font-size: var(--text-fine); line-height: var(--leading-body); }
 .sample-frame-leave { flex: none; }

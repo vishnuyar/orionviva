@@ -683,11 +683,18 @@ def _picture_figure(fig: dict, point: dict, held_in: dict, known: dict,
 
 
 def _picture_mixed_vintage(beneath: list[dict]) -> bool | None:
-    """Read the net-worth point's closed per-line vintage flags."""
+    """Whether this total rests on more than one measurement day.
+
+    A line can be a single day and still differ from the line beside it.
+    That set of as-of dates is the same structured fact as a line whose own
+    measurements were taken on more than one day.
+    """
     flags = tuple(row.get("mixed_vintage") for row in beneath)
     if not flags or any(not isinstance(flag, bool) for flag in flags):
         return None
-    return any(flags)
+    dates = {str(row.get("as_of") or "").strip() for row in beneath}
+    dates.discard("")
+    return any(flags) or len(dates) > 1
 
 
 def _picture_coverage(fig: dict, declared: list, unmeasured: list,

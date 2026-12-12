@@ -2548,13 +2548,11 @@
                   "emphasis": "required",
                   "qualifications": [
                     "This rests on records of more than one date: each part is only as current as the record behind it.",
-                    "This figure is over Abroad Current alone. It is good as of 2026-06-30.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "This figure is over Abroad Current alone. It is good as of 2026-06-30."
                   ],
                   "reasons": [
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -2595,13 +2593,11 @@
                   "emphasis": "required",
                   "qualifications": [
                     "This rests on records of more than one date: each part is only as current as the record behind it.",
-                    "This figure is over Dormant Savings alone. It is good as of 2025-11-30.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "This figure is over Dormant Savings alone. It is good as of 2025-11-30."
                   ],
                   "reasons": [
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -2643,14 +2639,12 @@
                   "qualifications": [
                     "Read this answer as a discrepancy rather than as fact: at least one figure in it disagrees with its own evidence.",
                     "This rests on records of more than one date: each part is only as current as the record behind it.",
-                    "This figure is over Everyday Checking alone. It is good as of 2026-06-30.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "This figure is over Everyday Checking alone. It is good as of 2026-06-30."
                   ],
                   "reasons": [
                     "conflict",
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -2738,13 +2732,11 @@
                   "emphasis": "required",
                   "qualifications": [
                     "This rests on records of more than one date: each part is only as current as the record behind it.",
-                    "This figure is over Household Card alone. It is good as of 2026-06-30.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "This figure is over Household Card alone. It is good as of 2026-06-30."
                   ],
                   "reasons": [
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -2786,14 +2778,12 @@
                   "qualifications": [
                     "Read this answer as a discrepancy rather than as fact: at least one figure in it disagrees with its own evidence.",
                     "This rests on records of more than one date: each part is only as current as the record behind it.",
-                    "This figure is over Joint Checking alone. It is good as of 2026-06-30.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "This figure is over Joint Checking alone. It is good as of 2026-06-30."
                   ],
                   "reasons": [
                     "conflict",
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -2835,14 +2825,12 @@
                   "qualifications": [
                     "Read this answer as unverified: nothing has checked what it rests on, so take it as a working number rather than a settled one.",
                     "This rests on records of more than one date: each part is only as current as the record behind it.",
-                    "This figure is over Rainy Day Savings alone. It is good as of 2026-06-01.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "This figure is over Rainy Day Savings alone. It is good as of 2026-06-01."
                   ],
                   "reasons": [
                     "uncertain_basis",
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -2883,13 +2871,11 @@
                   "emphasis": "required",
                   "qualifications": [
                     "This rests on records of more than one date: each part is only as current as the record behind it.",
-                    "This figure is over Travel Card alone. It is good as of 2026-06-30.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "This figure is over Travel Card alone. It is good as of 2026-06-30."
                   ],
                   "reasons": [
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -3018,14 +3004,12 @@
                   "qualifications": [
                     "This is a bounded range rather than one exact amount.",
                     "At least one starting balance predates this read. No expiry was guessed; its date remains part of the evidence.",
-                    "Planned discretionary spending is not represented, so this figure is not permission to spend.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "Planned discretionary spending is not represented, so this figure is not permission to spend."
                   ],
                   "reasons": [
                     "inexact",
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "record_ids": [
@@ -3335,13 +3319,11 @@
                     "This total covers what you hold in EUR, and nothing held in any other currency.",
                     "One document you have added is not counted in this total.",
                     "It is good as of 2026-09-30.",
-                    "The oldest measurement behind it is from 2026-06-30.",
-                    "Some evidence needed to establish this figure's current standing is unavailable."
+                    "The oldest measurement behind it is from 2026-06-30."
                   ],
                   "reasons": [
                     "caveat",
-                    "incomplete_coverage",
-                    "missing_evidence"
+                    "incomplete_coverage"
                   ]
                 },
                 "provenance": "",
@@ -3905,6 +3887,7 @@
       "result": {
         "data": {
           "as_of": "2026-09-30",
+          "comparison": null,
           "contract": "SpendingBreakdown.v1",
           "controls": {
             "accounts": [

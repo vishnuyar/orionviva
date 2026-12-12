@@ -332,7 +332,7 @@ def _spending_contract(spending: dict[str, Any]) -> None:
     """Validate the packaged chart without importing source-tree adapters."""
     expected = {"contract", "state", "title", "as_of", "timezone_policy",
                 "period", "granularity", "scope_summary", "controls",
-                "sections", "coverage", "exclusions", "notes"}
+                "sections", "coverage", "exclusions", "notes", "comparison"}
     if (set(spending) != expected
             or not _spending_text(spending.get("contract"))
             or spending.get("contract") != "SpendingBreakdown.v1"):
@@ -605,6 +605,34 @@ def _spending_contract(spending: dict[str, Any]) -> None:
             or any(not _spending_text(item) for item in notes)
             or len(set(notes)) != len(notes)):
         fail("SpendingBreakdown.v1 notes were invalid")
+    _spending_comparison(spending.get("comparison"), sections)
+
+
+def _spending_comparison(comparison, sections) -> None:
+    """A prior-month direction, or none. No rate is part of the contract."""
+    if comparison is None:
+        return
+    if (not isinstance(comparison, dict)
+            or set(comparison) != {"basis", "prior_label", "sections"}
+            or comparison.get("basis") != "prior_complete_month"
+            or not _spending_text(comparison.get("prior_label"))
+            or not isinstance(comparison.get("sections"), list)):
+        fail("SpendingBreakdown.v1 comparison was not a closed direction")
+    currencies = []
+    for item in comparison["sections"]:
+        if (not isinstance(item, dict)
+                or set(item) != {"currency", "direction", "current_total_display",
+                                 "prior_total_display"}
+                or item.get("direction") not in {"higher", "lower", "unchanged"}
+                or not _spending_text(item.get("currency"))
+                or not _spending_text(item.get("current_total_display"))
+                or not _spending_text(item.get("prior_total_display"))):
+            fail("SpendingBreakdown.v1 comparison section was invalid")
+        currencies.append(item["currency"])
+    shown = [section["currency"] for section in sections]
+    if (not currencies or len(set(currencies)) != len(currencies)
+            or any(currency not in shown for currency in currencies)):
+        fail("SpendingBreakdown.v1 comparison currencies disagreed with the chart")
 
 
 def validate(executable: Path) -> list[str]:

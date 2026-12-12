@@ -194,6 +194,8 @@ export type SpendingGranularity = "category" | "subcategory";
 export type SpendingRequest = { period: SpendingPeriodId; granularity: SpendingGranularity; currency?: string; accountId?: string; startDate?: string; endDate?: string };
 export type SpendingBar = { id: string; order: number; label: string; amountDisplay: string; shareBasisPoints: number; barBasisPoints: number; count: number; colorToken: "category-1" | "category-2" | "category-3" | "category-4" | "category-5" | "category-6" };
 export type SpendingSection = { currency: string; order: number; includedCount: number; totalDisplay: string; bars: readonly SpendingBar[]; emptyMessage: string };
+export type SpendingDirection = "higher" | "lower" | "unchanged";
+export type SpendingComparison = { basis: "prior_complete_month"; priorLabel: string; sections: readonly { currency: string; direction: SpendingDirection; currentTotalDisplay: string; priorTotalDisplay: string }[] };
 export type SpendingCoverageGap = { order: number; accountId: string; accountLabel: string; from: string; to: string; reason: "missing_statement_coverage"; sentence: string };
 export type SpendingUnsupportedAccount = { order: number; accountId: string; label: string; currency: string; reason: "missing_account_id" | "missing_account_name" | "unsupported_account_kind" | "missing_account_currency"; sentence: string };
 export type SpendingBreakdownData = {
@@ -219,6 +221,7 @@ export type SpendingBreakdownData = {
   coverage: { state: "complete" | "partial" | "unavailable"; label: string; coveredFrom: string; coveredTo: string; includedCount: number; excludedCount: number; gaps: readonly SpendingCoverageGap[]; unsupportedAccounts: readonly SpendingUnsupportedAccount[] };
   exclusions: readonly { kind: string; count: number; sentence: string }[];
   notes: readonly string[];
+  comparison: SpendingComparison | null;
 };
 export type SpendingBreakdownReader = { read: (request: SpendingRequest) => Promise<FeatureResult<SpendingBreakdownData>> };
 export type PlanVerb = "create" | "change_terms" | "reserve" | "release" | "pause" | "resume" | "set_aside";

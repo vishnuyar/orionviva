@@ -10,6 +10,7 @@ reason without honest copy is refused rather than hidden.
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping, Sequence
 
 from .models import (FigureGrade, ProofEmphasis, ProofPresentation,
@@ -127,19 +128,42 @@ def proof_presentation_from_evidence(
     return ProofPresentation(ProofEmphasis.ROUTINE)
 
 
-def freshness_confirmed_on(evidence_dates: Sequence[str], read_on: str) -> bool | None:
-    """Positive freshness only when every structured evidence day is the read day.
-
-    An older day is not called stale: without a product-owned age policy it is
-    an unknown freshness state.  This exact-equality case is the current real
-    path by which freshness can be positively established without inventing a
-    threshold or parsing a sentence.
-    """
-    dates = tuple(str(day or "").strip() for day in evidence_dates)
-    current = str(read_on or "").strip()
-    if not current or not dates or any(not day for day in dates):
+def _calendar_day(value: str) -> datetime.date | None:
+    """A real ISO calendar day, or None when the text is not one."""
+    text = str(value or "").strip()
+    if len(text) != 10 or text[4] != "-" or text[7] != "-":
         return None
-    return True if all(day == current for day in dates) else None
+    try:
+        year, month, day = int(text[0:4]), int(text[5:7]), int(text[8:10])
+        parsed = datetime.date(year, month, day)
+    except ValueError:
+        return None
+    return parsed if parsed.isoformat() == text else None
+
+
+def freshness_confirmed_on(evidence_dates: Sequence[str], read_on: str) -> bool | None:
+    """A filed statement is current for the latest month those dates cover.
+
+    Positive when every evidence day is a real calendar day on or before
+    ``read_on`` and every day falls in that set's latest month. A statement
+    closed last month, read today, is current for the month it covers: the
+    as-of date is the measurement. A blank day, a day that is not a calendar
+    day, a day after the read, or days that span more than one month are not
+    a positive ruling. An older month is not called stale here. Mixed vintage
+    and a coverage gap stay separate facts, so a missing later statement is
+    not hidden by calling the month that was filed current.
+    """
+    current = _calendar_day(read_on)
+    parsed = tuple(_calendar_day(day) for day in evidence_dates)
+    days = tuple(day for day in parsed if day is not None)
+    if current is None or not parsed or len(days) != len(parsed):
+        return None
+    if any(day > current for day in days):
+        return None
+    latest = max(day.year * 12 + day.month for day in days)
+    if any(day.year * 12 + day.month != latest for day in days):
+        return None
+    return True
 
 
 __all__ = ["freshness_confirmed_on", "proof_presentation_from_evidence"]

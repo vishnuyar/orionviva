@@ -57,7 +57,7 @@ function CapturePanel({ state, onChoose, jobUnavailable, onOpenSettings }: { onO
     <h2 id="document-capture-title">Add a statement</h2>
     <p>Choose one statement or financial document. It is encrypted and saved in this vault on this machine.</p>
     <p>A configured model may read this document using its service and incur charges. Without a reader, the saved file waits for reading.</p>
-    <details className="document-import-guide"><summary>What happens after you add a file?</summary><ol><li><strong>Save the original.</strong> The file is encrypted in your vault.</li><li><strong>Read the document.</strong> Your configured reader extracts facts. Without a reader, the original waits.</li><li><strong>Check the result.</strong> The import result reports what was posted, held for resolution, or could not be read. Saving and reading alone do not verify figures.</li></ol></details>
+    <details className="document-import-guide"><summary>After you add a file</summary><p>The original is encrypted here, then read. The result says what posted, what is held, and what could not be read.</p></details>
     {onOpenSettings ? <button className="text-button" type="button" onClick={onOpenSettings}>Check document-reading settings</button> : null}
     <button className="secondary-button" type="button" aria-disabled={working || jobUnavailable} aria-describedby={working ? "document-capture-waiting" : jobUnavailable ? "document-job-unavailable" : undefined} onClick={() => { if (!jobUnavailable) choose(); }}>Choose statement file</button>
     {working ? <span className="action-explanation" id="document-capture-waiting">Your previous request is still running. Wait for its result before starting another.</span> : null}
