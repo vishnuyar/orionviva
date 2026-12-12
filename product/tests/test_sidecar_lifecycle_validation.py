@@ -134,7 +134,7 @@ def test_release_workflow_requires_lifecycle_before_bundling():
     def check(candidate):
         steps = candidate["steps"]
         gates = [step for step in steps if step.get("run") ==
-                 'python scripts/validate_sidecar_lifecycle.py --target "${{ matrix.target }}" --output sidecar-lifecycle.json']
+                 'uv run --no-sync python scripts/validate_sidecar_lifecycle.py --target "${{ matrix.target }}" --output sidecar-lifecycle.json']
         assert len(gates) == 1
         assert not candidate.get("continue-on-error") and not candidate.get("if")
         assert not gates[0].get("continue-on-error") and not gates[0].get("if")
