@@ -2,13 +2,25 @@ name: Release Desktop
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and verify installers without creating a GitHub Release or a tag
+        type: boolean
+        default: true
+      tag:
+        description: >
+          Optional tag to validate, for example v0.1.0. Required only when dry
+          run is off. The tag must already point at this commit; this workflow
+          does not create or move tags.
+        type: string
+        required: false
   push:
     tags:
-      - "desktop-v*"
+      - "v*"
 
-# Read by default. Only `package` publishes, and only `package` holds the
-# signing keys — a token that can write the repository has no business in the
-# jobs that do neither.
+# Read by default. Only the jobs that publish a draft release can write, and
+# only those jobs see signing material. A dry run builds the same artifacts and
+# does not call the Releases API.
 permissions:
   contents: read
 
@@ -21,15 +33,33 @@ jobs:
     runs-on: ubuntu-22.04
     outputs:
       matrix: ${{ steps.targets.outputs.matrix }}
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      dry_run: ${{ steps.meta.outputs.dry_run }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Validate release metadata
+        id: meta
         env:
-          ORIONVIVA_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
-        run: python scripts/prepare_native_release.py --metadata-only
+          ORIONVIVA_RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || (github.ref_type == 'tag' && github.ref_name || '') }}
+          ORIONVIVA_RELEASE_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true && 'true' || 'false' }}
+        run: python scripts/prepare_native_release.py --metadata-only --github-output
+      - name: Require the release tag to already point at this commit
+        if: steps.meta.outputs.dry_run != 'true'
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          git fetch --depth=1 origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
+          tag_commit="$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")"
+          head_commit="$(git rev-parse HEAD)"
+          if [ "$tag_commit" != "$head_commit" ]; then
+            echo "Tag ${RELEASE_TAG} points at ${tag_commit}, but this workflow checked out ${head_commit}."
+            echo "Push the tag on the commit you want to release. This workflow does not create or move tags."
+            exit 1
+          fi
       - id: targets
         name: Load supported targets
         run: echo "matrix=$(jq -c . desktop/src-tauri/release-targets.json)" >> "$GITHUB_OUTPUT"
@@ -39,13 +69,16 @@ jobs:
       contents: write
     needs: prepare
     environment: native-release
-    # release-targets.json is the source of truth for this matrix:
-    # aarch64-apple-darwin, x86_64-apple-darwin, x86_64-pc-windows-msvc,
-    # and x86_64-unknown-linux-gnu.
+    # release-targets.json is the source of truth for this matrix.
+    # Runners match the Quality desktop jobs: macos-latest, windows-latest,
+    # and ubuntu-22.04. Intel macOS is cross-built on macos-latest.
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install Linux bundler dependencies
@@ -82,9 +115,12 @@ jobs:
         working-directory: desktop
         run: npm ci
       - name: Validate signing inputs
+        id: signing
         env:
-          ORIONVIVA_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          ORIONVIVA_RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          ORIONVIVA_RELEASE_DRY_RUN: ${{ needs.prepare.outputs.dry_run }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
@@ -95,13 +131,15 @@ jobs:
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
           ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT: ${{ vars.ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT }}
           ORIONVIVA_WINDOWS_TIMESTAMP_URL: ${{ vars.ORIONVIVA_WINDOWS_TIMESTAMP_URL }}
-        run: python scripts/prepare_native_release.py --target "${{ matrix.target }}"
+        run: python scripts/prepare_native_release.py --target "${{ matrix.target }}" --posture-output signing-posture.json --github-output
       - name: Build target-native sidecar
         run: python scripts/build_desktop_sidecar.py --output-dir desktop/src-tauri/binaries --target "${{ matrix.target }}"
       - name: Validate staged sidecar
         env:
-          ORIONVIVA_RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          ORIONVIVA_RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          ORIONVIVA_RELEASE_DRY_RUN: ${{ needs.prepare.outputs.dry_run }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
@@ -115,9 +153,9 @@ jobs:
         run: python scripts/prepare_native_release.py --target "${{ matrix.target }}" --check-sidecar
 
       # The artifact, run. Everything above this checks the tree; this starts
-      # the executable that will be signed and shipped, opens the sample vault
-      # through it and reads every surface. It runs before signing, so a build
-      # that cannot answer a frame is never notarized and never published.
+      # the executable that will be bundled, opens the sample vault through it
+      # and reads every surface. It runs before bundling, so a build that
+      # cannot answer a frame is never uploaded.
       - name: Validate the packaged sidecar by running it
         run: python scripts/validate_packaged_artifact.py --target "${{ matrix.target }}"
 
@@ -137,12 +175,11 @@ jobs:
         working-directory: desktop
         run: npx tauri build --help
       - name: Import macOS signing certificate
-        if: matrix.platform == 'macos'
+        if: matrix.platform == 'macos' && steps.signing.outputs.mode == 'signed'
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
-        shell: bash
         run: |
           certificate_path="$RUNNER_TEMP/orionviva-signing.p12"
           keychain_path="$RUNNER_TEMP/orionviva-signing.keychain-db"
@@ -157,7 +194,7 @@ jobs:
           test -n "$identity"
           echo "APPLE_SIGNING_IDENTITY=$identity" >> "$GITHUB_ENV"
       - name: Import Windows signing certificate
-        if: matrix.platform == 'windows'
+        if: matrix.platform == 'windows' && steps.signing.outputs.mode == 'signed'
         env:
           WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
           WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
@@ -172,24 +209,138 @@ jobs:
           $actual = ($certificate.Thumbprint -replace '\s', '').ToUpperInvariant()
           $expected = ($env:EXPECTED_THUMBPRINT -replace '\s', '').ToUpperInvariant()
           if ($actual -ne $expected) { throw "Imported Windows certificate thumbprint does not match release configuration" }
-      - name: Build and upload signed desktop bundles
+      # APPLE_SIGNING_IDENTITY is not set here. The import step writes it to
+      # GITHUB_ENV only after a real certificate is imported. An empty identity
+      # would be a fake signature, so the unsigned path leaves the variable unset
+      # and the generated config uses the ad-hoc identity instead.
+      - name: Build bundles and attach them to the draft release
+        if: needs.prepare.outputs.dry_run != 'true'
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ env.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           projectPath: desktop
-          tagName: desktop-v__VERSION__
+          tagName: ${{ needs.prepare.outputs.tag }}
           releaseName: OrionViva Desktop v__VERSION__
-          releaseBody: Signed desktop installers. This application has no update channel; a new version is installed by downloading it. Review all platform jobs before publishing this draft.
+          releaseBody: |
+            Draft desktop build. SHA256SUMS.txt and the signing posture replace this note after every target job finishes. If this paragraph is still the whole note, that has not happened.
+            This application has no automatic update channel. A new version is installed by downloading it.
           releaseDraft: true
           prerelease: false
-          generateReleaseNotes: true
+          generateReleaseNotes: false
+          uploadUpdaterJson: false
+          uploadUpdaterSignatures: false
           uploadWorkflowArtifacts: true
           workflowArtifactNamePattern: orionviva-[platform]-[arch]-[bundle]
           args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.generated.json
+      - name: Build bundles without creating a release
+        if: needs.prepare.outputs.dry_run == 'true'
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: desktop
+          uploadUpdaterJson: false
+          uploadUpdaterSignatures: false
+          uploadWorkflowArtifacts: true
+          workflowArtifactNamePattern: orionviva-[platform]-[arch]-[bundle]
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config src-tauri/tauri.release.generated.json
+      - name: Hash installer files
+        run: |
+          python scripts/release_checksums.py \
+            --bundle-dir "desktop/src-tauri/target/${{ matrix.target }}/release/bundle" \
+            --copy-to release-installers \
+            --output "checksums-${{ matrix.target }}.txt"
+      - name: Preserve signing posture
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signing-posture-${{ matrix.target }}
+          path: signing-posture.json
+          if-no-files-found: error
+      - name: Preserve installer checksums
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-checksums-${{ matrix.target }}
+          path: checksums-${{ matrix.target }}.txt
+          if-no-files-found: error
+      - name: Preserve built installers
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: orionviva-installers-${{ matrix.target }}
+          path: release-installers/
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, package]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Download signing postures
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: signing-posture-*
+          path: postures
+      - name: Download dry-run checksum fragments
+        if: needs.prepare.outputs.dry_run == 'true'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-checksums-*
+          path: checksum-fragments
+      - name: Merge dry-run checksums
+        if: needs.prepare.outputs.dry_run == 'true'
+        run: python scripts/release_checksums.py --fragments checksum-fragments --output SHA256SUMS.txt
+      - name: Hash the draft release assets
+        if: needs.prepare.outputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          attempt=1
+          until gh release download "$RELEASE_TAG" --dir release-assets --clobber --repo "$GITHUB_REPOSITORY"; do
+            if [ "$attempt" -ge 5 ]; then
+              echo "Could not download the draft release assets for ${RELEASE_TAG}."
+              exit 1
+            fi
+            attempt=$((attempt + 1))
+            sleep 10
+          done
+          if [ -f release-assets/latest.json ]; then
+            echo "The draft contains latest.json. This application has no update channel."
+            exit 1
+          fi
+          python scripts/release_checksums.py --directory release-assets --output SHA256SUMS.txt
+      - name: Write release notes
+        env:
+          ORIONVIVA_RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+          ORIONVIVA_RELEASE_DRY_RUN: ${{ needs.prepare.outputs.dry_run }}
+        run: python scripts/prepare_native_release.py --release-notes notes.md --posture-dir postures
+      - name: Preserve the checksum manifest and notes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: SHA256SUMS
+          path: |
+            SHA256SUMS.txt
+            notes.md
+          if-no-files-found: error
+      - name: Attach the checksum manifest to the draft release
+        if: needs.prepare.outputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit "$RELEASE_TAG" --draft --notes-file notes.md --repo "$GITHUB_REPOSITORY"

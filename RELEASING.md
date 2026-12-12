@@ -2,9 +2,14 @@
 
 Desktop releases are built by
 [the release workflow](.github/workflows/release-desktop.yml) for the targets in
-`desktop/src-tauri/release-targets.json`. The workflow creates a draft GitHub
-release; publication is a deliberate human step. The application has no
+`desktop/src-tauri/release-targets.json`. The workflow creates a **draft**
+GitHub Release; publication is a deliberate human step. The application has no
 automatic update channel.
+
+No release is published by merging this workflow. A release exists only after
+a maintainer pushes a `v*` tag and then publishes the draft the workflow
+opened. Until that happens, the installation guide is right to say there is
+nothing to download.
 
 ## Before tagging
 
@@ -18,17 +23,79 @@ automatic update channel.
    versions, the target matrix, tag shape when supplied, and the deliberate
    absence of a half-configured updater.
 4. Review `desktop/src-tauri/release-targets.json`. It is the source of truth for
-   supported runners, Rust targets, and bundle formats.
+   supported runners, Rust targets, and bundle formats. The runners are the
+   same ones the Quality desktop jobs already use: `macos-latest`,
+   `windows-latest`, and `ubuntu-22.04`. Intel macOS
+   (`x86_64-apple-darwin`) is cross-built on `macos-latest`.
 5. Confirm that no generated sidecar, release override, installer, signing
-   certificate, key, or local vault is staged for commit.
+   certificate, key, posture file, or local vault is staged for commit.
 
-The release tag must be exactly `desktop-v<VERSION>`, for example
-`desktop-v1.2.3`, and must match the three metadata files.
+The release tag must be exactly `v<VERSION>`, for example `v0.1.0`, and must
+match the three metadata files. The workflow does not create or move that tag.
+
+## Cutting the first release
+
+Do this from the reviewed commit on `main`, after the version files match the
+tag you are about to push. The current metadata is `0.1.0` until those three
+files change together.
+
+1. Optional dry run, which builds every target and writes `SHA256SUMS.txt` as a
+   workflow artifact. It does not create a release or a tag. In GitHub:
+   **Actions → Release Desktop → Run workflow**, branch `main`, leave **dry
+   run** checked, and set **tag** to `v0.1.0` if you want the name checked.
+   Read the notes artifact. If Apple and Windows secrets are unset, the notes
+   say the macOS bundles are ad-hoc and the Windows installers are unsigned.
+2. To sign instead, add the secrets below to the `native-release` environment
+   **before** the tag push. Each platform is all-or-nothing. A partial set
+   fails the job. Unset means an unsigned build, and the draft notes say that.
+3. From a checkout of that exact commit:
+
+   ```sh
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+4. The tag push runs the workflow. It builds Linux x86_64 (AppImage and deb),
+   Windows x86_64 (NSIS and MSI), and macOS arm64 and x86_64 (app and DMG).
+   Each target runs the packaged sidecar and the lifecycle smoke check before
+   the installer exists. When every target has succeeded, the workflow opens a
+   draft release, attaches the installers and `SHA256SUMS.txt`, and replaces
+   the placeholder note with the signing posture.
+5. Review the draft. Do not publish a partial matrix. Publish it in the GitHub
+   UI only after the checklist below. That publish is the first release users
+   can download. Leave the tag where it is; do not move it onto new bytes.
+
+A dispatch with dry run unchecked can attach a draft to a tag that **already
+points at the checked-out commit**. It still does not create the tag. Pushing
+the tag is the normal path.
 
 ## Release environment
 
-The GitHub environment is named `native-release`. Configure its protection and
-required reviewers before using real signing material.
+The packaging job uses the GitHub environment named `native-release`. Create
+it, and configure protection or required reviewers, before placing real
+signing material there. If the environment does not exist, GitHub may create
+it on the first run without protection rules.
+
+Signing is honest:
+
+- All Apple secrets set: the macOS jobs import the certificate and ask Tauri
+  to sign and notarize. The draft notes say the secrets were set. They do not
+  themselves prove the notarization ticket is stapled.
+- No Apple secrets set: the macOS jobs build an ad-hoc bundle (codesign
+  identity `-`). That is not a Developer ID and it is not notarized.
+  Gatekeeper will warn. The notes say so.
+- All Windows secrets and variables set: the Windows job imports the
+  certificate and asks Tauri to Authenticode-sign.
+- No Windows secrets set: the Windows installers are unsigned. SmartScreen
+  will warn. The notes say so.
+- Some but not all of either group: the job fails and names the missing
+  variables. It does not invent a signature and it does not continue.
+- Linux has no publisher signature. Checksums are the check.
+
+`TAURI_SIGNING_PRIVATE_KEY` is optional. This application has no updater, and
+the workflow sets `uploadUpdaterJson` and `uploadUpdaterSignatures` to false so
+it does not upload `latest.json`. Setting the updater password without the key
+fails the job. Leave both unset.
 
 Repository/environment secrets used by the workflow:
 
@@ -49,35 +116,68 @@ Repository/environment variables:
 - `ORIONVIVA_WINDOWS_TIMESTAMP_URL` (absolute HTTPS URL)
 
 `GITHUB_TOKEN` is supplied by GitHub Actions and is granted write access only in
-the packaging job. Do not copy signing secrets into `.env`, workflow logs, issue
-comments, artifacts, or diagnostics.
+the packaging and publish jobs. A dry run does not call the Releases API. Do
+not copy signing secrets into `.env`, workflow logs, issue comments, artifacts,
+or diagnostics.
 
 ## Build and validation performed by CI
 
 For every declared target, the workflow:
 
-1. validates metadata and required platform signing inputs;
+1. validates metadata, the tag, and the signing posture (signed, unsigned, or
+   checksum-only);
 2. installs pinned workflow actions and project dependencies;
 3. builds a target-native packaged Python sidecar;
 4. verifies that the staged sidecar exists and reports its build identity;
 5. runs the packaged sidecar, opens the sample vault, and reads the live
-   surfaces before signing;
-6. imports the target signing identity where required;
-7. builds the native bundles and uploads both workflow artifacts and draft
-   release assets.
+   surfaces before bundling;
+6. imports the platform certificate only when that platform's signing posture
+   is signed;
+7. builds the native bundles;
+8. writes `SHA256SUMS.txt` over the files actually attached to the draft (or,
+   on a dry run, over the installer files from each target) and records the
+   posture in the notes.
 
 The matrix currently produces Linux x86_64 AppImage/deb, Windows x86_64
 NSIS/MSI, and macOS arm64/x86_64 app/DMG bundles. Read the target file rather
 than copying that list into automation.
 
+`SHA256SUMS.txt` is the `sha256sum` text form: 64 lowercase hex digits, two
+spaces, then the file name. From the directory that contains the downloaded
+assets and that file:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+On macOS without `sha256sum`:
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+On Windows PowerShell, hash each file and compare it with the matching line:
+
+```powershell
+Get-FileHash -Algorithm SHA256 -Path .\the-file-you-downloaded
+```
+
+A matching digest means the bytes match what the workflow uploaded. It does
+not mean Apple or Microsoft signed the file. Read the draft's signing section
+for that.
+
 ## Publish checklist
 
 After pushing the matching tag, leave the release as a draft until all target
-jobs complete. Then:
+jobs complete and `SHA256SUMS.txt` is attached. Then:
 
-- confirm every expected target and bundle is present once;
+- confirm every expected target and bundle is present once, and that
+  `SHA256SUMS.txt` lists those files and no `latest.json`;
 - inspect the workflow's packaged-sidecar validation for every target;
-- verify signatures/notarization with the platform's native tools;
+- read the signing section. If it says secrets were not set, the artifacts are
+  unsigned or ad-hoc; do not describe them as notarized. If it says secrets
+  were set, verify signatures with the platform's native tools before
+  publishing;
 - install on a clean representative machine, start offline, open the sample
   vault, exercise the main reads and one safe action, quit, reopen, and confirm
   the vault remains readable;
@@ -179,9 +279,11 @@ requires native Authenticode validation and the expected signing certificate.
 The JSON report binds the checked bytes and lists the commands' checks. The
 script refuses unsupported platforms; there is no configured Linux publisher
 signature policy to claim. Linux artifact hashes and trusted release provenance
-remain separate checks. These reports are generated by commands, but are not
-signed attestations and must not be accepted as proof merely because somebody
-supplied a JSON file saying `passed`.
+remain separate checks. An unsigned or ad-hoc artifact fails this script; that
+failure agrees with the draft notes and is not a checksum failure. These
+reports are generated by commands, but are not signed attestations and must
+not be accepted as proof merely because somebody supplied a JSON file saying
+`passed`.
 
 The real installer walkthrough still needs disposable OS accounts or machines
 with no private vault, saved keychain entry, reader credentials or user profile.

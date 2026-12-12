@@ -102,6 +102,8 @@ desktop/*.tsbuildinfo
 desktop/src-tauri/binaries/
 desktop/src-tauri/target/
 desktop/src-tauri/tauri.release.generated.json
+desktop/src-tauri/signing-posture.json
+signing-posture.json
 
 # Local package cache and scratch output
 .pnpm-store/
