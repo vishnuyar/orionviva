@@ -74,10 +74,11 @@ same-computer browser interface served by the installed app. Keep the app
 running; vaults and the engine remain local. See the usage guide for the
 session boundaries and the implementation-status document for verification limits.
 
-- [Installation guide](./docs/installation-guide.md) — build a local desktop
-  application on macOS, Windows, or Linux. No release is published. A
-  maintainer can open a draft from a `v*` tag; users have an installer only
-  after that draft is published. See [RELEASING.md](./RELEASING.md).
+- [Installation guide](./docs/installation-guide.md) — install OrionViva on
+  macOS, Windows, or Linux from a published release, or build it from source.
+  No release is published yet. Installers appear on
+  [Releases](https://github.com/vishnuyar/orionviva/releases) after a `v*`
+  draft is published.
 - [Usage guide](./docs/usage-guide.md) — create or open a vault, add statements,
   inspect evidence, use Review and Ask Viva, and understand privacy boundaries.
 - [User acceptance suite](./acceptance/README.md) — repeatable, plain-language
@@ -173,9 +174,9 @@ CI runs the same suite including those tests:
 uv run pytest product core merchant bench -q -o addopts=
 ```
 
-See the [installation guide](./docs/installation-guide.md) for platform
-packages and the [release guide](./RELEASING.md) for versioning, signing,
-notarization, and publication.
+See the [installation guide](./docs/installation-guide.md) to build from
+source, and the [release guide](./RELEASING.md) for versioning, signing,
+and publication.
 
 ## Contributing
 
