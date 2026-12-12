@@ -6,15 +6,40 @@ developer preview. There is no published release. The
 installer, so do not download one. The way to run the application today is to
 build it from source, below.
 
-A future release build would package the desktop interface and its Python
+A release workflow can build desktop installers and open a **draft** GitHub
+Release when a maintainer pushes a `v*` tag. Publishing that draft is a
+separate step. Until a maintainer publishes one, nothing on the Releases page
+is an OrionViva installer. The steps are in
+[RELEASING.md](../RELEASING.md). This guide does not claim that tag has been
+pushed.
+
+A published release would package the desktop interface and its Python
 financial engine together, so an end user would not install Python or Node.js.
 That build is not published.
 
 ## No installer to download
 
-Nothing on GitHub Releases is an OrionViva installer. Building from source is
-the only current path. The notes below describe the application once that
+Nothing on GitHub Releases is an OrionViva installer yet. Building from source
+is the only current path. The notes below describe the application once that
 build is running, including the credential store each platform uses.
+
+When a release is published, its assets include `SHA256SUMS.txt`. Check the
+download before opening it:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+On macOS without `sha256sum`, use `shasum -a 256 -c SHA256SUMS.txt`. On
+Windows, compare `Get-FileHash -Algorithm SHA256` with the matching line. A
+matching digest means the file matches the uploaded asset. It does not mean
+Apple or Microsoft signed it.
+
+Until the Apple and Windows signing secrets in RELEASING.md are configured,
+macOS bundles from that workflow are ad-hoc signed (not a Developer ID, and
+not notarized) and Windows installers are unsigned. Linux has no publisher
+signature. The draft notes for that run say which of those is true. Do not
+treat an ad-hoc or unsigned file as notarized because the checksum matched.
 
 ### macOS
 
@@ -168,8 +193,9 @@ based engine configuration. Copy only required values into a git-ignored
 ## Updating and uninstalling
 
 OrionViva currently has no automatic update channel and no published installer
-to replace. Updating means building a newer checkout. Updating the application
-must not require deleting or replacing the vault.
+to replace. Updating means building a newer checkout. After a release is
+published, updating means downloading that newer installer and checking
+`SHA256SUMS.txt`; it still must not require deleting or replacing the vault.
 
 Before uninstalling, keep the vault directory and vaultphrase if the data must
 remain accessible. Removing the application does not make a copied vault

@@ -11,6 +11,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from scripts.prepare_native_release import release_override
 
 
@@ -261,6 +263,203 @@ def test_native_gate_rejects_failure_suppression(tmp_path):
             (tmp_path / filename).write_text(yaml.safe_dump(workflow))
             with pytest.raises(AssertionError):
                 _assert_native_test_gates(tmp_path)
+
+
+def _desktop_version() -> str:
+    return json.loads((DESKTOP / "package.json").read_text())["version"]
+
+
+def _clear_signing_env(monkeypatch):
+    import scripts.prepare_native_release as release
+
+    for name in (*release.APPLE_SIGNING, *release.WINDOWS_SIGNING, *release.UPDATER_SIGNING):
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_missing_apple_secrets_stay_unsigned_and_partial_secrets_fail(monkeypatch):
+    import scripts.prepare_native_release as release
+
+    _clear_signing_env(monkeypatch)
+    mode, values, summary = release.classify_platform("macos")
+    assert mode == "unsigned"
+    assert "not notarized" in summary
+    assert "ad-hoc" in summary
+    override = release.release_override("macos", values)
+    assert override["bundle"]["macOS"]["signingIdentity"] == release.AD_HOC_SIGNING_IDENTITY
+
+    monkeypatch.setenv("APPLE_ID", "sentinel-apple-id")
+    with pytest.raises(SystemExit, match="partly configured") as caught:
+        release.classify_platform("macos")
+    assert "sentinel-apple-id" not in str(caught.value)
+    assert "APPLE_CERTIFICATE" in str(caught.value)
+
+    for name in release.APPLE_SIGNING:
+        monkeypatch.setenv(name, f"sentinel-value-{name}")
+    mode, values, summary = release.classify_platform("macos")
+    assert mode == "signed"
+    assert "notarization secrets were set" in summary
+    rendered = json.dumps(release.release_override("macos", values))
+    assert "signingIdentity" not in rendered
+    assert "sentinel-value-APPLE_CERTIFICATE" not in rendered
+
+
+def test_complete_windows_material_signs_without_writing_the_certificate(monkeypatch):
+    import scripts.prepare_native_release as release
+
+    _clear_signing_env(monkeypatch)
+    monkeypatch.setenv("WINDOWS_CERTIFICATE", "sentinel-certificate")
+    with pytest.raises(SystemExit, match="partly configured") as caught:
+        release.classify_platform("windows")
+    assert "sentinel-certificate" not in str(caught.value)
+
+    monkeypatch.setenv("WINDOWS_CERTIFICATE_PASSWORD", "sentinel-password")
+    monkeypatch.setenv("ORIONVIVA_WINDOWS_CERTIFICATE_THUMBPRINT", "ab" * 20)
+    monkeypatch.setenv("ORIONVIVA_WINDOWS_TIMESTAMP_URL", "https://timestamp.example.invalid/stamp")
+    mode, values, summary = release.classify_platform("windows")
+    assert mode == "signed"
+    assert "Authenticode secrets were set" in summary
+    rendered = json.dumps(release.release_override("windows", values))
+    assert "AB" * 20 in rendered
+    assert "sentinel-certificate" not in rendered
+    assert "sentinel-password" not in rendered
+
+
+def test_updater_password_without_a_key_is_refused(monkeypatch):
+    import scripts.prepare_native_release as release
+
+    _clear_signing_env(monkeypatch)
+    monkeypatch.setenv("TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "sentinel-updater-password")
+    with pytest.raises(SystemExit, match="TAURI_SIGNING_PRIVATE_KEY is not") as caught:
+        release.classify_updater()
+    assert "sentinel-updater-password" not in str(caught.value)
+
+
+def test_release_tag_must_be_v_version_and_publishing_does_not_invent_one(monkeypatch):
+    import scripts.prepare_native_release as release
+
+    version = _desktop_version()
+    monkeypatch.delenv("ORIONVIVA_RELEASE_TAG", raising=False)
+    monkeypatch.delenv("ORIONVIVA_RELEASE_DRY_RUN", raising=False)
+    assert release.main(["--metadata-only"]) == 0
+
+    monkeypatch.setenv("ORIONVIVA_RELEASE_TAG", f"desktop-v{version}")
+    with pytest.raises(SystemExit, match=f"does not match v{version}"):
+        release.resolve_release_request(version)
+
+    monkeypatch.setenv("ORIONVIVA_RELEASE_TAG", f"v{version}")
+    monkeypatch.setenv("ORIONVIVA_RELEASE_DRY_RUN", "true")
+    tag, dry_run = release.resolve_release_request(version)
+    assert tag == f"v{version}" and dry_run is True
+
+    monkeypatch.setenv("ORIONVIVA_RELEASE_DRY_RUN", "false")
+    monkeypatch.delenv("ORIONVIVA_RELEASE_TAG", raising=False)
+    with pytest.raises(SystemExit, match="does not create or move tags"):
+        release.main(["--metadata-only", "--github-output"])
+
+
+def test_unsigned_prepare_writes_an_ad_hoc_override_and_public_posture(monkeypatch, tmp_path):
+    import scripts.prepare_native_release as release
+
+    _clear_signing_env(monkeypatch)
+    version = _desktop_version()
+    monkeypatch.setenv("ORIONVIVA_RELEASE_TAG", f"v{version}")
+    monkeypatch.setenv("ORIONVIVA_RELEASE_DRY_RUN", "true")
+    # The Tauri override must stay in the repository. The posture may not.
+    output = DESKTOP / "src-tauri" / "tauri.release.generated.json"
+    posture = tmp_path / "signing-posture.json"
+    try:
+        assert release.main([
+            "--target", "aarch64-apple-darwin",
+            "--output", str(output),
+            "--posture-output", str(posture),
+        ]) == 0
+        config = json.loads(output.read_text())
+        assert config["bundle"]["macOS"]["signingIdentity"] == "-"
+        recorded = json.loads(posture.read_text())
+        assert recorded["mode"] == "unsigned"
+        assert "not notarized" in recorded["summary"]
+        assert "sentinel" not in posture.read_text()
+        assert "APPLE_CERTIFICATE" not in output.read_text()
+    finally:
+        output.unlink(missing_ok=True)
+
+
+def test_release_notes_describe_unsigned_builds_and_checksums():
+    import scripts.prepare_native_release as release
+
+    def posture(name, platform, target, mode, summary):
+        return release.posture_document(
+            {"name": name, "runner": "unused", "platform": platform,
+             "target": target, "bundles": "app"},
+            mode, summary, "absent", "Updater key is not set.",
+        )
+
+    postures = [
+        posture("macos-aarch64", "macos", "aarch64-apple-darwin", "unsigned",
+                "Apple signing secrets are not set. This build is not notarized."),
+        posture("macos-x86_64", "macos", "x86_64-apple-darwin", "unsigned",
+                "Apple signing secrets are not set. This build is not notarized."),
+        posture("windows-x86_64", "windows", "x86_64-pc-windows-msvc", "unsigned",
+                "Windows signing secrets are not set."),
+        posture("linux-x86_64", "linux", "x86_64-unknown-linux-gnu", "checksum-only",
+                "Linux has no configured publisher signature."),
+    ]
+    notes = release.render_release_notes("0.1.0", postures, dry_run=False)
+    assert "no automatic update channel" in notes
+    assert "sha256sum -c SHA256SUMS.txt" in notes
+    assert "not notarized" in notes
+    assert "were not set" in notes
+    assert "latest.json" in notes
+    assert "BEGIN CERTIFICATE" not in notes
+    dry = release.render_release_notes("0.1.0", postures, dry_run=True)
+    assert "No GitHub Release was created" in dry
+    assert "<rust-target>__<filename>" in dry
+
+
+def test_release_targets_use_the_quality_desktop_runners():
+    manifest = json.loads(RELEASE_TARGETS.read_text())
+    runners = {entry["runner"] for entry in manifest["include"]}
+    assert runners <= {"macos-latest", "windows-latest", "ubuntu-22.04"}
+    assert {"linux", "macos", "windows"} == {entry["platform"] for entry in manifest["include"]}
+
+
+def test_release_workflow_publishes_a_draft_with_checksums_and_honest_signing():
+    import yaml
+
+    workflow = yaml.safe_load((WORKFLOWS / "release-desktop.yml").read_text())
+    triggers = workflow.get("on", workflow.get(True))
+    assert triggers["push"]["tags"] == ["v*"]
+    inputs = triggers["workflow_dispatch"]["inputs"]
+    assert inputs["dry_run"]["default"] is True
+    assert "tag" in inputs
+    assert "pull_request" not in triggers
+
+    package = workflow["jobs"]["package"]
+    assert not package.get("if")
+    steps = package["steps"]
+    packaged = next(index for index, step in enumerate(steps)
+                    if "validate_packaged_artifact.py" in step.get("run", ""))
+    lifecycle = next(index for index, step in enumerate(steps)
+                     if "validate_sidecar_lifecycle.py" in step.get("run", ""))
+    actions = [step for step in steps
+               if str(step.get("uses", "")).startswith("tauri-apps/tauri-action@")]
+    assert len(actions) == 2
+    assert packaged < lifecycle < steps.index(actions[0])
+    publishing = next(step for step in actions if step.get("with", {}).get("tagName"))
+    dry = next(step for step in actions if not step.get("with", {}).get("tagName"))
+    assert publishing["with"]["releaseDraft"] is True
+    assert publishing["with"]["uploadUpdaterJson"] is False
+    assert publishing["with"]["uploadUpdaterSignatures"] is False
+    assert publishing["with"]["generateReleaseNotes"] is False
+    assert dry["with"]["uploadUpdaterJson"] is False
+    assert "tagName" not in dry["with"]
+    for step in actions:
+        assert "APPLE_SIGNING_IDENTITY" not in step.get("env", {})
+    source = (WORKFLOWS / "release-desktop.yml").read_text()
+    assert "SHA256SUMS.txt" in source
+    assert "gh release edit" in source and "--draft" in source
+    assert "latest.json" in source
+    assert not package.get("continue-on-error")
 
 
 def test_manual_quality_workflow_is_not_a_signing_release():

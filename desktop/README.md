@@ -52,8 +52,11 @@ npm run release:validate
 ```
 
 `npm run build` proves the web bundle. `npm run desktop:build` additionally
-builds the Python sidecar and native installer. A signed release has its own
-workflow and prerequisites; see [RELEASING.md](../RELEASING.md).
+builds the Python sidecar and native installer. The release workflow builds
+those installers for macOS, Windows, and Linux and opens a draft GitHub
+Release. It signs and notarizes only when the Apple or Windows secrets are
+configured; otherwise the artifacts are ad-hoc or unsigned and the draft notes
+say so. See [RELEASING.md](../RELEASING.md).
 
 ## Architecture boundaries
 

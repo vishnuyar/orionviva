@@ -75,7 +75,9 @@ running; vaults and the engine remain local. See the usage guide for the
 session boundaries and the implementation-status document for verification limits.
 
 - [Installation guide](./docs/installation-guide.md) — build a local desktop
-  application on macOS, Windows, or Linux. No release is published.
+  application on macOS, Windows, or Linux. No release is published. A
+  maintainer can open a draft from a `v*` tag; users have an installer only
+  after that draft is published. See [RELEASING.md](./RELEASING.md).
 - [Usage guide](./docs/usage-guide.md) — create or open a vault, add statements,
   inspect evidence, use Review and Ask Viva, and understand privacy boundaries.
 - [User acceptance suite](./acceptance/README.md) — repeatable, plain-language
