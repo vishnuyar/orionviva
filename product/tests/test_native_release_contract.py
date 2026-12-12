@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -564,6 +565,7 @@ def test_bundle_steps_do_not_receive_blank_apple_notarization_variables():
         assert "TAURI_SIGNING_PRIVATE_KEY" in env
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="macOS notarization step uses POSIX bash")
 def test_blank_apple_credentials_are_not_exported_for_notarization(tmp_path):
     result, recorded = _run_notarization_step(tmp_path, {
         "APPLE_ID": "",
@@ -583,6 +585,7 @@ def test_blank_apple_credentials_are_not_exported_for_notarization(tmp_path):
     assert recorded == ""
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="macOS notarization step uses POSIX bash")
 def test_configured_apple_credentials_are_exported_for_notarization(tmp_path):
     result, recorded = _run_notarization_step(tmp_path, {
         "APPLE_ID": "person@example.com",
@@ -597,6 +600,7 @@ def test_configured_apple_credentials_are_exported_for_notarization(tmp_path):
         assert f"{name}<<" in recorded
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="macOS notarization step uses POSIX bash")
 def test_partial_apple_credentials_are_refused(tmp_path):
     result, recorded = _run_notarization_step(tmp_path, {
         "APPLE_ID": "person@example.com",
