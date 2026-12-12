@@ -61,8 +61,11 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          git fetch --depth=1 origin "refs/tags/${RELEASE_TAG}:refs/tags/${RELEASE_TAG}"
-          tag_commit="$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")"
+          # actions/checkout stores the commit at refs/tags/<tag>. An annotated
+          # tag on origin is a different object, so fetching it onto that same
+          # ref is rejected. Read the remote tag through a separate ref.
+          git fetch --no-tags --depth=1 origin "+refs/tags/${RELEASE_TAG}:refs/release-check/${RELEASE_TAG}"
+          tag_commit="$(git rev-parse "refs/release-check/${RELEASE_TAG}^{commit}")"
           head_commit="$(git rev-parse HEAD)"
           if [ "$tag_commit" != "$head_commit" ]; then
             echo "Tag ${RELEASE_TAG} points at ${tag_commit}, but this workflow checked out ${head_commit}."
