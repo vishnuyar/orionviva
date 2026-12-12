@@ -127,6 +127,74 @@ def test_yearless_txn_dates_take_the_period_year():
     assert facts.transactions[0].date == "2024-04-18"      # year inferred
 
 
+def test_a_small_model_reading_of_a_signed_period_statement_still_reconciles():
+    """The core-job page prints a date range, a minus on the amount, a page
+    as text, and a blank ending-balance row. Those are printed forms, not
+    missing figures. The identity still has to close."""
+    from vivacore.verify.arithmetic import check_balance_identity
+
+    out = json.dumps({
+        "doc_type": "checking_statement", "doc_type_confidence": 0.8,
+        "account_ref": "Fixture Checking",
+        "account_number": "••••4417", "institution": "Fixture Bank",
+        "account_names": ["Fixture Holder"],
+        "source_account_ref": "4417", "source_account_ref_page": "1",
+        "opening": {"amount_raw": "2,000.00",
+                    "date_raw": "02/01/2026 – 02/28/2026", "page": "1"},
+        "closing": {"amount_raw": "2,850.00",
+                    "date_raw": "02/01/2026 – 02/28/2026", "page": 1.0},
+        "transactions": [
+            {"date_raw": "02/03/2026", "description": "Payroll",
+             "amount_raw": "1,500.00", "balance_effect": "increase",
+             "source_reference": None, "page": "1"},
+            {"date_raw": "02/10/2026", "description": "Transfer out",
+             "amount_raw": "-400.00", "source_reference": "XFER-1",
+             "counterparty_reference": "8802", "page": "1"},
+            {"date_raw": "02/18/2026", "description": "Card payment",
+             "amount_raw": "(250.00)", "page": "1"},
+            {"date_raw": "", "description": "Ending Balance",
+             "amount_raw": "", "running_balance_raw": "2,850.00"},
+        ],
+    })
+    facts, err = from_model_json(out, "doc-range", "en-US", "USD")
+    assert err is None, err
+    assert facts.opening_date == "2026-02-01"
+    assert facts.closing_date == "2026-02-28"
+    assert facts.source_account_ref_page == 1
+    assert [txn.page for txn in facts.transactions] == [1, 1, 1]
+    assert [txn.amount for txn in facts.transactions] == [
+        Decimal("1500.00"), Decimal("-400.00"), Decimal("-250.00")]
+    identity = check_balance_identity(
+        facts.opening_amount, [txn.amount for txn in facts.transactions],
+        facts.closing_amount)
+    assert identity.passed, identity.explain()
+    short = check_balance_identity(
+        facts.opening_amount, [txn.amount for txn in facts.transactions[:-1]],
+        facts.closing_amount)
+    assert not short.passed
+
+
+def test_a_blank_date_with_an_amount_is_still_refused():
+    out = _stmt([
+        {"date_raw": "", "description": "Ending Balance",
+         "amount_raw": "2,850.00", "balance_effect": "decrease"},
+    ])
+    facts, err = from_model_json(out, "doc1", "en-US", "USD")
+    assert facts is None and "date" in err
+
+
+def test_a_page_that_is_not_a_whole_number_is_refused():
+    out = json.dumps({
+        "doc_type": "checking_statement",
+        "opening": {"amount_raw": "1.00", "date_raw": "2026-02-01", "page": 1},
+        "closing": {"amount_raw": "1.00", "date_raw": "2026-02-28", "page": 1},
+        "transactions": [],
+        "source_account_ref_page": "next",
+    })
+    facts, err = from_model_json(out, "doc1", "en-US", "USD")
+    assert facts is None and "source_account_ref_page" in err
+
+
 def test_yearless_txn_across_year_boundary():
     # A Dec 2024 -> Jan 2025 statement: a 12/28 line is 2024, a 01/03 line is 2025.
     out = json.dumps({

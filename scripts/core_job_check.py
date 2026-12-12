@@ -184,6 +184,9 @@ def _ask(vault_dir: Path, pdfs: list[Path], questions: list[str], mode: str, fac
         notes.append(f"ingest   {path.name}  {action}")
         if action != "posted":
             posted = False
+            reason = _latest_parse_error(vault)
+            if reason:
+                notes.append(f"reason   {_clip(reason)}")
             break
     if not posted:
         notes.append("figures not graded from a question: a statement was not posted")
@@ -223,8 +226,25 @@ def _ask(vault_dir: Path, pdfs: list[Path], questions: list[str], mode: str, fac
             turn_id=secrets.token_urlsafe(9))
         notes.append(f"asked    {question}")
         notes.append(f"said     {_clip(said.get('text') or said.get('refusal'))}")
+        for exchange in getattr(turn, "exchanges", ()) or ():
+            detail = getattr(exchange, "parse_error", "") or ""
+            if detail:
+                notes.append(f"detail   {_clip(detail)}")
         figures.extend(said.get("figures") or [])
     return figures, notes
+
+
+def _latest_parse_error(vault) -> str:
+    """The last read error recorded for this upload, when the ledger has one."""
+    error = ""
+    for event in vault.ledger.events():
+        if event.event_type != "ReadRecorded":
+            continue
+        parse_error = event.body.get("parse_error")
+        if parse_error:
+            phase = event.body.get("phase") or "read"
+            error = f"{phase}: {parse_error}"
+    return error
 
 
 def _clip(text) -> str:

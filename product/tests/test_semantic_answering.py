@@ -73,7 +73,13 @@ def test_model_contract_cannot_author_executable_program_fields():
         "named_account_balance", "needs_attention",
         "category_spending_period", "net_worth", "credit_card_debt",
         "classification_explanation")
-    assert families.get("account_inventory").runtime_selectable is False
+    assert families.get("account_inventory").runtime_selectable is True
+    names = [tool["name"] for tool in families.model_tools()]
+    assert "select_account_inventory" in names
+    inventory = families.get("account_inventory").user_example
+    net = families.get("net_worth").user_example
+    assert "each account" in inventory and "not the single net total" in inventory
+    assert "single net total" in net and "not the separate balance" in net
 
 
 def test_every_reviewed_family_lowers_and_validates_before_a_read():

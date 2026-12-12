@@ -73,7 +73,7 @@ def _comparison(**overrides):
 def test_everyday_analysis_is_an_executable_reviewed_catalog():
     families = SemanticFamilyRegistry()
     assert ANALYSIS_FAMILIES <= set(families.supported_ids)
-    assert families.get("account_inventory").runtime_selectable is False
+    assert families.get("account_inventory").runtime_selectable is True
 
 
 @pytest.mark.parametrize("family,group", [

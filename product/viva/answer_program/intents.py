@@ -328,8 +328,8 @@ class SemanticFamilyRegistry:
                 user_example="show category spending over explicit inclusive dates"),
             "net_worth": SemanticFamily(
                 "net_worth", _object(), ("net_worth",), _net_worth,
-                user_label="current supported net worth by currency",
-                user_example="show current supported net worth by currency with its limits"),
+                user_label="the single net total by currency",
+                user_example="the single net total by currency, not the separate balance of each account"),
             "credit_card_debt": SemanticFamily(
                 "credit_card_debt", _object(),
                 ("card_debt",), _card_debt,
@@ -345,9 +345,9 @@ class SemanticFamilyRegistry:
             "account_inventory": SemanticFamily(
                 "account_inventory", _object(),
                 ("balance", "owed", "measurement_date", "evidence_grade",
-                 "completeness"), _account_inventory, runtime_selectable=False,
-                user_label="a full account inventory",
-                user_example="every account with its evidence status"),
+                 "completeness"), _account_inventory,
+                user_label="each account's balance and each amount owed",
+                user_example="the balance of each account and each amount owed, not the single net total"),
         }
         from .selected_balances import family as selected_balance_family
         self._families["selected_account_balances"] = selected_balance_family()

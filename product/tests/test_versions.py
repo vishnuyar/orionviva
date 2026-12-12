@@ -110,7 +110,7 @@ def test_an_undeclared_family_raises_and_says_what_is_declared():
 # These exact AST sites and full source bytes are reviewed replay contracts.
 _FIXED_WIRE_VERSION_SITES = {'ingest/paystub.py': {'sha256': '24ce7a3f5e92b46eaccf3043b50aa62c0a7c063ae68f9879c21300d4dc1fc91a',
                        'sites': [(173, 97, 'payroll-source-v2')]},
- 'domain/registry.py': {'sha256': '5b79fa5cdc86bb11020392747fd1d5571c832f913604ce335e8c7cbac34fb232',
+ 'domain/registry.py': {'sha256': '1d089b43e469119ce441442dceee5d98ec555073bec775acbf9c27284118d096',
                         'sites': [(103, 24, 'payroll-source-v2')]},
  'investment/payroll_extraction.py': {'sha256': 'a3d88941829bc47f53c482422f804223a41b716df8f5f99521652eadbc6801ba',
                                       'sites': [(26, 50, 'payroll-source-v2')]},

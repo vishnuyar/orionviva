@@ -56,7 +56,7 @@ class DocProfile:
     identity: str = BALANCE_IDENTITY
     profile_version: str = "bal-v1"
     aliases: frozenset[str] = field(default_factory=frozenset)
-    extract_base: str = "base-v2"
+    extract_base: str = "base-v3"
     type_fragment: str = "balance-generic-v1"
     instrument_source_contract: str | None = None
 

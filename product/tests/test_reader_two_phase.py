@@ -67,6 +67,45 @@ _EXTRACT_JSON = (
     '"amount_raw":"50.00","balance_effect":"decrease"}]}')
 
 
+def test_string_pages_and_a_blank_total_row_stay_inside_the_document(monkeypatch):
+    """A one-page read whose pages arrive as text must not be parked as if
+    the evidence were outside the file."""
+    cheap = (
+        '{"doc_type_confidence":0.9,"account_ref":"Fixture Checking",'
+        '"source_account_ref":"4417","source_account_ref_page":"1",'
+        '"opening":{"amount_raw":"2,000.00","date_raw":"02/01/2026 – 02/28/2026","page":"1"},'
+        '"closing":{"amount_raw":"3,100.00","date_raw":"02/01/2026 – 02/28/2026","page":"1"},'
+        '"transactions":['
+        '{"date_raw":"02/03/2026","description":"Payroll","amount_raw":"1500.00",'
+        '"balance_effect":"increase","page":"1"},'
+        '{"date_raw":"02/10/2026","description":"Transfer","amount_raw":"-400.00",'
+        '"source_reference":"XFER-1","counterparty_reference":"8802","page":"1"},'
+        '{"date_raw":"","description":"Ending Balance","amount_raw":""}]}')
+    replies = iter([
+        _result('{"doc_type":"checking_statement","doc_type_confidence":0.91}'),
+        _result(cheap),
+    ])
+
+    class Adapter:
+        def extract(self, pages, prompt):
+            return next(replies)
+
+    monkeypatch.setattr("viva.ingest.reader.adapter_for", lambda spec: Adapter())
+    from viva.ingest.reader import read_prepared_statement
+    from vivacore.models import ModelSpec
+
+    spec = ModelSpec(name="t", adapter="openai-compatible", model="fake",
+                     base_url="http://example.invalid", api_key_env=None)
+    result = read_prepared_statement(
+        tuple(_pages(1)), "embedded", "doc", spec, "en-US", "USD")
+    assert result.error is None, result.error
+    assert result.facts is not None
+    assert [txn.amount for txn in result.facts.transactions] == [
+        Decimal("1500.00"), Decimal("-400.00")]
+    assert result.facts.closing_amount - result.facts.opening_amount == sum(
+        txn.amount for txn in result.facts.transactions)
+
+
 def test_extract_phase_stamps_the_composite_prompt_version():
     rr = read_with_retry(lambda p: _result(_EXTRACT_JSON), "PROMPT", "doc",
                          "en-US", "USD", prompt_version="extract:base-v1+card-v1")

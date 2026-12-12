@@ -116,3 +116,19 @@ def test_conversation_requires_exactly_one_tool_call(monkeypatch):
     assert len(turn.tool_calls) == 1
     assert calls[0]["tool_choice"] == "required"
     assert calls[0]["parallel_tool_calls"] is False
+
+
+def test_a_gemini_conversation_omits_the_openai_required_tool_fields(monkeypatch):
+    calls = _stub(monkeypatch, [_payload(
+        "", "tool_calls", message={"tool_calls": [{"id": "one",
+            "function": {"name": "select", "arguments": "{}"}}]})])
+    spec = ModelSpec(name="t", adapter="openai-compatible",
+                     model="google/gemini-2.5-flash-lite",
+                     base_url="https://openrouter.ai/api/v1", api_key_env=None)
+    oc.OpenAICompatAdapter(spec).converse(
+        [{"role": "user", "content": "choose"}],
+        [{"name": "select", "description": "choose",
+          "parameters": {"type": "object", "properties": {}}}])
+
+    assert calls[0]["tool_choice"] == "auto"
+    assert "parallel_tool_calls" not in calls[0]

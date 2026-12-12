@@ -33,6 +33,12 @@ jobs:
           uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes --no-deps -r product/requirements-sqlcipher-wheels.txt
       - name: Check surface contract artifact
         run: uv run python scripts/check_surface_contract.py --check
+      # A pull request checks out GitHub's merge commit. Its message is
+      # "Merge … into …", so the impact note written on the branch is on the
+      # head commit, which this checkout does not contain until it is fetched.
+      - name: Fetch the pull request head
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags --depth=50 origin "pull/${{ github.event.pull_request.number }}/head"
       - name: Check surface impact gate
         run: uv run python scripts/check_surface_impact.py --check
       # Surface contract and boundary tests are collected by the complete

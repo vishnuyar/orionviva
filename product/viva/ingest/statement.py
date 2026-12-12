@@ -11,6 +11,7 @@ shared deterministic normalizers (``parse_amount`` / ``parse_date``), so:
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 
@@ -204,6 +205,117 @@ def _txn_date(raw, locale: str, open_iso: str, close_iso: str
 
 
 
+# A date printed inside a longer field, such as a statement-period range.
+# Direct parse still wins for a field that is only a date.
+_DATE_TOKEN = re.compile(
+    r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}"
+    r"|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}"
+    r"|[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}"
+    r"|\d{1,2}\s+[A-Za-z]{3,9}\.?,?\s+\d{4}"
+)
+
+
+def _blank(value) -> bool:
+    return value is None or (type(value) is str and not value.strip())
+
+
+def _page(value) -> tuple[int | None, str | None]:
+    """A page the model named.
+
+    A whole number written as a string or a one-decimal float is that page.
+    A missing page stays missing. Nothing here substitutes page 1."""
+    if _blank(value):
+        return None, None
+    if type(value) is bool:
+        return None, "page must be a positive integer"
+    number = None
+    if type(value) is int:
+        number = value
+    elif type(value) is float and value.is_integer():
+        number = int(value)
+    elif type(value) is str and value.strip().isdigit():
+        number = int(value.strip())
+    if number is None or number < 1:
+        return None, "page must be a positive integer"
+    return number, None
+
+
+def _optional_text(value, label: str) -> tuple[str | None, str | None]:
+    """Printed text. JSON null means the page left it blank, not a refusal."""
+    if value is None:
+        return "", None
+    if type(value) is not str:
+        return None, f"{label} must be printed text"
+    return value, None
+
+
+def _bound_date(raw, locale: str, which: str) -> tuple[str | None, str | None]:
+    """One end of a period.
+
+    A field that is a single date parses as that date. A field that copies a
+    printed range contributes the first date as the start and the last as the
+    end. No date is invented when the field contains none."""
+    iso, err = _date(raw, locale)
+    if iso:
+        return iso, None
+    found = []
+    for token in _DATE_TOKEN.findall(str(raw or "")):
+        parsed, _token_err = _date(token, locale)
+        if parsed:
+            found.append(parsed)
+    if not found:
+        return None, err
+    return (found[0] if which == "start" else found[-1]), None
+
+
+def _transactions(rows, locale: str, currency: str, open_date: str,
+                  close_date: str) -> tuple[list[TxnFact] | None, str | None]:
+    """The dated lines. A row with no date and no amount is not a line.
+
+    That row is a heading or an ending-balance label. Dropping it does not
+    turn a missing figure into zero: a row that prints an amount is still
+    required to parse, and a real line that was left out fails reconciliation."""
+    txns: list[TxnFact] = []
+    for i, rt in enumerate(rows):
+        if not isinstance(rt, dict):
+            return None, f"transaction {i} is not an object"
+        if _blank(rt.get("date_raw")) and _blank(rt.get("amount_raw")):
+            continue
+        mag, err = _amount(rt.get("amount_raw"), locale, currency)
+        if err:
+            return None, f"transaction {i} {err}"
+        when, err = _txn_date(rt.get("date_raw"), locale, open_date, close_date)
+        if err:
+            return None, f"transaction {i} {err}"
+        # amount_raw is a positive magnitude; the sign is the movement's effect
+        # on the printed balance. A minus or parentheses left on the magnitude
+        # is that printed effect when the model named no effect of its own.
+        signed, err = _signed_amount(rt, abs(mag), i)
+        if (err and mag < 0 and _blank(rt.get("balance_effect"))
+                and _blank(rt.get("direction"))):
+            signed, err = -abs(mag), None
+        if err:
+            return None, err
+        running = None
+        if rt.get("running_balance_raw") not in (None, ""):
+            rb, rberr = _amount(rt["running_balance_raw"], locale, currency)
+            running = rb if rberr is None else None
+        texts = {}
+        for field_name in ("source_reference", "counterparty_reference"):
+            text, err = _optional_text(rt.get(field_name, ""), f"transaction {i} {field_name}")
+            if err:
+                return None, err
+            texts[field_name] = text
+        page, err = _page(rt.get("page"))
+        if err:
+            return None, f"transaction {i} {err}"
+        txns.append(TxnFact(date=when, description=str(rt.get("description", "")),
+                            amount=signed, page=page, running_balance=running,
+                            source_reference=texts["source_reference"],
+                            counterparty_reference=texts["counterparty_reference"]))
+    return txns, None
+
+
 def from_model_json(text: str, doc_id: str, locale: str,
                     currency: str) -> tuple[StatementFacts | None, str | None]:
     """Parse a model's statement read into canonical StatementFacts.
@@ -230,46 +342,18 @@ def from_model_json(text: str, doc_id: str, locale: str,
     open_amt, err = _amount(data["opening"].get("amount_raw"), locale, currency)
     if err:
         return None, f"opening {err}"
-    open_date, err = _date(data["opening"].get("date_raw"), locale)
+    open_date, err = _bound_date(data["opening"].get("date_raw"), locale, "start")
     if err:
         return None, f"opening {err}"
     close_amt, err = _amount(data["closing"].get("amount_raw"), locale, currency)
     if err:
         return None, f"closing {err}"
-    close_date, err = _date(data["closing"].get("date_raw"), locale)
+    close_date, err = _bound_date(data["closing"].get("date_raw"), locale, "end")
     if err:
         return None, f"closing {err}"
-
-    txns: list[TxnFact] = []
-    for i, rt in enumerate(data["transactions"]):
-        if not isinstance(rt, dict):
-            return None, f"transaction {i} is not an object"
-        mag, err = _amount(rt.get("amount_raw"), locale, currency)
-        if err:
-            return None, f"transaction {i} {err}"
-        d, err = _txn_date(rt.get("date_raw"), locale, open_date, close_date)
-        if err:
-            return None, f"transaction {i} {err}"
-        # amount_raw is a positive magnitude; the sign is the movement's effect
-        # on the printed balance. Account-kind-agnostic, so one identity
-        # reconciles checking, savings and cards alike.
-        signed, err = _signed_amount(rt, abs(mag), i)
-        if err:
-            return None, err
-        # The running balance is a diagnosis aid, not part of the identity: if
-        # it is present but unreadable it degrades to None rather than failing
-        # the parse.
-        running = None
-        if rt.get("running_balance_raw") not in (None, ""):
-            rb, rberr = _amount(rt["running_balance_raw"], locale, currency)
-            running = rb if rberr is None else None
-        for field_name in ("source_reference", "counterparty_reference"):
-            if type(rt.get(field_name, "")) is not str:
-                return None, f"transaction {i} {field_name} must be printed text"
-        txns.append(TxnFact(date=d, description=str(rt.get("description", "")),
-                            amount=signed, page=rt.get("page"),
-                            running_balance=running, source_reference=rt.get("source_reference", ""),
-                            counterparty_reference=rt.get("counterparty_reference", "")))
+    txns, err = _transactions(data["transactions"], locale, currency, open_date, close_date)
+    if err:
+        return None, err
 
     raw_names = data.get("account_names")
     if isinstance(raw_names, list):
@@ -279,11 +363,18 @@ def from_model_json(text: str, doc_id: str, locale: str,
     else:
         names = []
 
-    if type(data.get("source_account_ref", "")) is not str:
-        return None, "source_account_ref must be printed text"
-    reference_page = data.get("source_account_ref_page")
-    if reference_page is not None and (type(reference_page) is not int or reference_page < 1):
+    reference, err = _optional_text(data.get("source_account_ref", ""), "source_account_ref")
+    if err:
+        return None, err
+    reference_page, err = _page(data.get("source_account_ref_page"))
+    if err:
         return None, "source_account_ref_page must be a positive page"
+    opening_page, err = _page(data["opening"].get("page"))
+    if err:
+        return None, f"opening {err}"
+    closing_page, err = _page(data["closing"].get("page"))
+    if err:
+        return None, f"closing {err}"
     facts = StatementFacts(
         doc_id=doc_id,
         doc_type=str(data.get("doc_type", "unknown")).strip().lower(),
@@ -293,11 +384,10 @@ def from_model_json(text: str, doc_id: str, locale: str,
         opening_amount=open_amt, opening_date=open_date,
         closing_amount=close_amt, closing_date=close_date,
         transactions=txns,
-        opening_page=data["opening"].get("page"),
-        closing_page=data["closing"].get("page"),
+        opening_page=opening_page, closing_page=closing_page,
         account_number=str(data.get("account_number", "")),
         institution=str(data.get("institution", "")),
-        account_names=names, source_account_ref=data.get("source_account_ref", ""),
+        account_names=names, source_account_ref=reference,
         source_account_ref_page=reference_page,
     )
     return facts, None

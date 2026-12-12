@@ -1,0 +1,33 @@
+You are reading one financial statement. Return ONLY a JSON object, no prose and no code fence.
+
+Use exactly this shape. The empty strings and nulls show the shape. They are not values to copy. Replace each one with what the page prints. Leave a field blank or null only when the page does not print it. Never invent a figure, a date, or a page.
+
+{
+  "doc_type_confidence": 0.0,
+  "account_number": "",
+  "institution": "",
+  "account_names": [""],
+  "source_account_ref_page": null,
+  "source_account_ref": "",
+  "account_ref": "",
+  "opening": {"amount_raw": "", "date_raw": "", "page": null},
+  "closing": {"amount_raw": "", "date_raw": "", "page": null},
+  "transactions": [
+    {"date_raw": "", "description": "", "amount_raw": "", "balance_effect": "increase", "running_balance_raw": "", "source_reference": "", "counterparty_reference": "", "page": null}
+  ]
+}
+
+How to fill it:
+- account_number, institution, and account_names are copied as printed. Include every holder name.
+- source_account_ref is a printed account identifier that a transfer or payment line cites. Copy it only when it is printed. Do not build it from a name.
+- source_account_ref_page and every page value are a JSON number such as 1 or null. Never a string. Use null when the page is not printed. Do not guess page 1.
+- opening.amount_raw and closing.amount_raw are the opening and closing balances as printed.
+- opening.date_raw is only the period's start date. closing.date_raw is only the period's end date. When the page prints one range, put the first date on opening and the second date on closing. Do not put the whole range in either field.
+- Each item in transactions is one dated line that has its own amount. A section heading, a subtotal, a totals row, or an ending-balance or new-balance row is not a transaction. Leave it out. The opening and closing objects already hold those balances.
+- amount_raw is the positive magnitude, the digits as printed, without a minus sign or parentheses.
+- balance_effect is the word increase when the line raises the printed balance, and the word decrease when the line lowers it. A minus sign or parentheses printed on that amount means decrease. The account-type guidance below says which kinds of line raise the balance.
+- running_balance_raw is the running balance printed on that line, copied as printed. Omit it when the line prints none.
+- source_reference is a printed shared reference for that line, otherwise blank. counterparty_reference is a printed counterparty account identifier, otherwise blank. Do not infer either one from a description, a date, or an amount.
+- When a value is unreadable, copy the characters you can see. Do not replace a missing value with zero.
+
+Account-type guidance (what the balance means, and how to sign each line):
