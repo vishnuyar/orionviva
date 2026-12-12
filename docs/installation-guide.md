@@ -1,111 +1,358 @@
 # Installing OrionViva
 
-OrionViva is an early desktop application for macOS, Windows, and Linux, in
-developer preview. There is no published release. The
-[Releases page](https://github.com/vishnuyar/orionviva/releases) has no
-installer, so do not download one. The way to run the application today is to
-build it from source, below.
+OrionViva is a local-first personal financial agent for macOS, Windows, and
+Linux. The application and your encrypted vault stay on your computer. Viva
+is the financial butler you talk to once a vault is open. This page is how
+you install the application and open it the first time.
 
-A release workflow can build desktop installers and open a **draft** GitHub
-Release when a maintainer pushes a `v*` tag. Publishing that draft is a
-separate step. Until a maintainer publishes one, nothing on the Releases page
-is an OrionViva installer. The steps are in
-[RELEASING.md](../RELEASING.md). This guide does not claim that tag has been
-pushed.
+A published build is the desktop application: the interface and the
+financial engine in one install.
 
-A published release would package the desktop interface and its Python
-financial engine together, so an end user would not install Python or Node.js.
-That build is not published.
+## Releases
 
-## No installer to download
+Installers are listed on the
+[Releases page](https://github.com/vishnuyar/orionviva/releases) after a
+maintainer publishes one. Publishing takes two steps: a `v*` tag, such as
+`v0.1.0`, and then a person publishing the draft GitHub Release that tag
+opens. No release is published yet, so that page has no installer. Until the
+first one is published, [build from source](#build-from-source).
 
-Nothing on GitHub Releases is an OrionViva installer yet. Building from source
-is the only current path. The notes below describe the application once that
-build is running, including the credential store each platform uses.
+A published release contains:
 
-When a release is published, its assets include `SHA256SUMS.txt`. Check the
-download before opening it:
+- macOS Apple silicon: a `.dmg` whose name contains `aarch64`.
+- macOS Intel: a `.dmg` whose name contains `x64`.
+- The Mac application bundle, packed as `.app.tar.gz`, when that archive is
+  attached beside the disk image.
+- Windows 64-bit: an NSIS installer (`.exe`) and an `.msi`. There is no
+  32-bit build and no Windows on ARM build.
+- Linux 64-bit x86: a `.deb` and an `.AppImage`. There is no ARM Linux build.
+- `SHA256SUMS.txt`, one checksum for each file attached to that release.
+
+OrionViva has no automatic update channel. A newer version is a new download.
+
+Read the notes on the release you install. They say whether the Apple and
+Windows signing secrets were set for that build.
+
+Until those secrets are configured, the notes describe the build this way,
+and the first-launch steps below match that description:
+
+- The macOS app is ad-hoc signed with identity `-`. That is a local
+  signature. It is not a Developer ID signature, and Apple has not notarized
+  the app. Gatekeeper will not treat it as a notarized app.
+- The Windows installers have no Authenticode signature. SmartScreen will
+  warn.
+- Linux has no publisher signature. The checksum is the check.
+
+A later release whose notes say the Apple or Windows secrets were set is
+installed in the ordinary way for that system. Those notes mean the secrets
+were present for the run. They are not themselves a stapled notarization
+ticket or a finished Authenticode check. Verify `SHA256SUMS.txt` either way.
+A matching checksum means the file is the one that was uploaded. It does not
+mean Apple or Microsoft signed it.
+
+## Check the download
+
+Put `SHA256SUMS.txt` and the installer in the same folder. Each line is 64
+lowercase hexadecimal digits, two spaces, then the file name. In the commands
+below, replace `YOUR-FILE` with that file name, including the extension.
+
+On Linux, and on macOS when `sha256sum` is installed:
+
+```sh
+awk -v name="YOUR-FILE" '$2 == name' SHA256SUMS.txt | sha256sum -c
+```
+
+On macOS without `sha256sum`:
+
+```sh
+awk -v name="YOUR-FILE" '$2 == name' SHA256SUMS.txt | shasum -a 256 -c
+```
+
+A good check ends in `YOUR-FILE: OK`. If the command says no properly
+formatted checksum lines were found, the name does not match
+`SHA256SUMS.txt`.
+
+When every file from the release is in that folder, check them together:
 
 ```sh
 sha256sum -c SHA256SUMS.txt
 ```
 
-On macOS without `sha256sum`, use `shasum -a 256 -c SHA256SUMS.txt`. On
-Windows, compare `Get-FileHash -Algorithm SHA256` with the matching line. A
-matching digest means the file matches the uploaded asset. It does not mean
-Apple or Microsoft signed it.
+On macOS without `sha256sum`, the full check is
+`shasum -a 256 -c SHA256SUMS.txt`. A file you did not download fails this
+form. Use the one-file command when you downloaded a single installer.
 
-Until the Apple and Windows signing secrets in RELEASING.md are configured,
-macOS bundles from that workflow are ad-hoc signed (not a Developer ID, and
-not notarized) and Windows installers are unsigned. Linux has no publisher
-signature. The draft notes for that run say which of those is true. Do not
-treat an ad-hoc or unsigned file as notarized because the checksum matched.
+On Windows, in PowerShell, from that same folder:
 
-### macOS
+```powershell
+$name = "YOUR-FILE"
+$pattern = "^[0-9a-f]{64}  " + [regex]::Escape($name) + "$"
+$line = @(Get-Content .\SHA256SUMS.txt | ForEach-Object { $_.TrimEnd() } | Where-Object { $_ -match $pattern })
+if ($line.Count -ne 1) { "$name is not listed once in SHA256SUMS.txt" }
+else {
+  $expected = ($line[0] -split "  ", 2)[0]
+  $actual = (Get-FileHash -Algorithm SHA256 -Path ".\$name").Hash.ToLower()
+  if ($actual -eq $expected) { "$name matches" } else { "$name does not match" }
+}
+```
 
-OrionViva uses macOS Keychain to protect the default vault's directory and
-vaultphrase. macOS may ask for permission to use that credential. Denying
-access does not alter the vault, but automatic opening will not work until the
-credential can be accessed or is replaced by opening the vault again.
+`matches` is the passing result. PowerShell prints uppercase digits;
+`SHA256SUMS.txt` uses lowercase. The comparison treats them as lowercase.
 
-### Windows
+If the check fails, delete the installer and download it again from the same
+release. Leave it unopened.
 
-OrionViva uses Windows Credential Manager to protect the default vault's
-directory and vaultphrase. The credential belongs to the signed-in Windows
-user. A different Windows account must unlock the vault separately.
+## Install on macOS
 
-### Linux
+On Apple silicon, About This Mac shows an Apple M-series chip. Download the
+`.dmg` whose name contains `aarch64`. On an Intel Mac, download the `.dmg`
+whose name contains `x64`. Check the file, then open the disk image and drag
+**OrionViva** to **Applications**. Eject the disk image. Open OrionViva from
+Applications.
 
-The current automatic protected-credential implementation targets macOS Keychain
-and Windows Credential Manager. A Linux build requires the vaultphrase after an
-application restart. Required WebKit and desktop libraries vary by distribution.
+An `.app.tar.gz` on the same release is the application bundle without a
+disk image. Prefer the `.dmg`, because its name shows `aarch64` or `x64`.
+To use the archive, check its name against `SHA256SUMS.txt`, unpack it, and
+move `OrionViva.app` to Applications:
 
-## Browser option
+```sh
+tar -xzf YOUR-FILE.app.tar.gz
+```
 
-Builds containing **Open in browser** can serve the interface to your default
-browser on the same computer. Launch OrionViva, then choose that action. The app
-must keep running; no separate Python, Node.js or web server setup is required
-beyond the source build below. There is no separate published installer.
-See [usage](usage-guide.md) for creating/opening vaults and ending browser access.
+### First launch of an ad-hoc Mac build
 
-Only one instance of this build runs per operating-system user. Use the existing
-app if a second launch reports that OrionViva is already running.
+Follow this when the release notes say the Apple signing secrets were not
+set. The app is ad-hoc signed and has not been notarized.
+
+1. In Finder, Control-click **OrionViva** in Applications and choose
+   **Open**.
+2. If macOS says it cannot verify the developer, choose **Open**.
+3. If that button is absent, open **System Settings → Privacy & Security**
+   and choose **Open Anyway** beside the OrionViva notice, then **Open**.
+
+macOS sometimes reports an ad-hoc app as damaged after download. When the
+checksum matched and the notes say the build is ad-hoc, that message is the
+download quarantine blocking the signature. Clear the quarantine marker on
+this copy:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/OrionViva.app
+```
+
+Open OrionViva from Applications. Clearing the marker does not notarize the
+app and does not assign a Developer ID. If the command says the attribute is
+already absent, open the app.
+
+When the notes say the Apple secrets were set, drag the app to Applications
+and open it there.
+
+## Install on Windows
+
+Download the NSIS `.exe` or the `.msi`. Both are 64-bit installers for the
+same application. Check the file you chose, run it, and start OrionViva from
+the Start menu.
+
+### First launch of an unsigned Windows installer
+
+Follow this when the release notes say the Windows signing secrets were not
+set. The installer has no Authenticode signature.
+
+1. Run the installer.
+2. If Windows shows **Windows protected your PC**, choose **More info**,
+   then **Run anyway**.
+
+SmartScreen shows that warning for a file with no Authenticode signature. A
+matching checksum does not add one.
+
+When the notes say the Windows secrets were set, run the installer directly.
+
+## Install on Linux
+
+Download the `.deb` or the `.AppImage`. Both are 64-bit x86. Check the file.
+Linux builds have no publisher signature.
+
+The `.deb` is built on Ubuntu 22.04. On Debian or Ubuntu, from the download
+folder:
+
+```sh
+sudo apt install ./YOUR-FILE.deb
+```
+
+If the package manager asks for WebKitGTK, GTK, or AppIndicator libraries,
+install the packages it names and run the command again. Start OrionViva
+from the application menu.
+
+For the AppImage:
+
+```sh
+chmod +x ./YOUR-FILE.AppImage
+./YOUR-FILE.AppImage
+```
+
+If the AppImage does not start, install FUSE and WebKitGTK 4.1 from your
+distribution and try again. Package names differ by distribution.
+
+## Open in browser
+
+OrionViva can open the same interface in a browser on this computer. Launch
+the app, expand **Browser access**, and choose **Open in browser**. Leave
+the app running. Quitting the app ends the browser session. This is local
+use of the installed application, not a separate website. Session details
+are in the [usage guide](usage-guide.md#open-in-browser).
+
+One copy runs for each operating-system user. If a second launch says
+OrionViva is already running, use the window that is already open.
 
 ## First launch
 
-The welcome screen offers three entry points:
+The welcome screen offers four ways in.
 
-- **Try sample data** to explore invented records before adding your own.
-- **Set up my vault** to choose a folder and vaultphrase for a new encrypted vault.
-- **Open existing vault** to select a vault folder and enter its vaultphrase.
+### Try sample data
 
-Folder and vaultphrase fields appear after a private-vault choice. The setup
-form retains an explicit creation choice; choosing a folder alone never creates
-a vault. Protection and device-credential details are expandable beside it.
+**Try sample data** prepares a six-month fictional vault on this computer:
+checking, a card, and savings. Nothing in it is yours. A frame on screen
+marks the sample until you leave it. **Open the five-year life** is a longer
+fictional vault. If OrionViva says that sample is not ready, it leaves your
+records unopened. The sample never becomes your default private vault.
 
-Creating a vault is never inferred from a missing folder. Select **Make a new
-vault in that folder** before using **Make and open vault**.
+### Set up my vault
 
-Keep an independent record of the vaultphrase. Keychain or Credential Manager
-provides automatic opening on one device; it is not a portable recovery method.
+1. Choose **Set up my vault**.
+2. Choose an empty folder, or type its path. **Choose folder** opens the
+   system folder dialog when the app can offer one.
+3. Enter a vaultphrase in **Passphrase**. Keep a copy somewhere independent
+   of this computer. A lost vaultphrase cannot be recovered from the vault.
+4. Select **Make a new vault in that folder**.
+5. Choose **Make and open vault**.
 
-If you have an encrypted backup rather than a vault folder, choose **Restore
-a backup** on welcome. Restore into an empty folder with the backup's
-passphrase, then explicitly open the recovered vault. See the
-[recovery instructions](usage-guide.md#close-switch-export-and-restore).
+Choosing a folder does not create a vault. The creation choice has to be
+selected. Opening an existing vault never creates one.
+
+### Open existing vault
+
+1. Choose **Open existing vault**.
+2. Choose the vault folder and enter its vaultphrase.
+3. Leave **Open an existing vault** selected.
+4. Choose **Open local vault**.
+
+### Restore a backup
+
+Use this when you have an encrypted `.orionvault` backup.
+
+1. Choose **Restore a backup**.
+2. Choose the backup file and an empty destination folder. You can type the
+   paths. **Choose backup file** and **Choose restore folder** appear when
+   the app can open system dialogs.
+3. Enter the backup's vaultphrase and choose **Restore backup**.
+
+OrionViva checks the backup before it writes the recovered vault. A wrong
+vaultphrase or a failed check leaves the destination available for another
+attempt. Files already in that folder stay where they are. After a completed
+restore, choose **Open restored vault** and enter the vaultphrase again.
+Restore does not open the vault and does not save a device credential. If a
+restore stops answering, look in the destination folder before trying again.
+The recovered vault may already be there.
+
+Export and restore after a vault is open live in **Trust & settings**. See
+the [usage guide](usage-guide.md#close-switch-export-and-restore).
+
+## Where the vaultphrase is kept
+
+The vault folder does not contain the vaultphrase. Moving the folder to
+another computer still requires the vaultphrase you kept.
+
+On macOS, a successful open stores the folder and vaultphrase in Keychain.
+Later launches can open that vault. macOS may ask permission to use the
+credential. Denying permission leaves the vault unchanged. Automatic opening
+waits until Keychain access works, or until you open the vault again and
+replace the saved credential.
+
+On Windows, the folder and vaultphrase are stored in Credential Manager for
+the Windows user who is signed in. A different Windows account unlocks the
+vault separately.
+
+On Linux, OrionViva does not store the vaultphrase. The first open says this
+device could not protect it, and the next launch asks for the vaultphrase
+again.
+
+Keychain and Credential Manager open one vault on one device. They are not
+a copy of the vaultphrase you can take somewhere else. The sample vault is
+never stored as that default.
+
+## A model is optional
+
+OrionViva keeps documents on this computer with no model provider. A
+document that needs a model to be read waits until you configure one.
+
+Open **Trust & settings**, expand **Model connection settings**, and enter
+the provider, the exact model name, the service address, and the key. Review
+the proposed change and confirm it. The settings already in effect stay
+visible beside the proposal.
+
+Keep provider keys out of source control, issue reports, screenshots, and
+diagnostics. With a model configured, the contents a request needs can leave
+the machine. OrionViva records those calls and shows them in Trust &
+settings.
+
+## Updating
+
+There is no updater inside the app. Download the newer installer from
+Releases, check `SHA256SUMS.txt`, and install it over the application you
+already have.
+
+Your vault is the folder you chose. Installing a newer version replaces the
+application and leaves that folder where it is.
+
+## Uninstalling
+
+Remove OrionViva with the same kind of tool that installed it. On macOS,
+drag the app to the Trash. On Windows, remove it from the installed-apps
+list in Settings. On Linux, remove the package, or delete the AppImage.
+
+The vault folder remains. Keep the folder and the vaultphrase if you still
+want the records. Removing the application leaves the vault encrypted.
+Removing the Keychain or Credential Manager entry stops automatic opening on
+that device and leaves the vault folder in place.
+
+## Troubleshooting
+
+- **The checksum fails.** Delete the file and download it again from the
+  same release. Leave a mismatched file unopened.
+- **macOS says the app is damaged, or from an unidentified developer.** Read
+  the release notes. For an ad-hoc build, use the Mac first-launch steps
+  above. A matching checksum does not notarize the app.
+- **Windows shows "Windows protected your PC".** For an unsigned installer,
+  choose **More info**, then **Run anyway**. A matching checksum does not
+  add an Authenticode signature.
+- **No window appears.** Confirm OrionViva is running, quit it completely,
+  and open it again. Note the operating system and the application version
+  if you report it.
+- **A second launch says OrionViva is already running.** Use the open
+  window. One copy runs for each operating-system user.
+- **The default vault stays locked.** Enter the vaultphrase again. A
+  successful open replaces the protected credential for that vault on this
+  device.
+- **The folder you picked has no vault.** OrionViva creates a vault only
+  when **Make a new vault in that folder** is selected.
+- **A document waits.** Open **Statements** and read its state. When you
+  want a model to read it, confirm the provider in **Trust & settings**.
+- **A figure looks wrong.** Open its evidence and check the date, currency,
+  coverage, exclusions, and source before changing a record.
+
+Report security-sensitive problems privately through
+[SECURITY.md](../SECURITY.md).
 
 ## Build from source
 
-Maintainers need:
+Use this section to work on OrionViva. A published installer is the path
+above.
 
-- Git.
-- Python 3.12. The packages allow 3.11 or newer; development and CI use 3.12,
-  the interpreter the pinned SQLCipher wheels are built for.
-- Node.js and npm.
-- Rust and Cargo.
-- The [platform dependencies required by Tauri 2](https://v2.tauri.app/start/prerequisites/).
+You need Git, Python 3.12, Node.js and npm, Rust and Cargo, and the
+[platform dependencies for Tauri 2](https://v2.tauri.app/start/prerequisites/).
+The Python packages allow 3.11 or newer. Development and CI use 3.12, the
+interpreter the pinned SQLCipher wheels are built for.
 
-Clone the repository, then from its root create the Python environment:
+Clone the repository. From its root:
 
 ```sh
 uv sync --group dev
@@ -113,19 +360,14 @@ uv pip install --python .venv --reinstall --only-binary=:all: --require-hashes -
 uv pip install --python .venv -r product/requirements-sidecar-build.txt
 ```
 
-The current prepared-sample implementation checks a complete, compatible
-synthetic snapshot before treating the sidecar as a sample build. Finish source
-changes, then build and pin that artifact using
-[the prepared-sample instructions](prepared-sample.md). Packaging rejects a
-present snapshot that is missing a member or does not match the pin and the
-current sources. While the pin is still `unbuilt` and those files are absent,
-packaging continues without them and the packaged checks say the sample was
-not opened. That is not a sample pass. Complete artifact and installed-host
-verification remain outstanding in the
-[import implementation plan](import-performance-plan.md); these instructions do
-not establish a verified release build.
+The six-month welcome sample is prepared on the computer from its starter
+pack. The longer sample opens from a prepared synthetic snapshot. Build and
+pin that snapshot with the
+[prepared-sample instructions](prepared-sample.md). While the pin is
+`unbuilt` and those files are absent, packaging continues, and the packaged
+checks say the sample was not opened. That result is not a sample pass.
 
-Install desktop dependencies and build the complete native application:
+Build the desktop application:
 
 ```sh
 cd desktop
@@ -133,94 +375,23 @@ npm ci
 npm run desktop:build
 ```
 
-The native build first creates the frontend and packaged Python sidecar, then
-asks Tauri to produce the platform bundle. Output is written under
+The bundle is written under
 `desktop/src-tauri/target/release/bundle/`.
 
-The sidecar includes the exact source files authenticated by runtime admission
-alongside their bytecode. These cover the intent/capability builders, registered
-numerical reads and reused measurement/projection authorities, source-context
-facade, numerical envelopes and binding/rendering route, compiler, runtime,
-replay and model adapter. The source map in the sidecar specification and its
-owning parity test are the exact inventory. A missing required source stops the
-build; changed source invalidates the measured answering profile. The
-prepared-sample compatibility check separately includes package source files
-shipped with the sidecar; that broader resource set does not widen the
-answering-admission source inventory. A generated
-manifest covers the current strict 60-entry inventory, including net worth,
-accounting, SQL Overview and surface Overview authorities. The earlier
-qualification005 package had 56 entries; its original record remains unchanged.
-Surface Overview is an explicit source-only resource: admission hashes its raw
-bytes without importing or executing the surface module. Its fixed canonical
-regular-file path derives from the already authenticated intents source; strict
-resolution rejects missing, symlinked or escaping resources. On a frozen host,
-the regular canonical manifest must retain all 60 entries and the exact
-`viva.surface.overview` to `viva/surface/overview.py` mapping. Verification of
-this bounded architecture correction remains pending.
-
-The sidecar source-inspection hook
-runs immediately after PyInstaller's built-in inspection hook and recognizes
-the exact `PyiFrozenImporter` loader for mapped modules. It checks module and
-package identity, extraction-root containment and readable raw source resources
-before returning their `.py` paths; unrelated inspection delegates unchanged.
-Packaging-only repairs require equality of all 13 admission contracts, complete
-artifact provenance and explicit owner acceptance. The current net-worth and
-Overview source changes require fresh exact-candidate qualification; original
-qualification005 does not admit changed valuation bytes.
-
-For frontend-only development:
+For interface work without the native application:
 
 ```sh
 cd desktop
 npm run dev
 ```
 
-This browser-facing development view does not provide the native file picker,
-protected credential store, or packaged sidecar boundary. Use a native build
-before accepting platform behavior.
+That view has no native file picker, no protected credential store, and no
+packaged engine. Use `npm run desktop:build` before treating platform
+behavior as settled.
 
-## Optional model configuration
+To configure the engine from the environment, copy the values you need from
+`.env.example` into a git-ignored `.env`. Supply API keys through the named
+environment variable.
 
-OrionViva can keep documents local without a model provider, but documents that
-require model reading will wait. To enable a provider, configure it through
-**Trust & settings** and confirm the proposed change. Never place provider API
-keys in source control, issue reports, screenshots, or diagnostics.
-
-Repository developers can use `.env.example` as the reference for environment-
-based engine configuration. Copy only required values into a git-ignored
-`.env`, and provide API keys through the named environment variable.
-
-## Updating and uninstalling
-
-OrionViva currently has no automatic update channel and no published installer
-to replace. Updating means building a newer checkout. After a release is
-published, updating means downloading that newer installer and checking
-`SHA256SUMS.txt`; it still must not require deleting or replacing the vault.
-
-Before uninstalling, keep the vault directory and vaultphrase if the data must
-remain accessible. Removing the application does not make a copied vault
-decryptable without its vaultphrase. Removing a saved Keychain or Credential
-Manager entry disables automatic opening but does not delete the vault.
-
-## Troubleshooting
-
-- **No window appears:** confirm the installed application is running, then
-  quit it completely and relaunch. Record the platform and application version
-  before reporting the defect.
-- **The default vault stays locked:** enter its vaultphrase again. A successful
-  open replaces the protected credential for that vault on this device.
-- **The vault is absent:** verify the selected folder. OrionViva will not create
-  a replacement unless creation is explicitly selected.
-- **A document waits:** open Statements and inspect its visible reading state,
-  then confirm model configuration in Trust & settings when model reading is
-  intended.
-- **A figure looks wrong:** open its evidence and review its date, currency,
-  coverage, exclusions, and source before changing any record.
-
-Report security-sensitive problems privately through
-[SECURITY.md](../SECURITY.md). For release construction and signing, use
+Versioning, signing, and publication are in
 [RELEASING.md](../RELEASING.md).
-
-## Expanded conversation qualification
-
-The reviewed analysis, measurement and scenario capabilities require a fresh exact-model qualification before the expanded runtime profile is usable. Source builds and deterministic tests do not publish that profile. The unchanged canonical questions and mandatory independent capability supplement share authenticated case-specific fixture dates. Qualification005 admitted the original expanded candidate. The repaired package needs complete artifact binding and explicit owner acceptance of retained-evidence applicability before browser Witness continuation; no document re-ingestion is required for this conversation-only change. See [financial-analysis-measurements-and-scenarios.md](financial-analysis-measurements-and-scenarios.md) for supported scenario input forms and the deferred local-receipt viewer limitation.
