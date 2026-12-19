@@ -146,15 +146,25 @@ class ConversationActions:
                     turn_id,outcome.kind,outcome.message,_today(),
                     reason=outcome.reason or "",answer=said))
                 return outcome.as_dict()
-        session = self._opened(context_mode, turn_id)
+        try:
+            session = self._opened(context_mode, turn_id)
+        except ValueError:
+            return self._settle_ask(
+                turn_id, ActionOutcome(
+                    "refused", moment("conversation_runtime_unavailable"),
+                    reason="runtime_unavailable",
+                    state={"state": "ready", "question": question, "text": "",
+                           "answered": False,
+                           "refusal": moment("conversation_runtime_unavailable"),
+                           "status": "failed",
+                           "outcome_tag": "runtime_unavailable",
+                           "grade": "", "grade_sentence": "", "figures": [],
+                           "gaps": [], "spoken": {}}))
         if session is None:
-            outcome = ActionOutcome(
-                "refused", moment("conversation_unconfigured"),
-                reason=UNCONFIGURED, state=unconfigured())
-            self._vault.ledger.append(conversation_turn_settled(
-                turn_id, outcome.kind, outcome.message, _today(),
-                reason=outcome.reason or "", answer=outcome.state))
-            return outcome.as_dict()
+            return self._settle_ask(
+                turn_id, self._model_free_ask(
+                    question, mirrored, turn_id, conversation, unconfigured,
+                    moment, _shown))
         job = self._jobs.open("viva.conversation.ask", TURN_STEPS)
         try:
             with job:
@@ -314,6 +324,35 @@ class ConversationActions:
             turn_id, outcome.kind, outcome.message, _today(),
             reason=outcome.reason or ""))
         return outcome.as_dict()
+
+    def _settle_ask(self, turn_id: str, outcome: ActionOutcome) -> dict[str, Any]:
+        """Persist one settled ask outcome and return its bridge payload."""
+        from viva.ledger.events import conversation_turn_settled
+
+        self._vault.ledger.append(conversation_turn_settled(
+            turn_id, outcome.kind, outcome.message, _today(),
+            reason=outcome.reason or "", answer=outcome.state))
+        return outcome.as_dict()
+
+    def _model_free_ask(self, question, mirrored, turn_id, conversation,
+                        unconfigured, moment, shown):
+        """Answer a reviewed core question, or refuse until a model is named."""
+        from viva.core_questions import answer_core_question
+
+        core = answer_core_question(self._vault, question)
+        if core is None:
+            return ActionOutcome(
+                "refused", moment("conversation_unconfigured"),
+                reason=UNCONFIGURED, state=unconfigured())
+        said = conversation(
+            core, shown(core.result), mirrored,
+            projection=self._vault.ledger.projection(),
+            turn_id=turn_id)
+        return ActionOutcome(
+            "completed" if said["answered"] else "refused",
+            said["text"] or said["refusal"],
+            reason=None if said["answered"] else "not_answered",
+            state=said)
 
     def _opened(self, context_mode: str | None = None,
                 current_turn_id: str = ""):

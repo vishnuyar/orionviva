@@ -433,10 +433,12 @@ def test_compiler_rejects_a_provider_resolved_model_outside_the_profile():
     assert compiled.failure_tag == "model_profile_mismatch"
 
 
-def test_runtime_compiler_requires_a_profile_but_admission_is_explicit(
+def test_runtime_compiler_allows_byom_without_a_profile_but_admission_is_explicit(
         monkeypatch):
     from vivacore.models import ModelSpec
     from viva import speak
+    from viva.answer_program import (AnswerProgramCompiler, AnswerResourcePolicy,
+                                     CapabilityManifest, ProgramValidator)
 
     class Adapter:
         def converse(self, messages, tools):
@@ -447,12 +449,34 @@ def test_runtime_compiler_requires_a_profile_but_admission_is_explicit(
     monkeypatch.delenv("VIVA_WITNESS", raising=False)
     spec = ModelSpec(name="test", adapter="openai-compatible",
                      model="provider/model", base_url="https://model.invalid")
-    with pytest.raises(ValueError, match="VIVA_ADMISSION_PROFILE"):
-        speak.compiler_factory(spec)
+    factory = speak.compiler_factory(spec)
+    registry = admission_registry()
+    manifest = CapabilityManifest.from_registry(registry)
+    policy = AnswerResourcePolicy()
+    compiler = factory(ProgramValidator(manifest, policy), manifest, policy)
+    assert isinstance(compiler, AnswerProgramCompiler)
+    assert compiler.expected_resolved_model == ""
     measured = speak.compiler_factory(spec, purpose="admission")
     assert measured.admission_identity == {
         "provider": "openai-compatible", "requested_model": "provider/model",
         "endpoint": spec.endpoint_identity(), "modality": "native-structured"}
+
+
+def test_runtime_compiler_still_requires_a_valid_profile_when_one_is_named(
+        monkeypatch, tmp_path):
+    from vivacore.models import ModelSpec
+    from viva import speak
+
+    class Adapter:
+        def converse(self, messages, tools):
+            raise AssertionError("this test does not call the provider")
+
+    monkeypatch.setattr("vivacore.models.adapter_for", lambda spec: Adapter())
+    monkeypatch.setenv("VIVA_ADMISSION_PROFILE", str(tmp_path / "missing.json"))
+    spec = ModelSpec(name="test", adapter="openai-compatible",
+                     model="provider/model", base_url="https://model.invalid")
+    with pytest.raises((ValueError, FileNotFoundError, OSError)):
+        speak.compiler_factory(spec)
 
 
 def _executable_program(manifest, *, duplicate=False):
@@ -1823,7 +1847,7 @@ def _identity_test_profile(monkeypatch):
 def test_current_report_rejects_a_synthetic_profile_with_the_historical_persona_contract(monkeypatch):
     profile, _manifest, report = _identity_test_profile(monkeypatch)
     assert not validate_admission_report(report, profile)
-    assert versions.active(PACKAGE, "persona_pack") == "pack-v62"
+    assert versions.active(PACKAGE, "persona_pack") == "pack-v63"
     historical = versions.fingerprint(versions.path_of(PACKAGE, "pack-v49"))
     assert profile.persona_pack_digest != historical
     historical_profile = replace(profile, persona_pack_digest=historical)

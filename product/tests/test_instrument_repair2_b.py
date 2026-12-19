@@ -334,7 +334,7 @@ def test_new_restriction_voice_is_closed_and_all_released_words_are_unchanged():
     root=Path(persona.__file__).parent
     old=json.loads((root/'pack-v53/moments.json').read_text())
     current=json.loads((root/'pack-v54/moments.json').read_text())
-    assert persona.ACTIVE_PACK=='pack-v62'
+    assert persona.ACTIVE_PACK=='pack-v63'
     assert set(current)-set(old)=={'current_period_exclusion_restricted'}
     assert all(current[key]==value for key,value in old.items())
     assert persona.MOMENT_FIELDS['current_period_exclusion_restricted']==frozenset()

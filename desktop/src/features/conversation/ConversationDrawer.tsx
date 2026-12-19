@@ -20,7 +20,16 @@ export type ConversationContextControls = { mode: AskContextMode; onNewConversat
 
 export type AccountingContext = { movementIds: readonly string[]; label: string };
 
-function AskBox({ ask, accountingContext, onClearAccountingContext, context, starterQuestions }: { ask: AskControls; accountingContext?: AccountingContext | null; onClearAccountingContext?: () => void; context?: ConversationContextControls; starterQuestions: readonly string[] }) {
+function needsTrustSettings(result: ActionResult | null | undefined): boolean {
+  return result?.state === "settled" && result.outcome.kind === "refused" && result.outcome.reason === "no_model_named";
+}
+
+function OpenTrustSettings({ onOpenTrust }: { onOpenTrust?: () => void }) {
+  if (!onOpenTrust) return null;
+  return <button className="secondary-button" type="button" onClick={onOpenTrust}>Open Trust & settings</button>;
+}
+
+function AskBox({ ask, accountingContext, onClearAccountingContext, context, starterQuestions, onOpenTrust }: { ask: AskControls; accountingContext?: AccountingContext | null; onClearAccountingContext?: () => void; context?: ConversationContextControls; starterQuestions: readonly string[]; onOpenTrust?: () => void }) {
   const [question, setQuestion] = useState("");
   const explanationRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (accountingContext) explanationRef.current?.focus(); }, [accountingContext]);
@@ -70,6 +79,7 @@ function AskBox({ ask, accountingContext, onClearAccountingContext, context, sta
     {working ? <span className="action-explanation" id="conversation-ask-waiting">Your vault is answering the last request. Pressing again does nothing until it has.</span> : null}
     <div className="visually-hidden" role="status" aria-live="polite">{said}</div>
     {said ? <p className="conversation-answer-text">{said}</p> : null}
+    {needsTrustSettings(settled?.result) ? <OpenTrustSettings onOpenTrust={onOpenTrust} /> : null}
   </section>;
 }
 
@@ -194,7 +204,7 @@ function AnswerDetail({ answer, onOpenFigure, onReviewPlan, onUndoCorrection, on
   </div>;
 }
 
-function Timeline({ data, controls, onOpenFigure, onReviewPlan, onUndoCorrection, mode, onOpenSourceDocument, onContinueAllocation }: { mode: "ask" | "review" | "combined"; data: ConversationData; controls: ConversationControls; onOpenFigure: (figureId: string) => void; onReviewPlan?: (draft: ConversationGoalDraft) => void; onUndoCorrection?: (correctionId: string) => Promise<ActionResult>; onOpenSourceDocument?: (documentId: string, page: number) => void; onContinueAllocation?: (turnId: string, answerId: string) => void }) {
+function Timeline({ data, controls, onOpenFigure, onReviewPlan, onUndoCorrection, mode, onOpenSourceDocument, onContinueAllocation, onOpenTrust }: { mode: "ask" | "review" | "combined"; data: ConversationData; controls: ConversationControls; onOpenFigure: (figureId: string) => void; onReviewPlan?: (draft: ConversationGoalDraft) => void; onUndoCorrection?: (correctionId: string) => Promise<ActionResult>; onOpenSourceDocument?: (documentId: string, page: number) => void; onContinueAllocation?: (turnId: string, answerId: string) => void; onOpenTrust?: () => void }) {
   if (!data.turns.length) return <section className="conversation-thread"><div className="empty-state"><strong>No conversation yet</strong><span>{mode === "ask" ? "Ask Viva about your money. Your questions and answers stay saved in this vault." : mode === "review" ? "Answer one of the questions below. Your replies stay saved in this vault." : "Ask Viva, or answer one of the questions below. Your messages stay saved in this vault."}</span></div></section>;
   return <section className="conversation-thread" aria-labelledby="conversation-turns-title">
     <h3 id="conversation-turns-title">Conversation</h3>
@@ -206,6 +216,7 @@ function Timeline({ data, controls, onOpenFigure, onReviewPlan, onUndoCorrection
       <p>{turn.prompt}</p>
       {turn.said ? <blockquote>{turn.said}</blockquote> : null}
       {turn.answer ? <AnswerDetail answer={turn.answer} onOpenFigure={onOpenFigure} onReviewPlan={onReviewPlan} onUndoCorrection={onUndoCorrection} onOpenSourceDocument={onOpenSourceDocument} /> : turn.message ? <p className="conversation-answer-text">{turn.message}</p> : null}
+      {turn.reason === "no_model_named" ? <OpenTrustSettings onOpenTrust={onOpenTrust} /> : null}
       {turn.proposal && turn.proposal.status !== "open" && turn.proposal.message ? <p>{turn.proposal.message}</p> : null}
       {turn.answer?.continuationEligible && turn.answer.answerId && onContinueAllocation ? <button type="button" className="secondary-button" onClick={() => onContinueAllocation(turn.id, turn.answer!.answerId!)}>Continue from this allocation answer</button> : null}
       <ProposalReply turn={turn} controls={controls} />
@@ -213,19 +224,19 @@ function Timeline({ data, controls, onOpenFigure, onReviewPlan, onUndoCorrection
   </section>;
 }
 
-export function ConversationDrawer({ result, selectedQueue, onSelectQueue, onOpenFigure, onReviewPlan, ask, controls, mode = "combined", accountingContext = null, onUndoCorrection, onClearAccountingContext, context, starterQuestions = [], onContinueAllocation, onOpenSourceDocument }: { result: FeatureResult<ConversationData>; selectedQueue: string; onSelectQueue: (id: string) => void; onOpenFigure: (figureId: string) => void; onReviewPlan?: (draft: ConversationGoalDraft) => void; ask: AskControls | null; controls: ConversationControls; mode?: "ask" | "review" | "combined"; accountingContext?: AccountingContext | null; onClearAccountingContext?: () => void; onUndoCorrection?: (correctionId: string) => Promise<ActionResult>; context?: ConversationContextControls; starterQuestions?: readonly string[]; onOpenSourceDocument?: (documentId: string, page: number) => void; onContinueAllocation?: (turnId: string, answerId: string) => void }) {
+export function ConversationDrawer({ result, selectedQueue, onSelectQueue, onOpenFigure, onReviewPlan, ask, controls, mode = "combined", accountingContext = null, onUndoCorrection, onClearAccountingContext, context, starterQuestions = [], onContinueAllocation, onOpenSourceDocument, onOpenTrust }: { result: FeatureResult<ConversationData>; selectedQueue: string; onSelectQueue: (id: string) => void; onOpenFigure: (figureId: string) => void; onReviewPlan?: (draft: ConversationGoalDraft) => void; ask: AskControls | null; controls: ConversationControls; mode?: "ask" | "review" | "combined"; accountingContext?: AccountingContext | null; onClearAccountingContext?: () => void; onUndoCorrection?: (correctionId: string) => Promise<ActionResult>; context?: ConversationContextControls; starterQuestions?: readonly string[]; onOpenSourceDocument?: (documentId: string, page: number) => void; onContinueAllocation?: (turnId: string, answerId: string) => void; onOpenTrust?: () => void }) {
   const actionSaid = controls.state.state === "settled" ? outcomePresentation(controls.state.verb, controls.state.result) : null;
   const conversationReadable = result.state === "ready" || result.state === "partial" || result.state === "needs_input";
   const historyTurns = result.state === "ready" ? result.data.turns : [];
   const usableHistory = historyTurns.every((turn) => turn.id.trim() && historyTurns.filter((candidate) => candidate.id === turn.id).length === 1) && historyTurns.some((turn) => turn.kind === "ask" && turn.prompt.trim() && ["completed", "refused"].includes(turn.outcome) && (turn.answer?.text.trim() || turn.answer?.refusal.trim() || turn.message.trim()));
   const guardedContext = context ? { ...context, canContinue: context.canContinue === true && usableHistory } : undefined;
   return <>
-    {ask && mode !== "review" ? <AskBox ask={ask} context={guardedContext} starterQuestions={starterQuestions} accountingContext={accountingContext} onClearAccountingContext={onClearAccountingContext} /> : null}
+    {ask && mode !== "review" ? <AskBox ask={ask} context={guardedContext} starterQuestions={starterQuestions} accountingContext={accountingContext} onClearAccountingContext={onClearAccountingContext} onOpenTrust={onOpenTrust} /> : null}
     <PanelStateView result={result} copy={{ partial: "Some conversation details are unavailable.", needsInput: "This conversation needs input.", unavailable: { title: "Conversation unavailable", detail: "Conversation history is unavailable for this vault." }, failed: { title: "Conversation could not be loaded", detail: "Your saved messages could not be loaded. Try opening Ask Viva again." } }}>
       {(data) => {
         const proposalIsRestored = data.turns.some((turn) => turn.proposal?.status === "open");
         const questionControls = proposalIsRestored ? { ...controls, onConfirm: undefined } : controls;
-        return <div className="conversation-body"><Timeline onContinueAllocation={onContinueAllocation} mode={mode} data={data} controls={controls} onOpenFigure={onOpenFigure} onReviewPlan={onReviewPlan} onUndoCorrection={onUndoCorrection} onOpenSourceDocument={onOpenSourceDocument} />{mode !== "ask" ? <Questions result={{ state: "ready", data: data.questions }} selectedQueue={selectedQueue} onSelectQueue={onSelectQueue} actions={questionControls} /> : null}</div>;
+        return <div className="conversation-body"><Timeline onContinueAllocation={onContinueAllocation} mode={mode} data={data} controls={controls} onOpenFigure={onOpenFigure} onReviewPlan={onReviewPlan} onUndoCorrection={onUndoCorrection} onOpenSourceDocument={onOpenSourceDocument} onOpenTrust={onOpenTrust} />{mode !== "ask" ? <Questions result={{ state: "ready", data: data.questions }} selectedQueue={selectedQueue} onSelectQueue={onSelectQueue} actions={questionControls} /> : null}</div>;
       }}
     </PanelStateView>
     {actionSaid && !conversationReadable ? <section className="conversation-action-outcome" role="status" aria-live="polite"><h3 id="conversation-action-outcome" tabIndex={-1}>{actionSaid.title}</h3><p>{actionSaid.detail}</p></section> : null}
