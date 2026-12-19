@@ -282,16 +282,18 @@ never stored as that default.
 OrionViva keeps the vault and your documents on this computer with no model.
 A document that needs a model to be read waits until you configure one.
 
-You can connect your own local or hosted model. Open **Trust & settings**,
-expand **Model connection settings**, and enter the provider, the exact
-model name, the service address, and the key. A local address is a model
-server on this computer. Review the proposed change and confirm it. The
-settings already in effect stay visible beside the proposal.
+v0.1.0 supports bring-your-own-model. Open **Trust & settings**, expand
+**Model connection settings**, and enter the provider, the exact model
+name, the service address, and the key. The address can be a hosted
+service or a model server on this computer. Review the proposed change
+and confirm it. The settings already in effect stay visible beside the
+proposal.
 
-On the published v0.1.0 app, Ask Viva does not answer a question when no
-model is named. A build from current source can also answer reviewed core
-ledger questions, such as net worth and account balances, with no model.
-Those figures still come from the books and carry their sources.
+v0.1.0 also answers reviewed core ledger questions with no model. Those
+include net worth, account balances, spending, cash flow, credit-card
+debt, the stalest balance, and which accounts or documents need
+attention. The figures come from the books and carry their sources. A
+question outside those reviewed forms still needs a configured model.
 
 Keep provider keys out of source control, issue reports, screenshots, and
 diagnostics. With a model configured, the contents a request needs can leave
