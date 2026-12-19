@@ -8,33 +8,28 @@ you install the application and open it the first time.
 A published build is the desktop application: the interface and the
 financial engine in one install.
 
-## Releases
+## Download v0.1.0
 
-Installers are listed on the
-[Releases page](https://github.com/vishnuyar/orionviva/releases) after a
-maintainer publishes one. Publishing takes two steps: a `v*` tag, such as
-`v0.1.0`, and then a person publishing the draft GitHub Release that tag
-opens. No release is published yet, so that page has no installer. Until the
-first one is published, [build from source](#build-from-source).
+Download [OrionViva Desktop v0.1.0](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.0).
+That page is the published release. Later versions, when they exist, are
+listed on [Releases](https://github.com/vishnuyar/orionviva/releases).
 
-A published release contains:
+v0.1.0 contains:
 
-- macOS Apple silicon: a `.dmg` whose name contains `aarch64`.
-- macOS Intel: a `.dmg` whose name contains `x64`.
-- The Mac application bundle, packed as `.app.tar.gz`, when that archive is
-  attached beside the disk image.
-- Windows 64-bit: an NSIS installer (`.exe`) and an `.msi`. There is no
-  32-bit build and no Windows on ARM build.
-- Linux 64-bit x86: a `.deb` and an `.AppImage`. There is no ARM Linux build.
-- `SHA256SUMS.txt`, one checksum for each file attached to that release.
+- macOS Apple silicon: `OrionViva_0.1.0_aarch64.dmg`, and the app bundle
+  `OrionViva_0.1.0_aarch64.app.tar.gz`.
+- macOS Intel: `OrionViva_0.1.0_x64.dmg`, and the app bundle
+  `OrionViva_0.1.0_x64.app.tar.gz`.
+- Windows 64-bit: `OrionViva_0.1.0_x64-setup.exe` and
+  `OrionViva_0.1.0_x64_en-US.msi`. There is no 32-bit build and no Windows
+  on ARM build.
+- Linux 64-bit x86: `OrionViva_0.1.0_amd64.deb` and
+  `OrionViva_0.1.0_amd64.AppImage`. There is no ARM Linux build.
+- `SHA256SUMS.txt`, one checksum for each of those files.
 
 OrionViva has no automatic update channel. A newer version is a new download.
 
-Read the notes on the release you install. They say whether the Apple and
-Windows signing secrets were set for that build.
-
-Until those secrets are configured, the notes describe the build this way,
-and the first-launch steps below match that description:
+The v0.1.0 notes say the Apple and Windows signing secrets were not set:
 
 - The macOS app is ad-hoc signed with identity `-`. That is a local
   signature. It is not a Developer ID signature, and Apple has not notarized
@@ -43,18 +38,17 @@ and the first-launch steps below match that description:
   warn.
 - Linux has no publisher signature. The checksum is the check.
 
-A later release whose notes say the Apple or Windows secrets were set is
-installed in the ordinary way for that system. Those notes mean the secrets
-were present for the run. They are not themselves a stapled notarization
-ticket or a finished Authenticode check. Verify `SHA256SUMS.txt` either way.
-A matching checksum means the file is the one that was uploaded. It does not
-mean Apple or Microsoft signed it.
+A later release's notes say whether that build was signed. Verify
+`SHA256SUMS.txt` either way. A matching checksum means the file is the one
+that was uploaded. It does not mean Apple or Microsoft signed it.
 
 ## Check the download
 
-Put `SHA256SUMS.txt` and the installer in the same folder. Each line is 64
-lowercase hexadecimal digits, two spaces, then the file name. In the commands
-below, replace `YOUR-FILE` with that file name, including the extension.
+Download `SHA256SUMS.txt` and the installer from the
+[v0.1.0 release](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.0)
+into the same folder. Each line is 64 lowercase hexadecimal digits, two
+spaces, then the file name. In the commands below, replace `YOUR-FILE` with
+the file you downloaded, for example `OrionViva_0.1.0_aarch64.dmg`.
 
 On Linux, and on macOS when `sha256sum` is installed:
 
@@ -104,25 +98,27 @@ release. Leave it unopened.
 
 ## Install on macOS
 
-On Apple silicon, About This Mac shows an Apple M-series chip. Download the
-`.dmg` whose name contains `aarch64`. On an Intel Mac, download the `.dmg`
-whose name contains `x64`. Check the file, then open the disk image and drag
+On Apple silicon, About This Mac shows an Apple M-series chip. Download
+`OrionViva_0.1.0_aarch64.dmg`. On an Intel Mac, download
+`OrionViva_0.1.0_x64.dmg`. Check the file, then open the disk image and drag
 **OrionViva** to **Applications**. Eject the disk image. Open OrionViva from
 Applications.
 
-An `.app.tar.gz` on the same release is the application bundle without a
-disk image. Prefer the `.dmg`, because its name shows `aarch64` or `x64`.
-To use the archive, check its name against `SHA256SUMS.txt`, unpack it, and
-move `OrionViva.app` to Applications:
+The matching app bundle is `OrionViva_0.1.0_aarch64.app.tar.gz` on Apple
+silicon and `OrionViva_0.1.0_x64.app.tar.gz` on Intel. Prefer the `.dmg`.
+To use the archive, check it against `SHA256SUMS.txt`, unpack it, and move
+`OrionViva.app` to Applications:
 
 ```sh
-tar -xzf YOUR-FILE.app.tar.gz
+tar -xzf OrionViva_0.1.0_aarch64.app.tar.gz
 ```
 
-### First launch of an ad-hoc Mac build
+On an Intel Mac, use `OrionViva_0.1.0_x64.app.tar.gz` in that command.
 
-Follow this when the release notes say the Apple signing secrets were not
-set. The app is ad-hoc signed and has not been notarized.
+### First launch of the v0.1.0 Mac build
+
+The v0.1.0 notes say the Apple signing secrets were not set. The app is
+ad-hoc signed and has not been notarized.
 
 1. In Finder, Control-click **OrionViva** in Applications and choose
    **Open**.
@@ -143,19 +139,19 @@ Open OrionViva from Applications. Clearing the marker does not notarize the
 app and does not assign a Developer ID. If the command says the attribute is
 already absent, open the app.
 
-When the notes say the Apple secrets were set, drag the app to Applications
-and open it there.
+If a later release's notes say the Apple secrets were set, drag that app to
+Applications and open it there.
 
 ## Install on Windows
 
-Download the NSIS `.exe` or the `.msi`. Both are 64-bit installers for the
-same application. Check the file you chose, run it, and start OrionViva from
-the Start menu.
+Download `OrionViva_0.1.0_x64-setup.exe` or `OrionViva_0.1.0_x64_en-US.msi`.
+Both are 64-bit installers for the same application. Check the file you
+chose, run it, and start OrionViva from the Start menu.
 
-### First launch of an unsigned Windows installer
+### First launch of the v0.1.0 Windows installer
 
-Follow this when the release notes say the Windows signing secrets were not
-set. The installer has no Authenticode signature.
+The v0.1.0 notes say the Windows signing secrets were not set. The installer
+has no Authenticode signature.
 
 1. Run the installer.
 2. If Windows shows **Windows protected your PC**, choose **More info**,
@@ -164,18 +160,20 @@ set. The installer has no Authenticode signature.
 SmartScreen shows that warning for a file with no Authenticode signature. A
 matching checksum does not add one.
 
-When the notes say the Windows secrets were set, run the installer directly.
+If a later release's notes say the Windows secrets were set, run that
+installer directly.
 
 ## Install on Linux
 
-Download the `.deb` or the `.AppImage`. Both are 64-bit x86. Check the file.
-Linux builds have no publisher signature.
+Download `OrionViva_0.1.0_amd64.deb` or `OrionViva_0.1.0_amd64.AppImage`.
+Both are 64-bit x86. Check the file. Linux builds have no publisher
+signature.
 
 The `.deb` is built on Ubuntu 22.04. On Debian or Ubuntu, from the download
 folder:
 
 ```sh
-sudo apt install ./YOUR-FILE.deb
+sudo apt install ./OrionViva_0.1.0_amd64.deb
 ```
 
 If the package manager asks for WebKitGTK, GTK, or AppIndicator libraries,
@@ -185,8 +183,8 @@ from the application menu.
 For the AppImage:
 
 ```sh
-chmod +x ./YOUR-FILE.AppImage
-./YOUR-FILE.AppImage
+chmod +x ./OrionViva_0.1.0_amd64.AppImage
+./OrionViva_0.1.0_amd64.AppImage
 ```
 
 If the AppImage does not start, install FUSE and WebKitGTK 4.1 from your
@@ -281,13 +279,19 @@ never stored as that default.
 
 ## A model is optional
 
-OrionViva keeps documents on this computer with no model provider. A
-document that needs a model to be read waits until you configure one.
+OrionViva keeps the vault and your documents on this computer with no model.
+A document that needs a model to be read waits until you configure one.
 
-Open **Trust & settings**, expand **Model connection settings**, and enter
-the provider, the exact model name, the service address, and the key. Review
-the proposed change and confirm it. The settings already in effect stay
-visible beside the proposal.
+You can connect your own local or hosted model. Open **Trust & settings**,
+expand **Model connection settings**, and enter the provider, the exact
+model name, the service address, and the key. A local address is a model
+server on this computer. Review the proposed change and confirm it. The
+settings already in effect stay visible beside the proposal.
+
+On the published v0.1.0 app, Ask Viva does not answer a question when no
+model is named. A build from current source can also answer reviewed core
+ledger questions, such as net worth and account balances, with no model.
+Those figures still come from the books and carry their sources.
 
 Keep provider keys out of source control, issue reports, screenshots, and
 diagnostics. With a model configured, the contents a request needs can leave
@@ -296,9 +300,9 @@ settings.
 
 ## Updating
 
-There is no updater inside the app. Download the newer installer from
-Releases, check `SHA256SUMS.txt`, and install it over the application you
-already have.
+There is no updater inside the app. When a newer release is published,
+download that installer, check its `SHA256SUMS.txt`, and install it over the
+application you already have.
 
 Your vault is the folder you chose. Installing a newer version replaces the
 application and leaves that folder where it is.

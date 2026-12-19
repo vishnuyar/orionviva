@@ -74,11 +74,9 @@ same-computer browser interface served by the installed app. Keep the app
 running; vaults and the engine remain local. See the usage guide for the
 session boundaries and the implementation-status document for verification limits.
 
-- [Installation guide](./docs/installation-guide.md) — install OrionViva on
-  macOS, Windows, or Linux from a published release, or build it from source.
-  No release is published yet. Installers appear on
-  [Releases](https://github.com/vishnuyar/orionviva/releases) after a `v*`
-  draft is published.
+- [Installation guide](./docs/installation-guide.md) — install
+  [OrionViva Desktop v0.1.0](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.0)
+  on macOS, Windows, or Linux, or build it from source.
 - [Usage guide](./docs/usage-guide.md) — create or open a vault, add statements,
   inspect evidence, use Review and Ask Viva, and understand privacy boundaries.
 - [User acceptance suite](./acceptance/README.md) — repeatable, plain-language
