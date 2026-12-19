@@ -65,7 +65,7 @@ markers = [
 # version that plainly exists in the repo. X1 — the toolchain is a contributor's
 # problem, never a user's.
 [tool.setuptools.package-data]
-"viva" = ["versions.json", "prompts/*.txt", "persona/*/*.json", "persona/*/*.md",
+"viva" = ["versions.json", "core_questions.json", "prompts/*.txt", "persona/*/*.json", "persona/*/*.md",
           "knowledge/*.json", "schemas/*.json", "evals/*.json",
           "sample_snapshots/five-year-life-v1/*.json", "sample_snapshots/five-year-life-v1/*.zip",
           "sample_data/five-year-life-v1/*.json", "sample_data/five-year-life-v1/*.pdf"]

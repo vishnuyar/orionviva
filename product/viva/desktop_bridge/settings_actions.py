@@ -82,6 +82,11 @@ class SettingsActions:
             settings = apply(proposal, digest, key)
         except ConfigurationError as exc:
             return _refused(exc.reason)
+        from viva.configuration import put_stored_in_force
+        # Apply already writes the process environment. Reloading stored
+        # settings here keeps Ask Viva on the same sidecar without a restart
+        # when a later reader looks at the file rather than the last write.
+        put_stored_in_force()
         if kind == "presentation":
             said = "settings_presentation_confirmed"
         elif not settings.can_send:

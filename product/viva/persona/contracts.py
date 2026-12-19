@@ -635,6 +635,7 @@ MOMENT_FIELDS: dict[str, frozenset] = {
     # listening stay on this machine, because sending a voice elsewhere would
     # be a new way for things to leave and nobody has decided that.
     "conversation_unconfigured":       frozenset(),
+    "conversation_runtime_unavailable": frozenset(),
     "conversation_spoken_citation":    frozenset(),
     "conversation_spoken_withheld":    frozenset(),
     "conversation_voice_local_only":   frozenset(),

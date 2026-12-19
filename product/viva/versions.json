@@ -46,7 +46,7 @@
     },
     "persona_pack": {
       "in": "persona",
-      "active": "pack-v62"
+      "active": "pack-v63"
     },
     "schema_pack": {
       "in": "schemas",
@@ -368,6 +368,7 @@
     "semantic-request-schema-v18": "5c8561d2be2d211b",
     "extract-brokerage-base-v6": "1fb7108621eebf70",
     "pack-v62": "48ce05c4f2df1166",
+    "pack-v63": "c0356a25c8e636e6",
     "semantic-request-v21": "43a7bde25fff72f1",
     "semantic-request-retry-v19": "8e5776d2cf18fd88",
     "tools-v29": "ae52028fce80adb9",

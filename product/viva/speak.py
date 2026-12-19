@@ -34,24 +34,42 @@ def speak_spec():
                 or default)
 
     model = cfg("MODEL")
+    adapter = cfg("ADAPTER")
+    base_url = cfg("BASE_URL")
+    key_env = cfg("KEY_ENV")
+    unix_socket_path = cfg("UNIX_SOCKET_PATH")
+    if not model:
+        # Trust & settings writes the stored model into the process
+        # environment on apply. If that write has not reached this process
+        # yet, the stored configuration is still the person's choice.
+        from .configuration import current
+        held = current()
+        model = held.model
+        adapter = adapter or held.adapter
+        base_url = base_url or held.base_url
+        if not key_env:
+            key_env = os.environ.get("VIVA_MODEL_KEY_ENV")
     if not model:
         return None
     from vivacore.models import ModelSpec
-    key_env = cfg("KEY_ENV", "OPENROUTER_API_KEY")
+    key_env = key_env or "OPENROUTER_API_KEY"
     return ModelSpec(
-        name="viva-speak", adapter=cfg("ADAPTER", "openai-compatible"),
-        model=model, base_url=cfg("BASE_URL"),
-        unix_socket_path=cfg("UNIX_SOCKET_PATH"),
+        name="viva-speak", adapter=adapter or "openai-compatible",
+        model=model, base_url=base_url,
+        unix_socket_path=unix_socket_path,
         api_key_env=None if (key_env or "").lower() in ("", "none") else key_env)
 
 
 def compiler_factory(spec, *, purpose="runtime", profile=None, report=None,
                      locale=""):
-    """Build the one-shot compiler for an admitted runtime or measured run.
+    """Build the one-shot compiler for runtime answering or a measured run.
 
     Admission and an explicitly marked local Witness are allowed to measure an
-    unpublished model. Ordinary runtime use must load the exact profile that
-    was admitted for this build.
+    unpublished model. When ``VIVA_ADMISSION_PROFILE`` is set, ordinary runtime
+    use must load the exact profile that was admitted for this build. When it
+    is unset, a configured bring-your-own model still compiles through
+    ``AnswerProgramCompiler``: the model sees only the data-blind catalog, and
+    every program is validated before any ledger read.
     """
     import os
 
@@ -74,24 +92,23 @@ def compiler_factory(spec, *, purpose="runtime", profile=None, report=None,
     witness_marker = os.environ.get("VIVA_WITNESS", "").strip() == "1"
     if purpose == "witness" and not witness_marker:
         raise ValueError("Witness compilation needs VIVA_WITNESS=1")
+    admitted = False
     if purpose == "runtime" and profile is None:
         bundle_path = os.environ.get("VIVA_ADMISSION_PROFILE", "").strip()
-        if not bundle_path:
-            raise ValueError(
-                "runtime answering needs VIVA_ADMISSION_PROFILE; admission and "
-                "Witness runs must opt into their explicit purpose")
-        from .answer_program import (AdmissionProfile,
-                                     admission_report_digest)
-        payload = json.loads(pathlib.Path(bundle_path).read_text(encoding="utf-8"))
-        raw_profile = dict(payload.get("profile") or payload)
-        raw_report = payload.get("admission_report")
-        if (not isinstance(raw_report, dict)
-                or raw_profile.get("admission_report_digest")
-                != admission_report_digest(raw_report)):
-            raise ValueError("runtime admission bundle is not tied to its report")
-        report = raw_report
-        profile = AdmissionProfile.from_dict(raw_profile)
-    if purpose == "runtime":
+        if bundle_path:
+            from .answer_program import (AdmissionProfile,
+                                         admission_report_digest)
+            payload = json.loads(pathlib.Path(bundle_path).read_text(encoding="utf-8"))
+            raw_profile = dict(payload.get("profile") or payload)
+            raw_report = payload.get("admission_report")
+            if (not isinstance(raw_report, dict)
+                    or raw_profile.get("admission_report_digest")
+                    != admission_report_digest(raw_report)):
+                raise ValueError("runtime admission bundle is not tied to its report")
+            report = raw_report
+            profile = AdmissionProfile.from_dict(raw_profile)
+    if purpose == "runtime" and profile is not None:
+        admitted = True
         from .answer_program import (admission_report_digest,
                                      validate_admission_report)
         if (report is None
@@ -113,7 +130,7 @@ def compiler_factory(spec, *, purpose="runtime", profile=None, report=None,
             raise ValueError("runtime locale differs from admitted locale_family")
 
     def make(validator, manifest, policy):
-        if purpose == "runtime":
+        if admitted:
             from .answer_program import check_profile, resource_policy_digest
             checked = check_profile(profile, manifest, report, policy)
             if not checked.passed:
@@ -125,7 +142,7 @@ def compiler_factory(spec, *, purpose="runtime", profile=None, report=None,
                                      modality=modality,
                                      expected_resolved_model=(
                                          profile.resolved_model
-                                         if purpose == "runtime"
+                                         if admitted
                                          else ""))
 
     make.admission_identity = configured

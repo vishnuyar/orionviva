@@ -1,0 +1,25 @@
+{
+  "version": "core-questions-v1",
+  "forms": [
+    {"question": "What does my net worth include?", "family": "net_worth"},
+    {"question": "What is my net worth?", "family": "net_worth"},
+    {"question": "What is my total net worth, and what is excluded?", "family": "net_worth"},
+    {"question": "Show net worth by currency and tell me its limitations.", "family": "net_worth"},
+    {"question": "What are my account balances?", "read": "balances"},
+    {"question": "What is the balance of each account?", "read": "balances"},
+    {"question": "What is my {account} balance?", "family": "named_account_balance"},
+    {"question": "What is my {account} balance, and what date is it from?", "family": "named_account_balance"},
+    {"question": "What is the {account} balance?", "family": "named_account_balance"},
+    {"question": "What is my total credit-card debt, and how much is on each card?", "family": "credit_card_debt"},
+    {"question": "Which accounts or documents need my attention?", "family": "needs_attention"},
+    {"question": "How much have I spent?", "read": "spending"},
+    {"question": "What is my spending?", "read": "spending"},
+    {"question": "What did I spend?", "read": "spending"},
+    {"question": "What is my cash flow?", "read": "surplus"},
+    {"question": "What is my surplus?", "read": "surplus"},
+    {"question": "What is my stalest balance?", "read": "stalest_balance"},
+    {"question": "Which balance is the oldest?", "read": "stalest_balance"},
+    {"question": "Which account has the oldest balance?", "read": "stalest_balance"},
+    {"question": "How fresh are my balances?", "read": "stalest_balance"}
+  ]
+}

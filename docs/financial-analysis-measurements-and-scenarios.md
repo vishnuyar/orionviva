@@ -90,7 +90,7 @@ The historical v14 candidate used semantic selection v14, retry v12, semantic sc
 
 Current resources are `semantic-request-v22`, `semantic-request-retry-v19`,
 `semantic-request-schema-v20` and `answer-program-schema-v7`, with `tools-v29`
-and `pack-v62`. `semantic-request-v21` and `semantic-request-schema-v19` were
+and `pack-v63`. `pack-v62` was the previous persona pack. `semantic-request-v21` and `semantic-request-schema-v19` were
 the previous selection prompt and schema; v22 offers account inventory for a
 question that asks for each account balance and each amount owed. Qualification037 and qualification039 were NOT_ADMITTED.
 Qualification and browser Witness results apply only to their recorded exact

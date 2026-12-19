@@ -1,4 +1,4 @@
-import personaMoments from "../../../../product/viva/persona/pack-v62/moments.json";
+import personaMoments from "../../../../product/viva/persona/pack-v63/moments.json";
 import backendWire from "../../../../product/tests/fixtures/numerical_receipts/actual-backend-wire-v1.json";
 import { describe, expect, it } from "vitest";
 import { adaptTurn } from "./conversation";

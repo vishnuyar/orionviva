@@ -454,7 +454,7 @@ def test_merchant_record_pack_promotes_only_outbound_disclosures():
     root = pathlib.Path(persona.__file__).resolve().parent
     prior = json.loads((root / "pack-v52" / "moments.json").read_text())
     current = json.loads((root / "pack-v53" / "moments.json").read_text())
-    assert persona.ACTIVE_PACK == "pack-v62"
+    assert persona.ACTIVE_PACK == "pack-v63"
     assert set(current) - set(prior) == {"outbound_phase_merchant_enrich"}
     assert {key for key in prior if prior[key] != current[key]} == {
         "outbound_none", "outbound_some", "outbound_scope", "outbound_cost",
@@ -502,3 +502,18 @@ def test_incomplete_refusal_pack_changes_only_the_reviewed_slot_free_moment():
     for name in ("phrasings.json", "tone.md"):
         assert (root / "pack-v62" / name).read_bytes() == (root / "pack-v61" / name).read_bytes()
     assert manifest.fingerprint(root / "pack-v62") == FROZEN_PACKS["pack-v62"]
+
+
+def test_core_question_pack_updates_unconfigured_copy_and_adds_runtime_copy():
+    root = pathlib.Path(persona.__file__).resolve().parent
+    prior = json.loads((root / "pack-v62" / "moments.json").read_text())
+    current = json.loads((root / "pack-v63" / "moments.json").read_text())
+    assert set(current) - set(prior) == {"conversation_runtime_unavailable"}
+    assert {key for key in prior if not key.startswith("_")
+            and current[key] != prior[key]} == {"conversation_unconfigured"}
+    assert "Trust screen" in current["conversation_unconfigured"]
+    assert persona.slots_of(current["conversation_unconfigured"]) == set()
+    assert persona.slots_of(current["conversation_runtime_unavailable"]) == set()
+    for name in ("phrasings.json", "tone.md"):
+        assert (root / "pack-v63" / name).read_bytes() == (root / "pack-v62" / name).read_bytes()
+    assert manifest.fingerprint(root / "pack-v63") == FROZEN_PACKS["pack-v63"]
