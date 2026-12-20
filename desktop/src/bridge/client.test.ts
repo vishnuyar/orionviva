@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { createDetectedBridgeClient, createHostBridgeClient, hasHostBridge } from "./client";
-import { BridgeRefusal, BridgeUnreadable } from "./contracts";
+import { BridgeRefusal, BridgeUnreadable, fiveYearSampleBundled } from "./contracts";
 import type { BridgeRequest, BridgeResponse, BridgeTransport } from "./contracts";
 
 describe("bridge transport framing", () => {
@@ -250,6 +250,12 @@ it("sends only the explicitly supplied opaque saved-answer recovery anchor", asy
   const anchor = { version: "allocation-continuation-v1" as const, turn_id: "turn-opaque", answer_id: "answer-opaque" };
   await client.askViva("What about a different target?", true, false, "follow_up", undefined, anchor);
   expect(frames[1].payload).toEqual({ question: "What about a different target?", mirrored: true, plan_request: false, context_mode: "follow_up", continuation_recovery: anchor });
+});
+
+it("treats only a bundled handshake as an offer of the five-year sample",()=>{
+ expect(fiveYearSampleBundled({protocol:"2.1",transport:"json-lines",revision:"abc",prepared_sample:"bundled"})).toBe(true);
+ expect(fiveYearSampleBundled({protocol:"2.1",transport:"json-lines",revision:"abc",prepared_sample:"unbuilt"})).toBe(false);
+ expect(fiveYearSampleBundled({protocol:"2.1",transport:"json-lines",revision:"abc"})).toBe(false);
 });
 
 describe("five-year sample preparation protocol",()=>{

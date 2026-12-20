@@ -11,7 +11,12 @@ export type PriorityReadResult = { state: "ready" | "stale" | "degraded"; freshn
 // What the sidecar said about itself when the shell first spoke to it, and what
 // it says about its own registry. Both arrive unread: the transport carries the
 // frame and something above it decides what it says.
-export type HandshakeResult = { protocol: string; transport: string; revision: string };
+export type HandshakeResult = { protocol: string; transport: string; revision: string; prepared_sample?: "bundled" | "unbuilt" };
+// The five-year sample is offered only when the sidecar says this build ships
+// its pinned prepared snapshot. Any other handshake keeps that entry hidden.
+export function fiveYearSampleBundled(handshake: unknown): boolean {
+  return typeof handshake === "object" && handshake !== null && (handshake as { prepared_sample?: unknown }).prepared_sample === "bundled";
+}
 // The two reasons a question may be set aside. The set is the sidecar's and is
 // closed on both sides; sending anything else is refused before the engine runs.
 export type DeclineReason = "not_now" | "dont_know";

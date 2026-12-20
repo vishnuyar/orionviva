@@ -37,6 +37,18 @@ def write_metadata(root, metadata, monkeypatch):
     monkeypatch.setattr(resources, 'SNAPSHOT_MANIFEST_SHA256', hashlib.sha256(data).hexdigest())
 
 
+def test_bundled_follows_the_pin_and_manifest_digest(tmp_path, monkeypatch):
+    assert snapshot.bundled() is False
+    root = tmp_path/'artifact'
+    fixture_artifact(root, monkeypatch)
+    assert snapshot.bundled(root) is True
+    monkeypatch.setattr(resources, 'SNAPSHOT_MANIFEST_SHA256', 'unbuilt')
+    assert snapshot.bundled(root) is False
+    fixture_artifact(tmp_path/'other', monkeypatch)
+    (tmp_path/'other'/'snapshot.json').write_bytes(b'{}')
+    assert snapshot.bundled(tmp_path/'other') is False
+
+
 def test_metadata_is_pinned_and_code_bound(tmp_path, monkeypatch):
     root = tmp_path/'artifact'; metadata = fixture_artifact(root, monkeypatch)
     assert snapshot._metadata(root)['documents'] == 794

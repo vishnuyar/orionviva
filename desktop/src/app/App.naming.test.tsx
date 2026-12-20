@@ -17,7 +17,7 @@ describe("naming a folder", () => {
     const sent: Array<Record<string, unknown>> = [];
     window.orionVivaBridge = {
       request: async <T,>(frame: { requestId: string; operation: string; payload: Record<string, unknown> }) => {
-        sent.push(frame.payload);
+        if (frame.operation === "bridge.open_vault") sent.push(frame.payload);
         return { protocol: "2.0", request_id: frame.requestId, ok: false, error: { code: "vault_absent", message: moments.vault_absent } } as { protocol: string; request_id: string; ok: boolean; error: { code: string; message: string }; result?: T };
       },
     };
