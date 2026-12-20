@@ -12,6 +12,10 @@ import { Activity } from "../features/activity/Activity";
 import { ConversationDrawer } from "../features/conversation/ConversationDrawer";
 import { Documents } from "../features/documents/Documents";
 import { Overview } from "../features/overview/Overview";
+import { HorizonIntake } from "../features/desk/HorizonIntake";
+import { DropOverlay } from "../features/desk/DropOverlay";
+import { LivingBrief } from "../features/desk/LivingBrief";
+import { listenForSpeech, speechIntakeAvailable } from "./speechIntake";
 import { Plans } from "../features/plans/Plans";
 import { Review } from "../features/review/Review";
 import { Trust } from "../features/trust/Trust";
@@ -107,6 +111,8 @@ export function App() {
     if (control.automaticOpenTimedOut) passphraseRef.current?.focus();
   }, [control.automaticOpenTimedOut]);
   const [pickingVaultDirectory, setPickingVaultDirectory] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const voiceAvailable = speechIntakeAvailable();
   const [conversationPlanDraft, setConversationPlanDraft] = useState<PlanDraftResult | null>(null);
   const [planActionReceipt, setPlanActionReceipt] = useState<ActionResult | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -338,6 +344,18 @@ export function App() {
     }
   }
   function openAskViva() { if (openingVault) return; setAccountingContext(null); conversationReturn.current = null; const selection: Overlay = { kind: "conversation", requestId: session.requestId, mode: "ask" }; setOverlay(selection); void control.ensureDestination("review", () => overlayRef.current === selection); }
+  function askFromHorizon(question: string) {
+    if (openingVault || !control.askAvailable) return;
+    openAskViva();
+    conversationContext.questionSubmitted(question, false);
+    void control.askViva(question, true, false, "new_question");
+  }
+  function listenFromHorizon() {
+    if (openingVault || voiceListening || !voiceAvailable) return;
+    setVoiceListening(true);
+    const stop = listenForSpeech((said) => askFromHorizon(said), () => setVoiceListening(false));
+    if (!stop) setVoiceListening(false);
+  }
   function openExplainMovement(movementId: string) {
     if (openingVault || !control.askAvailable) return;
     const activity = surface.activity;
@@ -566,7 +584,7 @@ export function App() {
     setVaultSetup(true);
   }
   const samplePreparationStatus = control.samplePreparation?.state === "preparing" ? <section id="vault-application-waiting" className="welcome-status" role="status" aria-live="polite"><strong>{control.samplePreparation.sample_version === "five-year-life-v1" ? "Preparing Alex Morgan’s five-year sample" : "Preparing the six-month sample"}</strong><p>{control.samplePreparation.completed_documents} of {control.samplePreparation.total_documents} documents processed · {control.samplePreparation.posted_documents} posted · {control.samplePreparation.held_documents} held.</p><p>{control.samplePreparation.phase === "validating" ? "Checking the synthetic source documents." : control.samplePreparation.phase === "capturing" ? "Importing the synthetic records on this computer." : "Checking the completed financial picture before opening."} The sample will open when preparation is complete.</p></section> : null;
-  if (!session.source) return <main className="welcome-screen">
+  if (!session.source) return <main className="welcome-screen desk-welcome">
     <div className="welcome-brand"><span className="brand-mark" aria-hidden="true">O</span><strong>OrionViva</strong><span>Private financial picture</span></div>
     <StatusNotice notice={session.notice} onDismiss={() => control.setNotice(null)} icons={noticeIcons} dismissIcon={<X />} />
     {openingVault ? samplePreparationStatus || <p className="welcome-status" role="status">Opening your vault… Your records will appear when it is ready.</p> : null}
@@ -583,7 +601,8 @@ export function App() {
       <p className="welcome-privacy">Your vault stays on this computer. Connecting a model is optional; requests to a configured service may send relevant content and incur charges.</p>
     </section>
   </main>;
-  return <div className={frame ? "app-shell app-shell-sample" : "app-shell"} inert={accountTransactionOpen ? true : undefined} aria-hidden={accountTransactionOpen ? true : undefined}>
+  return <div className={frame ? "app-shell desk-shell app-shell-sample" : "app-shell desk-shell"} inert={accountTransactionOpen ? true : undefined} aria-hidden={accountTransactionOpen ? true : undefined}>
+    <DropOverlay active={control.dragHovering} />
     {/* One frame, said once, around the whole place — never a qualifier on
         each sentence inside it. A qualifier on one figure quietly claims the
         unqualified figures beside it are different, and a person weighing up
@@ -633,7 +652,7 @@ export function App() {
             : session.priorityRetryOutcome === "succeeded" ? <span role="status" aria-live="polite">Your financial picture is up to date.</span> : null}
         </div> : null}
         {priorityLoading && (session.destination === "overview" || session.destination === "accounts") ? null : <FeatureBoundary key={`destination-${session.requestId}-${session.destination}`} resetKey={`${session.requestId}-${session.destination}`}>
-          {session.destination === "overview" && <Overview key={session.requestId} accountingReader={session.source?.accountingReader ?? undefined} result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} readSpendingBreakdown={control.readSpendingBreakdown} selectedAccount={session.selectedAccount} showVerificationDetails={proofPreference.showVerificationDetails} onNavigate={navigate} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onInspectDocument={inspectOverviewDocument} onInspectAccount={inspectOverviewAccount} onAskViva={control.askAvailable ? openAskViva : null} onSetAsideFinding={control.findingActionsAvailable ? (findingId) => void control.setAsideFinding(findingId) : null} settingAsideFindingId={control.settingAsideFindingId} findingReceipt={control.findingReceipt} onExploreSample={openSampleVault} openingSample={openingVault} onOpenSpendingCategory={(label) => { setActivityQuery(label); navigate("activity"); }} />}
+          {session.destination === "overview" && <><LivingBrief result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} showVerificationDetails={proofPreference.showVerificationDetails} onOpenFigure={openFigure} onInspectAccount={inspectOverviewAccount} onNavigate={navigate} /><Overview key={session.requestId} accountingReader={session.source?.accountingReader ?? undefined} result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} readSpendingBreakdown={control.readSpendingBreakdown} selectedAccount={session.selectedAccount} showVerificationDetails={proofPreference.showVerificationDetails} onNavigate={navigate} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onInspectDocument={inspectOverviewDocument} onInspectAccount={inspectOverviewAccount} onAskViva={control.askAvailable ? openAskViva : null} onSetAsideFinding={control.findingActionsAvailable ? (findingId) => void control.setAsideFinding(findingId) : null} settingAsideFindingId={control.settingAsideFindingId} findingReceipt={control.findingReceipt} onExploreSample={openSampleVault} openingSample={openingVault} onOpenSpendingCategory={(label) => { setActivityQuery(label); navigate("activity"); }} hideLeadBrief /></>}
           {session.destination === "review" && resolvedReview ? <p className="review-next-step" role="status">{reviewReceipt} {nextReviewItem ? "The next available item is marked below." : reviewData && reviewData.remainingCount === 0 && reviewData.actionableCount === 0 ? "Nothing else needs your review." : "Check the review list for remaining items."}</p> : null}
           {session.destination === "review" && <Review onOpenSourceDocument={(documentId, page) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Source section needing review", relation: "attests", page: String(page ?? 1) }, false, page)} nextItemId={nextReviewItem?.id} result={reviewResult} onOpenQuestion={openReviewQuestion} onOpenTransaction={openReviewTransaction} />}
           {session.destination === "accounts" && openedAccount && (surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input") ? <AccountLedger accountId={openedAccount} loadingAccountName={surface.overview.data.accounts.find((account) => account.id === openedAccount)?.name} requestedReviewTarget={reviewTransaction?.target} backLabel={reviewTransaction ? "Back to Review" : accountOrigin?.kind === "overview" ? "Back to Overview" : undefined} read={control.readAccountLedger} activityResult={surface.activity} conversationResult={surface.conversation} correction={control.activityCorrectionAvailable ? { state: session.activityAction, onAssignClassification: async (movementIds, categoryId, subcategoryId) => await control.assignActivityClassification(movementIds, categoryId, subcategoryId) ?? null, onAddTags: async (movementIds, tagIds) => await control.addActivityTags(movementIds, tagIds) ?? null, onRemoveTags: async (movementIds, tagIds) => await control.removeActivityTags(movementIds, tagIds) ?? null } : null} onBack={reviewTransaction ? returnToReview : returnFromAccount} onOpenEvidence={openEvidenceDocument} onOpenQuestion={(questionId, movementId) => openReviewQuestion(questionId, reviewTransaction?.itemId ?? "", movementId)} onReviewTransfer={reviewMovement} onDrawerOpenChange={setAccountTransactionOverlay} drawerActive={accountTransactionOpen} renderOverlay={(content) => createPortal(content, document.body)} pageTitleRef={pageTitleRef} /> : session.destination === "accounts" ? <Accounts result={surface.overview} selectedAccount={session.selectedAccount} onOpenAccount={(accountId) => { setAccountOrigin({ kind: "accounts", accountId }); setOpenedAccount(accountId); }} showVerificationDetails={proofPreference.showVerificationDetails} onSelectAccount={control.selectAccount} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onExploreSample={openSampleVault} openingSample={openingVault} /> : null}
@@ -644,6 +663,7 @@ export function App() {
         </FeatureBoundary>}
         </section>
       </div>
+      <HorizonIntake askAvailable={control.askAvailable} voiceAvailable={voiceAvailable} voiceListening={voiceListening} working={session.askAction.state === "working"} onAsk={askFromHorizon} onVoice={listenFromHorizon} />
     </main>
     {conversationOpen && <ConversationDialogShell mode={conversationSelection?.mode} resetKey={`${session.requestId}-conversation-${conversationSelection?.mode}`} drawerRef={conversationDrawerRef} closeRef={conversationCloseRef} onDismiss={conversationDialog.dismissAndRestore}><ConversationDrawer onOpenTrust={() => { conversationDialog.cancelPendingRestore(); setOverlay(null); navigate("trust"); }} onOpenSourceDocument={(documentId: string, page: number) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Saved source", relation: "attests", page: String(page) }, false, page)} onContinueAllocation={conversationContext.continueAllocation} context={{ mode: conversationContext.contextMode, onNewConversation: conversationContext.startNewConversation, canContinue: conversationContext.canContinuePreviousConversation, onContinueConversation: conversationContext.continuePreviousConversation }} starterQuestions={starterQuestions} onClearAccountingContext={() => setAccountingContext(null)} accountingContext={accountingContext} onUndoCorrection={control.undoAccountingCorrection} mode={conversationSelection?.mode} result={surface.conversation} selectedQueue={session.selectedQueue} onSelectQueue={control.selectQueue} onOpenFigure={openConversationFigure} onReviewPlan={(draft: ConversationGoalDraft) => { conversationDialog.cancelPendingRestore(); setPlanActionReceipt(null); setConversationPlanDraft({ state: "settled", kind: draft.kind, message: draft.message, reason: draft.reason, draft: draft.draft }); control.navigate("plans"); setOverlay(null); requestAnimationFrame(() => (document.getElementById("plans-draft-title") ?? pageTitleRef.current)?.focus()); }} ask={control.askAvailable ? { state: session.askAction, onAsk: (question: string, mirrored: boolean, planRequest = false, contextMode = "new_question", movementIds?: readonly string[]) => { const recovery = conversationContext.consumeContinuationRecovery(contextMode, Boolean(movementIds?.length)); conversationContext.questionSubmitted(question, Boolean(movementIds?.length)); void control.askViva(question, mirrored, planRequest, contextMode, movementIds, recovery); } } : null} controls={{ state: session.questionAction, onAnswer: answerQuestion, onConfirm: confirmProposal, onDecline: declineQuestion }} />{conversationSelection?.mode === "review" && resolvedReview && nextReviewItem ? <div className="review-next-step"><span>{reviewReceipt}</span><button className="secondary-button" type="button" onClick={() => {
       if (nextReviewItem.target.kind === "transaction") { conversationDialog.cancelPendingRestore(); setOverlay(null); openReviewTransaction(nextReviewItem.target, nextReviewItem.id); }
