@@ -31,6 +31,7 @@ class MeasurementSources:
         self.accepted = {}
         self.investment_documents = set()
         self.investment_lifecycle_invalid = False
+        self.native_snapshots = {}
         from .investment_snapshots import AcceptedInvestmentSources
         self.snapshots = AcceptedInvestmentSources()
 
@@ -39,7 +40,15 @@ class MeasurementSources:
 
     def after_event(self, core, event, sequence):
         self.apply(event)
+        account = (event.body or {}).get("account_id", "")
+        state = core._acct.get(account)
+        before = len(getattr(state, "investment_snapshots", ())) if state is not None else 0
         self.snapshots.accepted(core, event, sequence)
+        if state is None:
+            return
+        added = state.investment_snapshots[before:]
+        if added:
+            self.native_snapshots.setdefault(account, []).extend(added)
 
     def finish(self, core, events):
         if self.validate_lifecycle:

@@ -1,5 +1,6 @@
 """Locked-prefix noncash observation append and immutable replay validation."""
 from copy import deepcopy
+from weakref import WeakKeyDictionary
 from dataclasses import dataclass,replace
 from decimal import Decimal, localcontext
 from viva.ledger.events import Event,Provenance
@@ -200,15 +201,24 @@ def append_from_source(ledger,build_statement,resolve_reference=lambda field:Non
   current_changes=changes(events,statement) if callable(changes) else changes
   from .identity import bind_corroborating_copy
   from .lifecycle import SourceIndex,SourceChange,CHANGE
-  known=_validated_statements(events,resolve_reference)
-  index=SourceIndex(events,known)
+  from .prefix_proofs import stage_evidence
+  owned=stage_evidence(ledger)
+  if owned is not None and len(owned._owned_events())==len(events) and all(
+          left.event_id==right.event_id for left,right in zip(owned._owned_events(),events)):
+   events=owned._owned_events()
+   known=owned._statements(resolve_reference)
+   index=owned._source_index(known)
+   witness=owned.proof(len(events))
+  else:
+   known=_validated_statements(events,resolve_reference)
+   index=SourceIndex(events,known)
+   witness=prefix(events)
   if type(current_changes) is not tuple or len(current_changes)>2 or len({c.facet for c in current_changes})!=len(current_changes) or any(type(c) is not SourceChange or c.replacement_id!=statement.observation_id for c in current_changes):raise EvidenceError("invalid local source revision batch")
   active=tuple(selection.statement for selection in index.project("activity",statement.end.value,resolve_reference) if selection.status=="accepted")
   prior={e.body.get('observation_id'):e for e in events if e.event_type==STATEMENT}
   if not current_changes and statement.observation_id not in prior:statement=bind_corroborating_copy(statement,active,events)
   statement=certify_funding(statement,events,resolve_reference)
   validate_statement(statement,events,resolve_reference,known)
-  witness=prefix(events)
   if statement.observation_id in prior:
    if prior[statement.observation_id].body.get('statement')!=encode(statement): raise EvidenceError('observation ID collision')
    attached=prior[statement.observation_id].body.get('source_change_event_ids',[])
@@ -271,13 +281,15 @@ def _validated_statements(events,resolve_reference=lambda field:None):
  return deepcopy(_OwnedEvidence(events)._statements(resolve_reference))
 
 
-def _statements_with_proofs(events,proofs,resolve_reference):
+def _statements_with_proofs(events,proofs,resolve_reference,start=0,prior=()):
  # Caller callbacks receive independent fields, including mutable field payloads.
  original_resolve=resolve_reference
  resolve_reference=lambda field:original_resolve(deepcopy(field))
- by_id={e.event_id:e for e in events};out=[];observation_ids=set();row_ids=set()
+ by_id={e.event_id:e for e in events};out=list(prior)
+ observation_ids={statement.observation_id for statement in out}
+ row_ids={row.observation_id for statement in out for row in statement.rows}
  for index,event in enumerate(events):
-  if event.event_type!=STATEMENT: continue
+  if index<start or event.event_type!=STATEMENT: continue
   body=event.body
   if body.get('schema_version')!='investment-evidence-v1': raise EvidenceError('unknown source observation version')
   witness=body.get('prefix',{});count=witness.get('event_count')
@@ -305,6 +317,23 @@ def _statements_with_proofs(events,proofs,resolve_reference):
 def source_index(events,resolve_reference=lambda field:None):
  from .lifecycle import SourceIndex
  return SourceIndex(events,_validated_statements(events,resolve_reference))
+
+
+_lifecycle_evidence=WeakKeyDictionary()
+
+
+def owned_lifecycle_index(events,resolve_reference=lambda field:None,owner_key=None):
+ """Validate one projection revision without the public detached copies."""
+ from .prefix_proofs import _OwnedEvidence
+ events=tuple(events);owned=None
+ if owner_key is not None:
+  parent=_lifecycle_evidence.get(owner_key)
+  if parent is not None:owned=parent._succeed(events)
+  if owned is None:owned=_OwnedEvidence(events)
+  _lifecycle_evidence[owner_key]=owned
+ else:
+  owned=_OwnedEvidence(events)
+ return owned._source_index(owned._statements(resolve_reference))
 
 
 def committed_statements(events,resolve_reference=lambda field:None,effective_as_of="9999-12-31",facet="activity"):

@@ -107,20 +107,30 @@ class LedgerProjection:
         from ..ledger import _revoke_projection
         _revoke_projection(self)
         self.__source_events.append(event)
+        if self._rebinds_investment_lifecycle(event):
+            self._core.apply(event)
+            from .investment_snapshots import rebind_lifecycle
+            rebind_lifecycle(self._core, self.__source_events)
+            return
         if self._changes_prior_instrument_visibility(event):
             self._core = LedgerProjection(self._source_events, self.as_of, self._core._resolve_keys)._core
             return
         self._core.apply(event)
 
-    def _changes_prior_instrument_visibility(self, event: Event) -> bool:
-        """Rebuild when new knowledge can retire an existing interpretation."""
+    def _rebinds_investment_lifecycle(self, event: Event) -> bool:
+        """Refresh accepted investment snapshots without replaying the fold."""
         if event.event_type in {"InvestmentActivityStatementObserved", "InvestmentEvidenceChanged"}:
             return True
+        if event.event_type != "ClosingBalanceObserved":
+            return False
+        context = self._core._measurement_sources
+        return (event.provenance.doc_id in context.investment_documents
+                or context.investment_lifecycle_invalid)
+
+    def _changes_prior_instrument_visibility(self, event: Event) -> bool:
+        """Rebuild when new knowledge can retire an existing interpretation."""
         if event.event_type == "ClosingBalanceObserved":
-            context = self._core._measurement_sources
-            if (event.provenance.doc_id in context.investment_documents
-                    or context.investment_lifecycle_invalid):
-                return True
+            return False
         if event.event_type == "InstrumentObservationRecorded":
             record = event.body.get("record", {})
             if record.get("prior_id"):

@@ -149,20 +149,38 @@ def _statement_matches(boundary, statement):
     return not remaining
 
 
+def reset_lifecycle_binding(core):
+    """Drop prior snapshot binding so a later revision can bind again."""
+    sources = core._measurement_sources
+    sources.investment_documents = set()
+    sources.investment_lifecycle_invalid = False
+    native = getattr(sources, "native_snapshots", {})
+    for account, state in core._acct.items():
+        state.investment_lifecycle_invalid = False
+        state.investment_snapshots = [replace(boundary, intervals=())
+                                      for boundary in native.get(account, ())]
+
+
+def rebind_lifecycle(core, events, resolve_reference=None):
+    """Recompute accepted investment lifecycle after an owned append."""
+    reset_lifecycle_binding(core)
+    bind_lifecycle(core, events, resolve_reference)
+
+
 def bind_lifecycle(core, events, resolve_reference=None):
     """Validate once per owned revision; retain no prefix proof or source index."""
     relevant = [event for event in events if event.event_type in
                 {"InvestmentActivityStatementObserved", "InvestmentEvidenceChanged"}]
     if not relevant:
         return
-    from ...investment.events import source_index
+    from ...investment.events import owned_lifecycle_index
     from ...investment.contracts import EvidenceError
     resolver = resolve_reference
     if resolver is None:
         from ...investment.funding import resolver as make_resolver
         resolver = make_resolver(events)
     try:
-        index = source_index(events, resolver)
+        index = owned_lifecycle_index(events, resolver, core)
         documents = {s.account.document for s in index.statements.values()}
         core._measurement_sources.investment_documents = documents
         add_missing_binding_barriers(core, index.statements.values(), events)
