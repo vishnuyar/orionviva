@@ -51,7 +51,8 @@ def test_handshake_is_versioned_framed_and_says_which_build_answered():
         "request_id": "req-1",
         "ok": True,
         "result": {"protocol": "2.1", "transport": "json-lines",
-                   "revision": source_revision()},
+                   "revision": source_revision(),
+                   "prepared_sample": "unbuilt"},
     }
     assert response["result"]["revision"]
 

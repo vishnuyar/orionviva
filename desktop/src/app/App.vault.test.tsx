@@ -36,20 +36,21 @@ describe("vault", () => {
     fireEvent.change(view.getByLabelText("Backup passphrase"), { target: { value: "synthetic phrase" } });
     fireEvent.submit(view.getByRole("button", { name: "Restore backup" }).closest("form")!);
     await waitFor(() => expect(view.getByText("Synthetic backup restored.")).toBeVisible());
-    expect(calls).toEqual(["viva.vault.restore"]);
+    expect(calls.filter((operation) => operation !== "bridge.handshake")).toEqual(["viva.vault.restore"]);
     expect(rememberVault).not.toHaveBeenCalled();
     fireEvent.click(view.getByRole("button", { name: "Open restored vault" }));
     expect(view.getByLabelText("Vault directory")).toHaveValue("/synthetic/restored");
     expect(view.getByRole("radio", { name: "Open an existing vault" })).toBeChecked();
     expect(view.getByLabelText("Passphrase")).toHaveValue("");
-    expect(calls).toEqual(["viva.vault.restore"]);
+    expect(calls.filter((operation) => operation !== "bridge.handshake")).toEqual(["viva.vault.restore"]);
   });
   it("starts with welcome choices and reveals creation fields only after an explicit choice", () => {
     const request = vi.fn();
-    window.orionVivaBridge = { request: async <T,>() => { request(); return { protocol: "2.0", request_id: "req", ok: true, result: {} as T }; } };
+    window.orionVivaBridge = { request: async <T,>(frame: { operation: string }) => { request(frame); return { protocol: "2.0", request_id: "req", ok: true, result: {} as T }; } };
     const view = render(<App />);
     expect(view.getByRole("heading", { name: "Your financial picture", level: 1 })).toBeVisible();
     expect(view.getByRole("button", { name: "Try sample data" })).toBeVisible();
+    expect(view.queryByRole("button", { name: "Open the five-year life" })).toBeNull();
     expect(view.getByRole("button", { name: "Open existing vault" })).toBeVisible();
     expect(view.queryByLabelText("Vault directory")).not.toBeInTheDocument();
     expect(view.queryByLabelText("Passphrase")).not.toBeInTheDocument();
@@ -59,7 +60,7 @@ describe("vault", () => {
     expect(view.getByRole("radio", { name: "Make a new vault in that folder" })).toBeChecked();
     expect(view.getByLabelText("Passphrase")).toHaveAttribute("autocomplete", "new-password");
     expect(view.getByRole("button", { name: "Make and open vault" })).toBeVisible();
-    expect(request).not.toHaveBeenCalled();
+    expect(request.mock.calls.every((call) => call[0]?.operation === "bridge.handshake")).toBe(true);
   });
 
   it("announces pending host close and focuses the heading after access ends", async () => {
@@ -85,7 +86,7 @@ describe("vault", () => {
   it("lets the keyboard choose creation explicitly without opening anything", async () => {
     const user = userEvent.setup();
     const request = vi.fn();
-    window.orionVivaBridge = { request: async <T,>() => { request(); return { protocol: "2.0", request_id: "req", ok: true, result: {} as T }; } };
+    window.orionVivaBridge = { request: async <T,>(frame: { operation: string }) => { request(frame); return { protocol: "2.0", request_id: "req", ok: true, result: {} as T }; } };
     const view = render(<App />);
     fireEvent.click(view.getByRole("button", { name: "Open existing vault" }));
     const existing = view.getByRole("radio", { name: "Open an existing vault" });
@@ -98,7 +99,7 @@ describe("vault", () => {
     await user.keyboard("{ArrowUp}");
     expect(existing).toBeChecked();
     expect(view.getByLabelText("Passphrase")).toHaveAttribute("autocomplete", "current-password");
-    expect(request).not.toHaveBeenCalled();
+    expect(request.mock.calls.every((call) => call[0]?.operation === "bridge.handshake")).toBe(true);
   });
 
   it("announces an automatic-open timeout and restores the manual recovery control", async () => {
@@ -616,10 +617,10 @@ describe("vault", () => {
   it("validates the vault-open form before calling the host", async () => {
     const user = userEvent.setup();
     const previousBridge = window.orionVivaBridge;
-    let calls = 0;
+    const operations: string[] = [];
     window.orionVivaBridge = {
-      request: async <T,>() => {
-        calls += 1;
+      request: async <T,>(frame: { operation: string }) => {
+        operations.push(frame.operation);
         return { protocol: "1.0", request_id: "req", ok: true, result: { state: "opened" } as T };
       },
     };
@@ -630,7 +631,7 @@ describe("vault", () => {
       await user.click(getByRole("button", { name: "Open local vault" }));
 
       expect(getByText("Enter a vault directory and passphrase to open a local vault.")).toBeInTheDocument();
-      expect(calls).toBe(0);
+      expect(operations.filter((operation) => operation !== "bridge.handshake")).toEqual([]);
     } finally {
       window.orionVivaBridge = previousBridge;
     }
@@ -1044,6 +1045,33 @@ describe("guarded destination recovery focus", () => {
   });
 });
 
+describe("five-year sample welcome entry",()=>{
+ it("hides the five-year sample until the handshake reports a bundled snapshot",async()=>{
+  const restore=installSampleBridge();const base=window.orionVivaBridge!;const operations:string[]=[];
+  window.orionVivaBridge={...base,request:async<T,>(frame:{requestId:string;operation:string;payload:Record<string,unknown>})=>{operations.push(frame.operation);return base.request<T>(frame);}};
+  try{
+   const view=render(<App/>);
+   expect(view.getByRole("button",{name:"Try sample data"})).toBeVisible();
+   await waitFor(()=>expect(operations).toContain("bridge.handshake"));
+   expect(view.queryByRole("button",{name:"Open the five-year life"})).toBeNull();
+  }finally{restore();}
+ });
+ it("offers the five-year sample when the handshake reports a bundled snapshot",async()=>{
+  const restore=installSampleBridge();const base=window.orionVivaBridge!;const payloads:Record<string,unknown>[]=[];
+  window.orionVivaBridge={...base,request:async<T,>(frame:{requestId:string;operation:string;payload:Record<string,unknown>})=>{
+   if(frame.operation==="bridge.handshake")return {protocol:"2.0",request_id:frame.requestId,ok:true,result:{protocol:"2.1",transport:"json-lines",revision:"sample-build",prepared_sample:"bundled"} as T};
+   if(frame.operation==="bridge.sample.prepare"||frame.operation==="bridge.open_demo_vault")payloads.push(frame.payload);
+   return base.request<T>(frame);
+  }};
+  try{
+   const view=render(<App/>);
+   const action=await view.findByRole("button",{name:"Open the five-year life"});
+   fireEvent.click(action);
+   await waitFor(()=>expect(payloads.some((payload)=>payload.sample_version==="five-year-life-v1")).toBe(true));
+  }finally{restore();}
+ });
+});
+
 describe("five-year sample preparation entry",()=>{
  const complete={state:"ready",sample_version:"five-year-life-v1",completed_documents:794,total_documents:794,posted_documents:793,held_documents:1,phase:"ready",message:"Ready fixture"};
  it("shows genuine supplied progress, waits for readiness, and reopens through the ordinary entry",async()=>{
@@ -1074,6 +1102,6 @@ describe("five-year sample preparation entry",()=>{
  it("does not poll or open from a preparation reply arriving after unmount",async()=>{
   const restore=installSampleBridge();const base=window.orionVivaBridge!;const operations:string[]=[];let resolvePreparation:((value:unknown)=>void)|undefined;
   window.orionVivaBridge={...base,request:async<T,>(frame:{requestId:string;operation:string;payload:Record<string,unknown>})=>{operations.push(frame.operation);if(frame.operation==="bridge.sample.prepare"){const value=await new Promise((resolve)=>{resolvePreparation=resolve;});return {protocol:"2.0",request_id:frame.requestId,ok:true,result:value as T};}return base.request<T>(frame);}};
-  try{const view=render(<App/>);fireEvent.click(view.getByRole("button",{name:"Try sample data"}));await waitFor(()=>expect(resolvePreparation).toBeTypeOf("function"));view.unmount();await act(async()=>resolvePreparation!({...complete,state:"preparing",completed_documents:0,posted_documents:0,held_documents:0,phase:"validating"}));expect(operations).toEqual(["bridge.sample.prepare"]);}finally{restore();}
+  try{const view=render(<App/>);fireEvent.click(view.getByRole("button",{name:"Try sample data"}));await waitFor(()=>expect(resolvePreparation).toBeTypeOf("function"));view.unmount();await act(async()=>resolvePreparation!({...complete,state:"preparing",completed_documents:0,posted_documents:0,held_documents:0,phase:"validating"}));expect(operations.filter((operation)=>operation!=="bridge.handshake")).toEqual(["bridge.sample.prepare"]);}finally{restore();}
  });
 });

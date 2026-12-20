@@ -75,6 +75,35 @@ def code_compatibility():
     return hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
+def bundled(root=None):
+    """Whether this build ships a pinned prepared five-year snapshot.
+
+    An unbuilt pin, a missing closure, or a manifest that does not match the
+    pin means the snapshot is not bundled. Full restore checks still run when
+    preparation starts.
+    """
+    from .resources import SNAPSHOT_MANIFEST_SHA256
+    pin = SNAPSHOT_MANIFEST_SHA256
+    if type(pin) is not str or re.fullmatch('[0-9a-f]{64}', pin) is None:
+        return False
+    root = files('viva').joinpath('sample_snapshots', VERSION) if root is None else root
+    try:
+        if isinstance(root, Path) and any(parent.is_symlink() for parent in (root, *root.parents)):
+            return False
+        manifest = root.joinpath('snapshot.json')
+        archive = root.joinpath('vault.zip')
+        for member in (root, manifest, archive):
+            if getattr(member, 'is_symlink', lambda: False)():
+                return False
+        if not manifest.is_file() or not archive.is_file():
+            return False
+        with manifest.open('rb') as stream:
+            data = stream.read(MAX_MANIFEST_BYTES + 1)
+        return len(data) <= MAX_MANIFEST_BYTES and hashlib.sha256(data).hexdigest() == pin
+    except OSError:
+        return False
+
+
 def _metadata(root):
     from .resources import SNAPSHOT_MANIFEST_SHA256
     if isinstance(root, Path) and any(parent.is_symlink() for parent in (root, *root.parents)):

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BridgeRefusal, BridgeTimeout, OPEN_REFUSALS, type SamplePreparation } from "../bridge/contracts";
+import { BridgeRefusal, BridgeTimeout, OPEN_REFUSALS, fiveYearSampleBundled, type SamplePreparation } from "../bridge/contracts";
 import { privateSource, sampleSource } from "../surface/sources";
 import type { SessionCoordination } from "./useSessionState";
 import type { useSessionReads } from "./useSessionReads";
@@ -53,6 +53,25 @@ export function useVaultLifecycle(context: Coordination, { readOpenedSource }: P
   const [samplePreparation, setSamplePreparation] = useState<SamplePreparation | null>(null);
   const samplePreparationGeneration = useRef(0);
   useEffect(() => () => { samplePreparationGeneration.current += 1; }, []);
+  const [fiveYearSampleAvailable, setFiveYearSampleAvailable] = useState(false);
+  const fiveYearSampleAvailableRef = useRef(false);
+  useEffect(() => {
+    fiveYearSampleAvailableRef.current = false;
+    setFiveYearSampleAvailable(false);
+    if (!hostBridge) return;
+    let cancelled = false;
+    void hostBridge.handshake().then((result) => {
+      if (cancelled) return;
+      const offered = fiveYearSampleBundled(result);
+      fiveYearSampleAvailableRef.current = offered;
+      setFiveYearSampleAvailable(offered);
+    }).catch(() => {
+      if (cancelled) return;
+      fiveYearSampleAvailableRef.current = false;
+      setFiveYearSampleAvailable(false);
+    });
+    return () => { cancelled = true; };
+  }, [hostBridge]);
   const [closingVault, setClosingVault] = useState(false);
   const [rememberedVaultDirectory, setRememberedVaultDirectory] = useState("");
   const [automaticOpenTimedOut, setAutomaticOpenTimedOut] = useState(false);
@@ -93,6 +112,7 @@ export function useVaultLifecycle(context: Coordination, { readOpenedSource }: P
 
   return {
     samplePreparation,
+    fiveYearSampleAvailable,
     rememberedVaultDirectory,
     automaticOpenTimedOut,
     hostAvailable: Boolean(hostBridge),
@@ -145,6 +165,7 @@ export function useVaultLifecycle(context: Coordination, { readOpenedSource }: P
     // Open the engine-owned sample vault without a directory or passphrase argument.
     async openSampleVault(sampleVersion: "starter-h1-2021-v1" | "five-year-life-v1" = "starter-h1-2021-v1") {
       if (!hostBridge || opening.current) return false;
+      if (sampleVersion === "five-year-life-v1" && !fiveYearSampleAvailableRef.current) return false;
       opening.current = true;
       sourceIdentity.current?.endPreview?.();
       const nextRequestId = ++requestId.current;

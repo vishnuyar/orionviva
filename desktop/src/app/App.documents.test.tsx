@@ -278,7 +278,7 @@ describe("documents", () => {
       const waiting = getByRole("button", { name: "Opening vault..." });
       await user.click(waiting);
       await user.click(waiting);
-      expect(operations).toEqual(["bridge.open_vault"]);
+      expect(operations.filter((operation) => operation !== "bridge.handshake")).toEqual(["bridge.open_vault"]);
 
       release?.();
     } finally {

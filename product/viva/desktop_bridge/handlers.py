@@ -75,11 +75,15 @@ def _handshake(payload: dict[str, Any]) -> dict[str, str]:
     exactly the build whose identity somebody needs. It is read, never guessed,
     and a build that cannot establish its own says the word for that."""
     from viva.revision import source_revision
+    from viva.sample.snapshot import bundled
 
     if payload:
         raise BridgeRequestError(f"{BRIDGE_HANDSHAKE} does not accept payload fields")
+    # The welcome screen offers the five-year sample only when this build
+    # ships its pinned prepared snapshot.
     return {"protocol": CURRENT_PROTOCOL.wire(), "transport": "json-lines",
-            "revision": source_revision()}
+            "revision": source_revision(),
+            "prepared_sample": "bundled" if bundled() else "unbuilt"}
 
 
 def _surface_capabilities(payload: dict[str, Any]) -> dict[str, Any]:
