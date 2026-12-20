@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import bulkCopy from "../features/documents/bulk-upload-v1.json";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, Check, ChevronRight, FilePlus2, FolderOpen, Info, Menu, Sparkles, X } from "lucide-react";
+import { Check, FolderOpen, X } from "lucide-react";
 import { FeatureBoundary } from "../components/FeatureBoundary";
 import { EvidenceBadge } from "../components/EvidenceBadge";
 import { EvidenceDrawer } from "../components/EvidenceDrawer";
@@ -11,13 +11,16 @@ import { AccountLedger } from "../features/accounts/AccountLedger";
 import { Activity } from "../features/activity/Activity";
 import { ConversationDrawer } from "../features/conversation/ConversationDrawer";
 import { Documents } from "../features/documents/Documents";
-import { Overview } from "../features/overview/Overview";
+import { HorizonIntake } from "../features/desk/HorizonIntake";
+import { DropOverlay } from "../features/desk/DropOverlay";
+import { LivingBrief } from "../features/desk/LivingBrief";
+import { listenForSpeech, speechIntakeAvailable } from "./speechIntake";
 import { Plans } from "../features/plans/Plans";
 import { Review } from "../features/review/Review";
 import { Trust } from "../features/trust/Trust";
 import { resolveEvidenceTarget } from "../surface/evidence";
 import type { ActionResult, ConversationData, ConversationGoalDraft, DeclineReason, Destination, EvidenceLink, FeatureResult, NoticeKind, PlanDraftResult, PlanPayload, QuestionActionState, ReviewTransactionTarget } from "../surface/types";
-import { destinations, standingCopy, standingOf } from "./navigation";
+import { deskCommand } from "./deskRouting";
 import type { LazyDestination } from "./session";
 import { useResponsiveNavigation } from "./useResponsiveNavigation";
 import { useEvidenceDialog } from "./useEvidenceDialog";
@@ -107,6 +110,8 @@ export function App() {
     if (control.automaticOpenTimedOut) passphraseRef.current?.focus();
   }, [control.automaticOpenTimedOut]);
   const [pickingVaultDirectory, setPickingVaultDirectory] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const voiceAvailable = speechIntakeAvailable();
   const [conversationPlanDraft, setConversationPlanDraft] = useState<PlanDraftResult | null>(null);
   const [planActionReceipt, setPlanActionReceipt] = useState<ActionResult | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -191,13 +196,23 @@ export function App() {
   useEffect(() => { conversationContext.clearContinuationRecovery(); }, [session.requestId, session.source, conversationOpen]);
   const accountTransactionOpen = overlay?.kind === "account_transaction" && overlay.requestId === session.requestId && overlay.accountId === openedAccount;
   const evidenceDialog = useEvidenceDialog({ open: Boolean(evidenceSelection), drawerRef: evidenceDrawerRef, initialFocusRef: evidenceCloseRef, pageTitleRef, onDismiss: () => setOverlay(null) });
-  const conversationDialog = useEvidenceDialog({ open: conversationOpen, drawerRef: conversationDrawerRef, initialFocusRef: conversationCloseRef, pageTitleRef, onDismiss: dismissConversation, restoreTarget: conversationReturnTarget });
+  const conversationDialog = useEvidenceDialog({ open: conversationOpen, drawerRef: conversationDrawerRef, initialFocusRef: conversationCloseRef, pageTitleRef, onDismiss: dismissConversation, restoreTarget: () => conversationReturnTarget() ?? document.getElementById("horizon-question") });
 
   useEffect(() => () => documentPages.cancelPending(), [session.requestId, session.destination, overlay?.kind]);
   useEffect(() => { if (overlay?.kind === "evidence" && !evidenceSelection) setOverlay(null); }, [evidenceSelection, overlay]);
   useEffect(() => { if (overlay?.kind === "conversation" && !conversationSelection) setOverlay(null); }, [conversationSelection, overlay]);
   useEffect(() => { if (overlay?.kind === "account_transaction" && !accountTransactionOpen) setOverlay(null); }, [accountTransactionOpen, overlay]);
   useEffect(() => { setConversationPlanDraft(null); setPlanActionReceipt(null); }, [session.requestId]);
+  useEffect(() => {
+    if (!session.source) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || openingVault) return;
+      if (event.key === ",") { event.preventDefault(); navigate("trust"); }
+      if (event.key.toLowerCase() === "k") { event.preventDefault(); document.getElementById("horizon-question")?.focus(); }
+    };
+    globalThis.addEventListener("keydown", onKey);
+    return () => globalThis.removeEventListener("keydown", onKey);
+  }, [session.source, openingVault]);
   useEffect(() => { setSelectedMovement(""); setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); conversationReturn.current = null; }, [session.requestId]);
 
   useEffect(() => {
@@ -305,7 +320,7 @@ export function App() {
 
   function closeNavigation(restoreFocus = true) { setOverlay(null); if (restoreFocus) requestAnimationFrame(() => navigationTriggerRef.current?.focus()); }
   function openNavigation() { if (openingVault || !isNarrow) return; setOverlay({ kind: "navigation" }); }
-  function navigate(destination: Destination) { if (openingVault) return; const retryFocus = destinationRetryFocus.current; if (retryFocus && document.activeElement === retryFocus.button) retryFocus.navigationDestination = destination; const focusHeading = isNarrow && mobileNav; if (destination === "accounts") { setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); } control.navigate(destination); if (mobileNav) setOverlay(null); if (focusHeading) requestAnimationFrame(() => pageTitleRef.current?.focus()); }
+  function navigate(destination: Destination) { if (openingVault) return; const retryFocus = destinationRetryFocus.current; if (retryFocus && document.activeElement === retryFocus.button) retryFocus.navigationDestination = destination; if (destination === "accounts") { setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); } control.navigate(destination); if (overlay) setOverlay(null); }
   async function retryPriorityRead() {
     const retryDestination = session.destination;
     const moveFocusOnSuccess = document.activeElement === priorityRetryRef.current;
@@ -338,6 +353,24 @@ export function App() {
     }
   }
   function openAskViva() { if (openingVault) return; setAccountingContext(null); conversationReturn.current = null; const selection: Overlay = { kind: "conversation", requestId: session.requestId, mode: "ask" }; setOverlay(selection); void control.ensureDestination("review", () => overlayRef.current === selection); }
+  function askFromHorizon(question: string) {
+    if (openingVault) return;
+    const command = deskCommand(question);
+    if (command === "close") { void leaveVault(); return; }
+    if (command === "ask") { openAskViva(); return; }
+    if (command === "documents") { navigate("documents"); return; }
+    if (command) { navigate(command); return; }
+    if (!control.askAvailable) return;
+    openAskViva();
+    conversationContext.questionSubmitted(question, false);
+    void control.askViva(question, true, false, "new_question");
+  }
+  function listenFromHorizon() {
+    if (openingVault || voiceListening || !voiceAvailable) return;
+    setVoiceListening(true);
+    const stop = listenForSpeech((said) => askFromHorizon(said), () => setVoiceListening(false));
+    if (!stop) setVoiceListening(false);
+  }
   function openExplainMovement(movementId: string) {
     if (openingVault || !control.askAvailable) return;
     const activity = surface.activity;
@@ -526,7 +559,6 @@ export function App() {
   }
 
   const frame = session.source?.frame ?? null;
-  const plansServed = standingOf(session.description.registry, "plans") === "served";
   const reviewData = reviewResult.state === "ready" || reviewResult.state === "partial" || reviewResult.state === "needs_input" ? reviewResult.data : null;
   const reviewAction = session.questionAction;
   const resolvedReview = reviewAction.state === "settled" && reviewAction.authoritative === true && reviewAction.resolved === true && reviewAction.result.state === "settled" && (reviewAction.result.outcome.kind === "completed" || reviewAction.result.outcome.kind === "set_aside") && reviewResult.state === "ready";
@@ -534,10 +566,6 @@ export function App() {
   const nextReviewItem = resolvedReview ? reviewData?.groups.flatMap((group) => group.items)[0] : undefined;
   const starterQuestions = control.askAvailable && surface.overview.state === "ready" && surface.overview.data.picture.figures.length
     ? ["What does my net worth include?"] : [];
-  const reviewCount = reviewData?.actionableCount ?? 0;
-  const reviewCountLabel = reviewData ? `${reviewCount} actionable ${reviewCount === 1 ? "item" : "items"}` : "count unavailable";
-  const shownDestinations = destinations.filter((item) => item.placement === "primary" && (item.id !== "plans" || plansServed));
-  const utilityDestinations = destinations.filter((item) => item.placement === "utility");
   const lazyDestination = session.destination in session.destinationReads ? session.destination as LazyDestination : null;
   const destinationRead = lazyDestination ? session.destinationReads[lazyDestination] : "idle";
   const destinationResult = lazyDestination ? surface[lazyDestination] : null;
@@ -566,7 +594,7 @@ export function App() {
     setVaultSetup(true);
   }
   const samplePreparationStatus = control.samplePreparation?.state === "preparing" ? <section id="vault-application-waiting" className="welcome-status" role="status" aria-live="polite"><strong>{control.samplePreparation.sample_version === "five-year-life-v1" ? "Preparing Alex Morgan’s five-year sample" : "Preparing the six-month sample"}</strong><p>{control.samplePreparation.completed_documents} of {control.samplePreparation.total_documents} documents processed · {control.samplePreparation.posted_documents} posted · {control.samplePreparation.held_documents} held.</p><p>{control.samplePreparation.phase === "validating" ? "Checking the synthetic source documents." : control.samplePreparation.phase === "capturing" ? "Importing the synthetic records on this computer." : "Checking the completed financial picture before opening."} The sample will open when preparation is complete.</p></section> : null;
-  if (!session.source) return <main className="welcome-screen">
+  if (!session.source) return <main className="welcome-screen desk-welcome">
     <div className="welcome-brand"><span className="brand-mark" aria-hidden="true">O</span><strong>OrionViva</strong><span>Private financial picture</span></div>
     <StatusNotice notice={session.notice} onDismiss={() => control.setNotice(null)} icons={noticeIcons} dismissIcon={<X />} />
     {openingVault ? samplePreparationStatus || <p className="welcome-status" role="status">Opening your vault… Your records will appear when it is ready.</p> : null}
@@ -583,7 +611,8 @@ export function App() {
       <p className="welcome-privacy">Your vault stays on this computer. Connecting a model is optional; requests to a configured service may send relevant content and incur charges.</p>
     </section>
   </main>;
-  return <div className={frame ? "app-shell app-shell-sample" : "app-shell"} inert={accountTransactionOpen ? true : undefined} aria-hidden={accountTransactionOpen ? true : undefined}>
+  return <div className={frame ? "app-shell desk-shell app-shell-sample" : "app-shell desk-shell"} inert={accountTransactionOpen ? true : undefined} aria-hidden={accountTransactionOpen ? true : undefined}>
+    <DropOverlay active={control.dragHovering} />
     {/* One frame, said once, around the whole place — never a qualifier on
         each sentence inside it. A qualifier on one figure quietly claims the
         unqualified figures beside it are different, and a person weighing up
@@ -591,34 +620,16 @@ export function App() {
         say we can draw. Its words are the engine's, and leaving is the one
         action beside them. */}
     {openingVault ? samplePreparationStatus || <div className="action-explanation" id="vault-application-waiting" role="status">The vault is opening and its first authoritative read is still pending. Other actions are unavailable until it answers.</div> : null}
+    {openingVault && control.hostAvailable ? vaultForm : null}
     {control.closingVault && <div className="action-explanation" id="vault-close-waiting" role="status">Closing vault… Wait for OrionViva to end access.</div>}
     {frame ? <div className="sample-frame" role="note" aria-label={frame.title}><div className="sample-frame-copy"><strong>{frame.title}</strong><span>{leadSentence(frame.detail)}</span><span className="sample-frame-rest">{frame.detail}</span></div><button className="secondary-button sample-frame-leave" type="button" aria-disabled={openingVault || control.closingVault} aria-describedby={control.closingVault ? "vault-close-waiting" : openingVault ? "vault-application-waiting" : undefined} onClick={leaveVault}>{control.closingVault ? "Closing vault…" : frame.leave}</button></div> : null}
-    {isNarrow && mobileNav && <div className="navigation-backdrop" aria-hidden="true" onClick={() => closeNavigation()} />}
-    <aside ref={navigationDrawerRef} id="primary-navigation-drawer" className={mobileNav ? "sidebar sidebar-open" : "sidebar"} role={isNarrow && mobileNav ? "dialog" : undefined} aria-modal={isNarrow && mobileNav ? true : undefined} aria-labelledby={isNarrow && mobileNav ? "primary-navigation-title" : undefined} aria-hidden={isNarrow ? !mobileNav : accountTransactionOpen ? true : undefined} inert={openingVault || Boolean(evidenceSelection) || conversationOpen || accountTransactionOpen || (isNarrow && !mobileNav) ? true : undefined} tabIndex={-1}>
-      <h2 className="visually-hidden" id="primary-navigation-title">Main navigation</h2>
-      <div className="brand-row"><div className="brand-mark">O</div><div><div className="brand-name">OrionViva</div><div className="brand-subtitle">Private financial picture</div></div><button ref={navigationCloseRef} className="icon-button mobile-close" onClick={() => closeNavigation()} aria-label="Close navigation"><X size={18} /></button></div>
-      <div className="preview-badge"><span className="status-dot" />Preview build</div>
-      {session.source ? <div className="vault-session-actions"><span>Vault open</span><button className="text-button" type="button" aria-disabled={control.closingVault} aria-describedby={control.closingVault ? "vault-close-waiting" : undefined} onClick={leaveVault}>{control.closingVault ? "Closing vault…" : session.source.frame ? session.source.frame.leave : "Close this vault"}</button></div> : null}
-      <details className="vault-source-disclosure" open={!session.source}>
-        <summary><span>Vault & privacy</span><small>Source and access</small></summary>
-      <div className="vault-source-card">
-        <div className="vault-source-topline"><span>Vault source</span>{session.source ? null : <button className="text-button" type="button" aria-disabled={openingVault} aria-describedby={openingVault ? "vault-open-waiting" : undefined} onClick={() => { void openSampleVault(); }}>{openingVault ? "Opening sample vault…" : "Open the sample vault"}</button>}</div>
-        <strong>{surface.disclosure.title}</strong><span className="vault-source-subtitle">{surface.disclosure.subtitle}</span><p>{surface.disclosure.detail}</p>
-        {control.hostAvailable ? vaultForm : <span className="vault-host-note">Preview mode. A desktop host bridge will enable local vault opening.</span>}
-      </div>
-      </details>
-      <nav id="primary-navigation" aria-label="Primary navigation"><div className="nav-label">Money</div>{shownDestinations.map((item) => {
-        // Destination marks use registry standing; an unanswered registry read carries no mark.
-        const standing = standingOf(session.description.registry, item.id);
-        const said = standingCopy[standing];
-        const reviewBadge = item.id === "review" && reviewData ? (reviewCount > 999 ? "999+" : String(reviewCount)) : "";
-        return <button key={item.id} className={session.destination === item.id ? "nav-item active" : "nav-item"} aria-current={session.destination === item.id ? "page" : undefined} aria-label={item.id === "review" ? `${item.label}, ${reviewCountLabel}` : undefined} title={item.description} onClick={() => navigate(item.id)}><strong>{item.label}</strong>{reviewBadge ? <span className="review-badge" aria-hidden="true">{reviewBadge}</span> : said ? <span className="nav-standing">{said}</span> : null}</button>;
-      })}</nav>
-      <nav className="utility-navigation" aria-label="Vault and privacy">{utilityDestinations.map((item) => <button key={item.id} className={session.destination === item.id ? "nav-item utility-nav-item active" : "nav-item utility-nav-item"} aria-current={session.destination === item.id ? "page" : undefined} onClick={() => navigate(item.id)}><Info aria-hidden="true" size={16} /><strong>{item.label}</strong></button>)}</nav>
-      <div className="sidebar-footer"><div className="privacy-lock"><Info aria-hidden="true" size={16} /><span>Local source</span></div><p>Vaults stay on this machine unless an action explicitly says otherwise.</p></div>
-    </aside>
-    <main className="main-content" aria-hidden={accountTransactionOpen ? true : undefined} inert={openingVault || Boolean(evidenceSelection) || conversationOpen || accountTransactionOpen || (isNarrow && mobileNav) ? true : undefined}>
-      <header className="topbar"><button ref={navigationTriggerRef} id="mobile-navigation-trigger" className="icon-button mobile-menu" type="button" onClick={openNavigation} aria-label="Open navigation" aria-controls="primary-navigation-drawer" aria-expanded={isNarrow ? mobileNav : false}><Menu size={20} /></button><div className="breadcrumbs"><span>OrionViva</span><ChevronRight size={14} /><strong>{pageCopy[session.destination].title}</strong></div><div className="topbar-actions"><button className="primary-button add-statement-button" type="button" onClick={openDocuments}><FilePlus2 className="action-icon" />Add statement</button><button className="ask-button" type="button" onClick={openAskViva}><Sparkles size={16} />Ask Viva</button></div></header>
+    <span className="visually-hidden">{surface.disclosure.title}</span>
+    <span className="visually-hidden">{surface.disclosure.subtitle}</span>
+    <span className="visually-hidden">{surface.disclosure.detail}</span>
+    <main className="main-content" aria-hidden={accountTransactionOpen ? true : undefined} inert={openingVault || Boolean(evidenceSelection) || conversationOpen || accountTransactionOpen ? true : undefined}>
+      {session.destination !== "overview" ? <button className="text-button desk-back" type="button" onClick={() => navigate("overview")}>← Back to Desk</button> : null}
+      {!frame && session.source ? <button className="text-button desk-close-vault" type="button" aria-disabled={control.closingVault} onClick={leaveVault}>{control.closingVault ? "Closing vault…" : "Close this vault"}</button> : null}
+      {session.destination === "trust" && control.hostAvailable ? vaultForm : null}
       <StatusNotice notice={session.notice} onDismiss={() => control.setNotice(null)} icons={noticeIcons} dismissIcon={<X size={15} />} />
       {documentPages.detail.state === "pending" && !evidenceSelection ? <p className="action-explanation" role="status">Finding the source document in the active vault…</p> : null}
       <div className="content-wrap" data-read-revision={session.readRevision || undefined}><div className="page-heading"><div><div className="kicker">{pageCopy[session.destination].intro}</div><h1 ref={pageTitleRef} id="page-title" tabIndex={-1}>{pageCopy[session.destination].title}</h1></div></div>
@@ -633,7 +644,7 @@ export function App() {
             : session.priorityRetryOutcome === "succeeded" ? <span role="status" aria-live="polite">Your financial picture is up to date.</span> : null}
         </div> : null}
         {priorityLoading && (session.destination === "overview" || session.destination === "accounts") ? null : <FeatureBoundary key={`destination-${session.requestId}-${session.destination}`} resetKey={`${session.requestId}-${session.destination}`}>
-          {session.destination === "overview" && <Overview key={session.requestId} accountingReader={session.source?.accountingReader ?? undefined} result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} readSpendingBreakdown={control.readSpendingBreakdown} selectedAccount={session.selectedAccount} showVerificationDetails={proofPreference.showVerificationDetails} onNavigate={navigate} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onInspectDocument={inspectOverviewDocument} onInspectAccount={inspectOverviewAccount} onAskViva={control.askAvailable ? openAskViva : null} onSetAsideFinding={control.findingActionsAvailable ? (findingId) => void control.setAsideFinding(findingId) : null} settingAsideFindingId={control.settingAsideFindingId} findingReceipt={control.findingReceipt} onExploreSample={openSampleVault} openingSample={openingVault} onOpenSpendingCategory={(label) => { setActivityQuery(label); navigate("activity"); }} />}
+          {session.destination === "overview" && <LivingBrief result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} selectedAccount={session.selectedAccount} showVerificationDetails={proofPreference.showVerificationDetails} onOpenFigure={openFigure} onOpenEvidence={openEvidenceDocument} onInspectAccount={inspectOverviewAccount} onNavigate={navigate} />}
           {session.destination === "review" && resolvedReview ? <p className="review-next-step" role="status">{reviewReceipt} {nextReviewItem ? "The next available item is marked below." : reviewData && reviewData.remainingCount === 0 && reviewData.actionableCount === 0 ? "Nothing else needs your review." : "Check the review list for remaining items."}</p> : null}
           {session.destination === "review" && <Review onOpenSourceDocument={(documentId, page) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Source section needing review", relation: "attests", page: String(page ?? 1) }, false, page)} nextItemId={nextReviewItem?.id} result={reviewResult} onOpenQuestion={openReviewQuestion} onOpenTransaction={openReviewTransaction} />}
           {session.destination === "accounts" && openedAccount && (surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input") ? <AccountLedger accountId={openedAccount} loadingAccountName={surface.overview.data.accounts.find((account) => account.id === openedAccount)?.name} requestedReviewTarget={reviewTransaction?.target} backLabel={reviewTransaction ? "Back to Review" : accountOrigin?.kind === "overview" ? "Back to Overview" : undefined} read={control.readAccountLedger} activityResult={surface.activity} conversationResult={surface.conversation} correction={control.activityCorrectionAvailable ? { state: session.activityAction, onAssignClassification: async (movementIds, categoryId, subcategoryId) => await control.assignActivityClassification(movementIds, categoryId, subcategoryId) ?? null, onAddTags: async (movementIds, tagIds) => await control.addActivityTags(movementIds, tagIds) ?? null, onRemoveTags: async (movementIds, tagIds) => await control.removeActivityTags(movementIds, tagIds) ?? null } : null} onBack={reviewTransaction ? returnToReview : returnFromAccount} onOpenEvidence={openEvidenceDocument} onOpenQuestion={(questionId, movementId) => openReviewQuestion(questionId, reviewTransaction?.itemId ?? "", movementId)} onReviewTransfer={reviewMovement} onDrawerOpenChange={setAccountTransactionOverlay} drawerActive={accountTransactionOpen} renderOverlay={(content) => createPortal(content, document.body)} pageTitleRef={pageTitleRef} /> : session.destination === "accounts" ? <Accounts result={surface.overview} selectedAccount={session.selectedAccount} onOpenAccount={(accountId) => { setAccountOrigin({ kind: "accounts", accountId }); setOpenedAccount(accountId); }} showVerificationDetails={proofPreference.showVerificationDetails} onSelectAccount={control.selectAccount} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onExploreSample={openSampleVault} openingSample={openingVault} /> : null}
@@ -644,6 +655,7 @@ export function App() {
         </FeatureBoundary>}
         </section>
       </div>
+      <HorizonIntake askAvailable={control.askAvailable} voiceAvailable={voiceAvailable} voiceListening={voiceListening} working={session.askAction.state === "working"} attachAvailable={control.captureAvailable} onAsk={askFromHorizon} onVoice={listenFromHorizon} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} />
     </main>
     {conversationOpen && <ConversationDialogShell mode={conversationSelection?.mode} resetKey={`${session.requestId}-conversation-${conversationSelection?.mode}`} drawerRef={conversationDrawerRef} closeRef={conversationCloseRef} onDismiss={conversationDialog.dismissAndRestore}><ConversationDrawer onOpenTrust={() => { conversationDialog.cancelPendingRestore(); setOverlay(null); navigate("trust"); }} onOpenSourceDocument={(documentId: string, page: number) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Saved source", relation: "attests", page: String(page) }, false, page)} onContinueAllocation={conversationContext.continueAllocation} context={{ mode: conversationContext.contextMode, onNewConversation: conversationContext.startNewConversation, canContinue: conversationContext.canContinuePreviousConversation, onContinueConversation: conversationContext.continuePreviousConversation }} starterQuestions={starterQuestions} onClearAccountingContext={() => setAccountingContext(null)} accountingContext={accountingContext} onUndoCorrection={control.undoAccountingCorrection} mode={conversationSelection?.mode} result={surface.conversation} selectedQueue={session.selectedQueue} onSelectQueue={control.selectQueue} onOpenFigure={openConversationFigure} onReviewPlan={(draft: ConversationGoalDraft) => { conversationDialog.cancelPendingRestore(); setPlanActionReceipt(null); setConversationPlanDraft({ state: "settled", kind: draft.kind, message: draft.message, reason: draft.reason, draft: draft.draft }); control.navigate("plans"); setOverlay(null); requestAnimationFrame(() => (document.getElementById("plans-draft-title") ?? pageTitleRef.current)?.focus()); }} ask={control.askAvailable ? { state: session.askAction, onAsk: (question: string, mirrored: boolean, planRequest = false, contextMode = "new_question", movementIds?: readonly string[]) => { const recovery = conversationContext.consumeContinuationRecovery(contextMode, Boolean(movementIds?.length)); conversationContext.questionSubmitted(question, Boolean(movementIds?.length)); void control.askViva(question, mirrored, planRequest, contextMode, movementIds, recovery); } } : null} controls={{ state: session.questionAction, onAnswer: answerQuestion, onConfirm: confirmProposal, onDecline: declineQuestion }} />{conversationSelection?.mode === "review" && resolvedReview && nextReviewItem ? <div className="review-next-step"><span>{reviewReceipt}</span><button className="secondary-button" type="button" onClick={() => {
       if (nextReviewItem.target.kind === "transaction") { conversationDialog.cancelPendingRestore(); setOverlay(null); openReviewTransaction(nextReviewItem.target, nextReviewItem.id); }

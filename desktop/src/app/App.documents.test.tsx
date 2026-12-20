@@ -4,7 +4,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, reviewEmptyPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit } from "./App.testSupport";
 
 function documentQueueFixture(onSettled: () => void = () => undefined) {
   let selection = 0;
@@ -73,9 +73,9 @@ describe("documents", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await waitFor(() => expect(getByRole("button", { name: "Statements" })).toBeInTheDocument());
-      await user.click(getByRole("button", { name: "Statements" }));
-      expect(getByText("Add a statement to begin, or open the sample vault to see a populated document index.")).toBeInTheDocument();
+      await waitFor(() => expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
+      horizonSubmit("statements");
+      await waitFor(() => expect(getByText("Add a statement to begin, or open the sample vault to see a populated document index.")).toBeInTheDocument());
 
       operations.length = 0;
       await user.click(getByRole("button", { name: "Choose statement file" }));
@@ -155,8 +155,8 @@ describe("documents", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await waitFor(() => expect(getByRole("button", { name: "Statements" })).toBeInTheDocument());
-      await user.click(getByRole("button", { name: "Statements" }));
+      await waitFor(() => expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
+      horizonSubmit("statements");
 
       // Closed with nothing chosen is a person changing their mind.
       await user.click(getByRole("button", { name: "Choose statement file" }));
@@ -195,7 +195,7 @@ describe("documents", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await waitFor(() => expect(getByRole("button", { name: "Overview" })).toBeInTheDocument());
+      await waitFor(() => expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
       expect(getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
 
       // The drop lands while another screen is open. Something durable happens,
@@ -206,8 +206,8 @@ describe("documents", () => {
 
       // What was written is the session's, not the panel's: leaving the screen
       // and returning does not discard the receipt for it.
-      await user.click(getByRole("button", { name: "Overview" }));
-      await user.click(getByRole("button", { name: "Statements" }));
+      horizonSubmit("desk");
+      horizonSubmit("statements");
       expect(getAllByText(/No document reader configured/, { selector: "p" })).toHaveLength(1);
     } finally {
       window.orionVivaBridge = previousBridge;
@@ -238,8 +238,8 @@ describe("documents", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await waitFor(() => expect(getByRole("button", { name: "Statements" })).toBeInTheDocument());
-      await user.click(getByRole("button", { name: "Statements" }));
+      await waitFor(() => expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
+      horizonSubmit("statements");
 
       operations.length = 0;
       await user.click(getByRole("button", { name: "Choose statement file" }));
@@ -310,11 +310,11 @@ describe("documents", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await waitFor(() => expect(getByRole("button", { name: "Overview" })).toBeInTheDocument());
+      await waitFor(() => expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
 
       // A drawer is open, so the screen under it is inert and anything landing
       // there would be announced to nobody and painted behind the drawer.
-      await user.click(getByRole("button", { name: /ask viva/i }));
+      horizonSubmit("ask");
       expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
 
       await act(async () => { listen?.(["/dropped/first.pdf"]); });

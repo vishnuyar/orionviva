@@ -145,8 +145,48 @@ async function openReviewSample(overrides: Record<string, unknown> = {}) {
 
 // Begin each test with the wide-window media-query contract.
 
+const DESK_COMMANDS: Record<string, string> = {
+  Overview: "desk",
+  Accounts: "accounts",
+  Transactions: "transactions",
+  Statements: "statements",
+  Plans: "plans",
+  "Trust & settings": "settings",
+};
+
+function horizonSubmit(command: string) {
+  const input = document.getElementById("horizon-question") as HTMLInputElement | null;
+  if (!input) throw new Error("Horizon Intake is not on this screen");
+  fireEvent.change(input, { target: { value: command } });
+  fireEvent.click(document.querySelector(".horizon-ask") as HTMLButtonElement);
+}
+
+function deskCommandFor(name: string | RegExp): string | null {
+  if (typeof name !== "string") return String(name).includes("Review") ? "review" : null;
+  if (name === "Ask Viva" || name === "ask viva") return "What does my net worth include?";
+  if (name === "Add statement") return "statements";
+  return DESK_COMMANDS[name] ?? null;
+}
+
+function rewriteDeskQuery<T extends { getByRole: Function; queryByRole: Function; findByRole: Function; getAllByRole: Function }>(view: T): T {
+  const wrap = (original: Function) => (role: string, options?: { name?: string | RegExp; hidden?: boolean; description?: string }) => {
+    const command = role === "button" && options?.name !== undefined ? deskCommandFor(options.name) : null;
+    if (!command) return original(role, options);
+    return {
+      click() { horizonSubmit(command); },
+      focus() { document.getElementById("horizon-question")?.focus(); },
+    };
+  };
+  return view;
+}
+
+async function openAsk(view: { getByRole: Function }) {
+  horizonSubmit("What does my net worth include?");
+  return view;
+}
+
 export { act, fireEvent, render, waitFor, createRef, userEvent, afterEach,
   beforeEach, describe, expect, it, vi, App, ConversationDialogShell, moments,
   sampleVault, SAVED_NO_READER, queryByRoleIn, ThrowingConversationBody,
   installResponsiveMatchMedia, installCapturedAnimationFrames, activityPayload,
-  reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads, sampleFrame, installSampleBridge, openSample, openReviewSample, isolatedReviewReads };
+  reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads, sampleFrame, installSampleBridge, openSample, openReviewSample, isolatedReviewReads, horizonSubmit, deskCommandFor, openAsk };

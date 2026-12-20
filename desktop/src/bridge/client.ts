@@ -83,6 +83,7 @@ export function createHostBridgeClient(transport: BridgeTransport): BridgeClient
     ...(transport.pickDocumentPaths ? { pickDocumentPaths: transport.pickDocumentPaths } : {}),
     ...(transport.pickMultipleDocumentPaths ? { pickMultipleDocumentPaths: transport.pickMultipleDocumentPaths } : {}),
     ...(transport.subscribeToDroppedPaths ? { subscribeToDroppedPaths: transport.subscribeToDroppedPaths } : {}),
+    ...(transport.subscribeToDragHover ? { subscribeToDragHover: transport.subscribeToDragHover } : {}),
     ...(transport.subscribeToJobProgress ? { subscribeToJobProgress: transport.subscribeToJobProgress } : {}),
     readOverview: (parameters) => read("overview", parameters),
     readOverviewAccounts: async (refresh = false) => {

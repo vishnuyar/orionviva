@@ -18,6 +18,7 @@ import accountLedger from "./account-ledger.css?raw";
 import reviewCenter from "./review-center.css?raw";
 import spending from "./spending-breakdown.css?raw";
 import welcome from "./welcome.css?raw";
+import desk from "./desk.css?raw";
 import surfaceImports from "./surfaces.css?raw";
 
 const surfaces = [surfaceBase, documents, surfacePrimitives, review,
@@ -34,6 +35,7 @@ const productionStyles = new Map([
   ["surface-responsive.css", surfaceResponsive], ["capture.css", capture],
   ["picture.css", picture], ["plans.css", plans],
   ["spending-breakdown.css", spending], ["welcome.css", welcome],
+  ["desk.css", desk],
 ]);
 
 // What a person can actually read, measured rather than judged. The colours
@@ -194,7 +196,9 @@ function coloursIn(value: string): string[] {
 }
 
 const lightSource = tokens.replace(qualifiedRootBlock(tokens), "");
-const grounds = [...new Set([...lightSource.matchAll(new RegExp("linear-gradient\\(180deg,\\s*(#[0-9a-f]{6})\\s*0%,\\s*(#[0-9a-f]{6})\\s*100%\\)", "g"))].flatMap((match) => [match[1], match[2]]))];
+const gradientGrounds = [...new Set([...lightSource.matchAll(new RegExp("linear-gradient\\(180deg,\\s*(#[0-9a-f]{6})\\s*0%,\\s*(#[0-9a-f]{6})\\s*100%\\)", "g"))].flatMap((match) => [match[1], match[2]]))];
+const canvasGround = light.get("--canvas");
+const grounds = gradientGrounds.length >= 2 ? gradientGrounds : canvasGround ? [canvasGround, light.get("--canvas-raised") ?? canvasGround] : [];
 
 describe("what a person can read on the screens this cycle authored", () => {
   it("audits every production stylesheet directly instead of trusting an aggregate alias", () => {
@@ -202,7 +206,7 @@ describe("what a person can read on the screens this cycle authored", () => {
     for (const file of nestedNames) expect(surfaceImports, `${file} production import`).toContain(file);
     expect([...productionStyles.keys()].sort()).toEqual([
       "account-ledger.css", "activity.css", "capture.css", "conversation.css",
-      "documents.css", "evidence.css", "picture.css", "plans.css", "questions.css",
+      "desk.css", "documents.css", "evidence.css", "picture.css", "plans.css", "questions.css",
       "review-center.css", "shell.css", "spending-breakdown.css", "surface-base.css",
       "surface-details.css", "surface-primitives.css", "surface-responsive.css",
       "tokens.css", "trust.css", "welcome.css",
@@ -257,7 +261,7 @@ describe("what a person can read on the screens this cycle authored", () => {
   });
 
   it("keeps every spending caption readable and every bar distinguishable", () => {
-    const paper = stack("#f7f2e7", "var(--paper)");
+    const paper = stack("#FAFAF9", "var(--paper)");
     const panel = paint(declared(spending, ".spending-figure", "background")).rgb;
     const checks = [
       [".spending-card .section-kicker", paper],
@@ -428,10 +432,10 @@ describe("what a person can read on the screens this cycle authored", () => {
   });
 
   it("measures the palette the application renders, not the one it merely defines", () => {
-    expect(light.get("--ink")).toBe("#21332c");
+    expect(light.get("--ink")).toBe("#111827");
     expect(dark.get("--ink")).not.toBe(light.get("--ink"));
     expect(dark.get("--paper")).not.toBe(light.get("--paper"));
-    expect(paint("var(--ink)").rgb).toEqual([0x21, 0x33, 0x2c]);
+    expect(paint("var(--ink)").rgb).toEqual([0x11, 0x18, 0x27]);
     expect(paint("var(--paper)").alpha).toBeLessThan(1);
   });
 

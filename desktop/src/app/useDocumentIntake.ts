@@ -41,6 +41,7 @@ export function useDocumentIntake(context: Coordination, { refreshAfterAction }:
     setInspectedImport(null);
   }
   const [importsUnavailable, setImportsUnavailable] = useState(false);
+  const [dragHovering, setDragHovering] = useState(false);
   const [bulkSession, setBulkSession] = useState<BulkDocumentSession | null>(null);
   const [retainedSelection, setRetainedSelection] = useState<readonly RetainedReadingSelection[]>([]);
   const retainedPending = useRef<readonly RetainedReadingSelection[]>(retainedSelection);
@@ -309,11 +310,21 @@ export function useDocumentIntake(context: Coordination, { refreshAfterAction }:
       .catch(() => undefined);
     return () => { gone = true; stop?.(); };
   }, [documentActions, hostBridge]);
+  useEffect(() => {
+    if (!hostBridge?.subscribeToDragHover) return undefined;
+    let stop: (() => void) | null = null;
+    let gone = false;
+    void hostBridge.subscribeToDragHover((hovering) => { if (!gone) setDragHovering(hovering); })
+      .then((unlisten) => { if (gone) unlisten(); else stop = unlisten; })
+      .catch(() => undefined);
+    return () => { gone = true; stop?.(); setDragHovering(false); };
+  }, [hostBridge]);
 
   return {
     bulkSession,
     pendingImports,
     importsUnavailable,
+    dragHovering,
     inspectedImport,
     async inspectImportSession(sessionId: string) {
       const activeSource = source;

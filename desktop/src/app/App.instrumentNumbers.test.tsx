@@ -3,7 +3,7 @@ import exactNegativeResponse from "./fixtures/exact-negative-instrument-actual-r
 import actualRetirementResponse from "./fixtures/public-ret-c-actual-response-v1.json";
 import dedicatedResponses from "./fixtures/dedicated-instrument-actual-responses-v1.json";
 import { within } from "@testing-library/react";
-import { fireEvent, render, waitFor, beforeEach, afterEach, describe, expect, it, App, moments, installSampleBridge, installResponsiveMatchMedia, reviewQuestionPayload } from "./App.testSupport";
+import { fireEvent, render, waitFor, beforeEach, afterEach, describe, expect, it, App, moments, installSampleBridge, installResponsiveMatchMedia, reviewQuestionPayload , horizonSubmit } from "./App.testSupport";
 
 type WireResponse = typeof actualTaxZeroResponse | typeof exactNegativeResponse | typeof actualRetirementResponse | (typeof dedicatedResponses)[number];
 beforeEach(() => installResponsiveMatchMedia(1440));
@@ -17,7 +17,7 @@ async function opened(response: WireResponse) {
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
   await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
-  fireEvent.click(view.getByRole("button", { name: "Ask Viva" }));
+  horizonSubmit("ask");
   await waitFor(() => expect(view.getByText(response.state.text, { normalizer: (text) => text })).toBeInTheDocument());
   return { ...view, restore, requests };
 }

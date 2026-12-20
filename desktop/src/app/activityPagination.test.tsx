@@ -5,6 +5,7 @@ import { useSessionReads } from './useSessionReads';
 import { initialSession, sessionReducer } from './session';
 import { privateSource } from '../surface/sources';
 import { App } from './App';
+import { horizonSubmit } from './App.testSupport';
 import sample from '../../../product/viva/surface/fixtures/overview-parity-v1.json';
 import { BridgeRefusal, REQUEST_REFUSED } from '../bridge/contracts';
 
@@ -206,7 +207,7 @@ it('loads later rows and their source links through the actual bridge client and
     const app=render(<App/>);
     fireEvent.click(app.getByRole('button',{name:'Try sample data'}));
     await waitFor(()=>expect(app.getByRole('note',{name:'Invented vault'})).toBeInTheDocument());
-    fireEvent.click(app.getByRole('button',{name:'Transactions'}));
+    horizonSubmit('transactions');
     await waitFor(()=>expect(app.container.querySelectorAll('.activity-movement')).toHaveLength(50));
     for(const count of [100,150,160]){
       fireEvent.click(app.getByRole('button',{name:'Load 50 more'}));

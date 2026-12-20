@@ -1,5 +1,5 @@
 import { act, fireEvent, render, afterEach, beforeEach, describe, expect, it, vi, App,
-  installResponsiveMatchMedia, reviewEmptyPayload } from "./App.testSupport";
+  installResponsiveMatchMedia, reviewEmptyPayload , horizonSubmit } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; vi.useRealTimers(); });
@@ -36,7 +36,7 @@ describe("Ask history publication recovery", () => {
       fireEvent.change(view.getByLabelText("Vault directory"), { target: { value: "/synthetic" } });
       fireEvent.change(view.getByLabelText("Passphrase"), { target: { value: "synthetic" } });
       await act(async () => { fireEvent.click(view.getByRole("button", { name: "Open local vault" })); });
-      await act(async () => { fireEvent.click(view.getByRole("button", { name: "Ask Viva" })); });
+      await act(async () => { horizonSubmit("ask"); });
       expect(view.getByText("Conversation could not be loaded")).toBeInTheDocument();
       const draft = view.getByRole("textbox", { name: "Your question" });
       fireEvent.change(draft, { target: { value: "My draft during publication" } });
@@ -62,7 +62,7 @@ describe("Ask history publication recovery", () => {
       expect(view.queryByText("Conversation could not be loaded")).toBeNull();
       expect(view.getByText("Saved synthetic question")).toBeInTheDocument();
       expect(view.getByText("Saved synthetic answer")).toBeInTheDocument();
-      expect(view.container.querySelector('button[aria-current="page"]')).toHaveTextContent("Overview");
+      expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
       expect(conversationCalls).toBe(2);
       expect(view.getByRole("textbox", { name: "Your question" })).toBe(draft);
       expect(draft).toHaveValue("My draft during publication");

@@ -86,6 +86,7 @@ export const JOB_PROGRESS_EVENT = "orionviva://job-progress";
 // opened by the sidecar, so nothing about the file's contents ever enters this
 // window.
 export type DroppedPathsListener = (paths: readonly string[]) => void;
+export type DragHoverListener = (hovering: boolean) => void;
 export type BridgeTransport = {
   closeVault?: () => Promise<void>;
   request: <T>(frame: BridgeRequest) => Promise<BridgeResponse<T>>;
@@ -96,6 +97,7 @@ export type BridgeTransport = {
   pickDocumentPaths?: () => Promise<readonly string[]>;
   pickMultipleDocumentPaths?: () => Promise<readonly string[]>;
   subscribeToDroppedPaths?: (listen: DroppedPathsListener) => Promise<() => void>;
+  subscribeToDragHover?: (listen: DragHoverListener) => Promise<() => void>;
   subscribeToJobProgress?: (listen: JobProgressListener) => Promise<() => void>;
 };
 export type BridgeClient = {
@@ -169,6 +171,7 @@ export type BridgeClient = {
   pickDocumentPaths?: () => Promise<readonly string[]>;
   pickMultipleDocumentPaths?: () => Promise<readonly string[]>;
   subscribeToDroppedPaths?: (listen: DroppedPathsListener) => Promise<() => void>;
+  subscribeToDragHover?: (listen: DragHoverListener) => Promise<() => void>;
   subscribeToJobProgress?: (listen: JobProgressListener) => Promise<() => void>;
   // Stop one job, named by the identity the sidecar minted for it. A job is
   // stopped, never a document: what the vault holds when a job stops is

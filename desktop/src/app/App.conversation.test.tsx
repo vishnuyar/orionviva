@@ -5,7 +5,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -45,7 +45,7 @@ describe("conversation questions and corrections", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await user.click(getByRole("button", { name: "Review, count unavailable" }));
+      horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       await user.click(getAllByRole("button", { name: "Answer question" })[0]);
 
@@ -99,7 +99,7 @@ describe("conversation questions and corrections", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await user.click(getByRole("button", { name: "Review, count unavailable" }));
+      horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       await user.click(getByRole("button", { name: "Answer question" }));
 
@@ -161,7 +161,7 @@ describe("conversation questions and corrections", () => {
       await user.type(getByLabelText("Vault directory"), "/vault");
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
-      await user.click(getByRole("button", { name: "Review, count unavailable" }));
+      horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       await user.click(getByRole("button", { name: "Answer question" }));
 
@@ -199,7 +199,7 @@ it("opens a selected transaction correction and preserves a reachable undo after
     }
     return original<T>(frame);
   };
-  await user.click(view.getByRole("button", { name: "Transactions" }));
+  horizonSubmit("transactions");
   const explain = await view.findAllByRole("button", { name: "Explain or correct accounting" });
   await user.click(explain[0]);
   expect(view.getByText(/Selected transaction:/)).toBeInTheDocument();
@@ -231,14 +231,14 @@ it("retains conversation boundaries when Ask closes during an answer and when a 
     return original<T>(frame);
   };
   try {
-    await user.click(view.getByRole("button", { name: "Ask Viva" }));
+    horizonSubmit("ask");
     await user.type(view.getByLabelText("Your question"), "What changed?");
     await user.click(view.getByRole("button", { name: /^Ask$/ }));
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].context_mode).toBe("new_question");
     await user.click(view.getByRole("button", { name: "Close Ask Viva" }));
     await act(async () => { release(); await firstAnswer; });
-    await user.click(view.getByRole("button", { name: "Ask Viva" }));
+    horizonSubmit("ask");
     await view.findByText("Continuing this conversation");
     await user.type(view.getByLabelText("Your question"), "And then?");
     await user.click(view.getByRole("button", { name: /^Ask$/ }));
@@ -247,7 +247,7 @@ it("retains conversation boundaries when Ask closes during an answer and when a 
     await waitFor(() => expect(view.getByRole("button", { name: "New conversation" })).toHaveAttribute("aria-disabled", "false"));
     await user.click(view.getByRole("button", { name: "New conversation" }));
     await user.click(view.getByRole("button", { name: "Close Ask Viva" }));
-    await user.click(view.getByRole("button", { name: "Ask Viva" }));
+    horizonSubmit("ask");
     expect(view.getByText("Earlier messages stay saved. Your next question will not use them.")).toBeInTheDocument();
     await user.type(view.getByLabelText("Your question"), "What is included?");
     await user.click(view.getByRole("button", { name: /^Ask$/ }));

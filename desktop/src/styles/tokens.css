@@ -1,19 +1,30 @@
 :root {
-  font-family: "Avenir Next", "Trebuchet MS", sans-serif;
-  color: #21332c;
-  background:
-    radial-gradient(circle at top left, #f7f0e2 0, transparent 30rem),
-    linear-gradient(180deg, #f6f1e7 0%, #f2efe8 100%);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: #111827;
+  background: #FAFAF9;
   font-synthesis: none;
-  --ink: #21332c;
-  --muted: #6d776f;
-  --line: #ddd7c9;
-  --paper: rgba(255, 254, 250, 0.9);
-  --panel: #f7f3ea;
-  --sage: #d9e4d7;
-  --moss: #5d7968;
-  --rust: #a96d4f;
-  --gold: #b68a49;
+  --ink: #111827;
+  --muted: #4B5563;
+  --line: #E5E7EB;
+  --paper: rgba(255, 255, 255, 0.96);
+  --panel: #FAFAF9;
+  --sage: #ECFDF5;
+  --moss: #047857;
+  --rust: #C2410C;
+  --gold: #2563EB;
+  --canvas: #FAFAF9;
+  --canvas-raised: #FFFFFF;
+  --checking: #059669;
+  --checking-tint: #ECFDF5;
+  --savings: #3D5A80;
+  --savings-tint: #EEF2F6;
+  --liability: #C2410C;
+  --liability-tint: #FFF7ED;
+  --cashflow: #2563EB;
+  --cashflow-tint: #EFF6FF;
+  --missing: #9CA3AF;
+  --missing-tint: #F3F4F6;
+  --horizon: rgba(255, 255, 255, 0.92);
 
   /* Type. Eight steps, closed: a size that is not one of these is not a size
      this product has. Only the largest step responds to viewport width. */
@@ -52,6 +63,8 @@
   --control-min-height: 44px;
   --space-2xl: 32px;
   --space-3xl: 48px;
+  --measure-horizon: 46rem;
+  --measure-desk: 72rem;
 
   /* Radius. Four rectangles, one pill, one circle. */
   --radius-sm: 6px;
@@ -70,6 +83,7 @@
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Icon. Five sizes, so an icon is measured in the same vocabulary as text. */
   --icon-xs: 14px;
@@ -108,9 +122,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 90% 8%, rgba(255, 255, 255, 0.85), transparent 22rem),
-    linear-gradient(180deg, #f7f2e7 0%, #f0ede6 100%);
+  background: var(--canvas);
+  color: var(--ink);
 }
 /* Browser defaults must not be able to shrink meaningful text or actionable
    hit areas below the product floors. Component rules can still choose their

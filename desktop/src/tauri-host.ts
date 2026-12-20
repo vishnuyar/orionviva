@@ -2,7 +2,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { listen } from "@tauri-apps/api/event";
 import { BRIDGE_PROTOCOL, BridgeTimeout, JOB_PROGRESS_EVENT } from "./bridge/contracts";
-import type { BridgeRequest, BridgeResponse, BridgeTransport, DroppedPathsListener, JobProgressFrame, JobProgressListener, RememberedVaultOpen } from "./bridge/contracts";
+import type { BridgeRequest, BridgeResponse, BridgeTransport, DragHoverListener, DroppedPathsListener, JobProgressFrame, JobProgressListener, RememberedVaultOpen } from "./bridge/contracts";
 
 type TauriInternals = {
   invoke: <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
@@ -69,6 +69,11 @@ export function installTauriBridge(): boolean {
     subscribeToDroppedPaths: (listener: DroppedPathsListener) =>
       getCurrentWebview().onDragDropEvent((event) => {
         if (event.payload.type === "drop") listener(event.payload.paths);
+      }),
+    subscribeToDragHover: (listener: DragHoverListener) =>
+      getCurrentWebview().onDragDropEvent((event) => {
+        if (event.payload.type === "enter" || event.payload.type === "over") listener(true);
+        if (event.payload.type === "leave" || event.payload.type === "drop") listener(false);
       }),
     // A progress frame reaches this window on an event rather than in a
     // reply, because the reply arrives when the work is over. The host reads
