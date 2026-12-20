@@ -1,4 +1,4 @@
-import { act, fireEvent, render, waitFor, beforeEach, afterEach, describe, expect, it, App, moments, sampleReads, installSampleBridge, installResponsiveMatchMedia } from "./App.testSupport";
+import { act, fireEvent, render, waitFor, beforeEach, afterEach, describe, expect, it, App, moments, sampleReads, installSampleBridge, installResponsiveMatchMedia , horizonSubmit } from "./App.testSupport";
 import { documentsPageFixture } from "./documentsPage.testSupport";
 const all = (sampleReads.documents.result.data as { documents: Record<string, unknown>[] }).documents;
 const rows = Array.from({ length: 50 }, (_, n) => ({ id: (n + 1).toString(16).padStart(64, "0"), filename: `page-row-${n + 1}.pdf`, doc_type: "statement", raw_available: false }));
@@ -90,7 +90,7 @@ it("opens a held Review source component through independent detail and previews
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
   await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
-  fireEvent.click(view.getByRole("button", { name: /^Review,/ }));
+  horizonSubmit("review");
   await waitFor(() => expect(view.getByText("Source sections needing review")).toBeInTheDocument());
   expect(requests.filter((request) => request.operation === "viva.documents.preview.read")).toHaveLength(0);
   fireEvent.click(view.getByRole("button", { name: "Payment source page 2" }));

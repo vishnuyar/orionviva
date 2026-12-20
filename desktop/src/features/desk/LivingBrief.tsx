@@ -1,9 +1,10 @@
 import { Figure } from "../../components/Figure";
 import { groupAccounts } from "../../components/accountGroups";
 import { netWorthEvidenceFigure, showCompactProof } from "../../surface/evidence";
-import type { AccountView, ActivityData, FeatureResult, OverviewData, ReviewData } from "../../surface/types";
+import type { AccountView, ActivityData, EvidenceLink, FeatureResult, OverviewData, ReviewData } from "../../surface/types";
 import { EvidenceBadge } from "../../components/EvidenceBadge";
 import { accountHue, hueClass } from "../../components/accountHue";
+import { BriefAccounts } from "./BriefAccounts";
 
 const ATTENTION_LIMIT = 4;
 
@@ -15,12 +16,14 @@ function missingDisplay(account: AccountView) {
   return !account.display.trim();
 }
 
-export function LivingBrief({ result, reviewResult, activityResult, showVerificationDetails, onOpenFigure, onInspectAccount, onNavigate }: {
+export function LivingBrief({ result, reviewResult, activityResult, selectedAccount, showVerificationDetails, onOpenFigure, onOpenEvidence, onInspectAccount, onNavigate }: {
   result: FeatureResult<OverviewData>;
   reviewResult: FeatureResult<ReviewData>;
   activityResult: FeatureResult<ActivityData>;
+  selectedAccount: string;
   showVerificationDetails: boolean;
   onOpenFigure: (figureId: string) => void;
+  onOpenEvidence: (link: EvidenceLink) => void;
   onInspectAccount: (accountId: string) => void;
   onNavigate: (destination: "review" | "documents" | "activity" | "accounts") => void;
 }) {
@@ -42,7 +45,9 @@ export function LivingBrief({ result, reviewResult, activityResult, showVerifica
     attention.push({ key: `movement-${movement.id}`, title: movement.description || "No description was recorded for this movement.", detail: `${movement.date} · ${movement.display}`, action: () => onNavigate("activity") });
   }
 
+  const issues = result.state === "partial" || result.state === "needs_input" ? result.issues : [];
   return <section className="living-brief" aria-labelledby="living-brief-title">
+    {issues.map((issue) => <p className="picture-status" key={issue.code}>{issue.message}</p>)}
     <p className="living-brief-kicker" id="living-brief-title">Living brief</p>
     <div className="hero-grid">
       {pictureBlocks.length || data.picture.coverage.trim() ? <div className="hero-card">
@@ -67,6 +72,7 @@ export function LivingBrief({ result, reviewResult, activityResult, showVerifica
         {older.length ? <p className="picture-status">Some balances in this group are as of an earlier date.</p> : null}
       </div>;
     })}</div> : null}
+    <BriefAccounts accounts={data.accounts} selectedAccount={selectedAccount} onOpenFigure={onOpenFigure} onOpenEvidence={onOpenEvidence} onInspectAccount={onInspectAccount} onNavigate={onNavigate} />
     {attention.length ? <div className="brief-attention">
       <h2>Needs attention</h2>
       <ul className="brief-attention-list">{attention.slice(0, ATTENTION_LIMIT).map((item) => <li className="brief-attention-item" key={item.key}>

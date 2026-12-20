@@ -1,5 +1,5 @@
 import { within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, waitFor, userEvent, moments, openSample, installResponsiveMatchMedia, reviewEmptyPayload } from "./App.testSupport";
+import { afterEach, beforeEach, describe, expect, it, waitFor, userEvent, moments, openSample, installResponsiveMatchMedia, reviewEmptyPayload , horizonSubmit } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -9,8 +9,8 @@ describe("live Plans handoffs", () => {
     const user = userEvent.setup();
     const view = await openSample();
     try {
-      await user.click(await view.findByRole("button", { name: "Plans" }));
-      await user.click(view.getByText("Plan actions"));
+      horizonSubmit("plans");
+      await user.click(await view.findByText("Plan actions"));
       const reserve = view.getByRole("form", { name: /Reserve locally for/ });
       await user.type(within(reserve).getByLabelText("Amount"), "25");
       await user.click(within(reserve).getByRole("button", { name: "Review reservation" }));
@@ -40,18 +40,18 @@ describe("live Plans handoffs", () => {
     };
     const view = await openSample({ conversation: drafted, review: reviewEmptyPayload });
     try {
-      await user.click(view.getByRole("button", { name: "Ask Viva" }));
-      await user.click(view.getByRole("button", { name: "Review in Plans" }));
+      horizonSubmit("ask");
+      await user.click(await view.findByRole("button", { name: "Review in Plans" }));
       expect(view.getByText("Draft review")).toBeInTheDocument();
       expect(view.getAllByLabelText("Plan name")[0]).toHaveValue("Trip");
 
       await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
       await user.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
       await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
-      await user.click(await view.findByRole("button", { name: "Plans" }));
+      horizonSubmit("plans");
 
       expect(view.queryByText("Draft review")).not.toBeInTheDocument();
-      expect(view.getAllByLabelText("Plan name")[0]).toHaveValue("");
+      await waitFor(() => expect(view.getAllByLabelText("Plan name")[0]).toHaveValue(""));
     } finally {
       view.restore();
     }

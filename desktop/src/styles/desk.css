@@ -8,23 +8,13 @@
   background: var(--canvas);
 }
 
-.desk-shell .sidebar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  width: auto;
-  height: auto;
-  min-height: 0;
-  overflow: visible;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-xl);
-  background: var(--canvas);
-  border-right: 0;
-  border-bottom: var(--stroke-width) solid var(--line);
-  backdrop-filter: none;
+.desk-back,
+.desk-close-vault {
+  align-self: flex-start;
+  margin: var(--space-md) var(--space-xl) 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
 }
 
 .desk-shell .brand-row { padding: 0; }
@@ -225,6 +215,7 @@
   font-size: var(--text-body);
 }
 .horizon-intake-form input:focus { outline: none; }
+.horizon-attach,
 .horizon-voice,
 .horizon-ask {
   border: 0;
@@ -233,6 +224,7 @@
   color: var(--ink);
 }
 .horizon-ask { background: var(--ink); color: var(--canvas-raised); padding: 0 var(--space-lg); }
+.horizon-attach[aria-disabled="true"],
 .horizon-voice[aria-disabled="true"],
 .horizon-ask[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .horizon-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
@@ -270,29 +262,6 @@
 .desk-welcome .welcome-existing { display: inline-flex; margin-right: var(--space-lg); }
 
 @media (max-width: 760px) {
-  .desk-shell .mobile-close { display: grid; }
-  .desk-shell .nav-item { width: 100%; }
-  .desk-shell .utility-navigation { margin-left: 0; }
-  .desk-shell .sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    width: min(320px, calc(100vw - var(--space-2xl)));
-    height: 100dvh;
-    min-height: 100dvh;
-    overflow-y: auto;
-    flex-direction: column;
-    align-items: stretch;
-    padding: var(--space-xl) var(--space-lg);
-    background: var(--canvas-raised);
-    border-bottom: 0;
-    border-right: var(--stroke-width) solid var(--line);
-  }
-  .desk-shell .preview-badge,
-  .desk-shell .sidebar-footer,
-  .desk-shell .vault-source-disclosure { display: flex; }
-  .desk-shell .brand-subtitle { display: block; }
-  .desk-shell #primary-navigation,
-  .desk-shell .utility-navigation { flex-direction: column; align-items: stretch; }
   .account-type-strip { grid-template-columns: minmax(0, 1fr); }
   .desk-shell .content-wrap { padding: var(--space-lg) var(--space-lg) calc(var(--space-3xl) + var(--space-3xl)); }
   .horizon-intake { padding: var(--space-sm) var(--space-lg) var(--space-lg); }

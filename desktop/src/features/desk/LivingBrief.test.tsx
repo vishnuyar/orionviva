@@ -37,7 +37,7 @@ const activity: FeatureResult<ActivityData> = { state: "absent", reason: "not_re
 
 describe("LivingBrief", () => {
   it("leads with the vault net worth and flags missing balances without writing a zero", () => {
-    const view = render(<LivingBrief result={overview} reviewResult={review} activityResult={activity} showVerificationDetails={false} onOpenFigure={vi.fn()} onInspectAccount={vi.fn()} onNavigate={vi.fn()} />);
+    const view = render(<LivingBrief result={overview} reviewResult={review} activityResult={activity} selectedAccount="" showVerificationDetails={false} onOpenFigure={vi.fn()} onOpenEvidence={vi.fn()} onInspectAccount={vi.fn()} onNavigate={vi.fn()} />);
     expect(view.getByText("USD 10.00", { selector: ".hero-amount" })).toBeInTheDocument();
     expect(view.getByText("As of 2026-06-30")).toBeInTheDocument();
     expect(view.getByText("Cash")).toBeInTheDocument();

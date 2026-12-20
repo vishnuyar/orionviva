@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit } from "./App.testSupport";
 import { restoreAccountIndexFocus } from "./App";
 import type { BridgeRequest } from "../bridge/contracts";
 
@@ -29,7 +29,7 @@ describe("shell", () => {
     const view = render(<App />);
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
-    if (destination === "Accounts") fireEvent.click(view.getByRole("button", { name: "Accounts" }));
+    if (destination === "Accounts") horizonSubmit("accounts");
     const retry = await view.findByRole("button", { name: "Retry" });
     const status = retry.closest(".priority-read-callout")?.querySelector('[role="status"][aria-live="polite"]');
     expect(status).toHaveTextContent("Showing the last complete read");
@@ -63,7 +63,7 @@ describe("shell", () => {
     const view = render(<App />);
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     let retry = await view.findByRole("button", { name: "Retry" });
-    if (destination === "Accounts") fireEvent.click(view.getByRole("button", { name: "Accounts" }));
+    if (destination === "Accounts") horizonSubmit("accounts");
     retry = await view.findByRole("button", { name: "Retry" });
     retry.focus();
     await user.keyboard("{Enter}");
@@ -85,7 +85,7 @@ describe("shell", () => {
     const expected = state === "partial" ? "Some" : "need";
     expect(view.getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument();
     expect(view.container.querySelector(".priority-destination")).toHaveTextContent(expected);
-    fireEvent.click(view.getByRole("button", { name: "Accounts" }));
+    horizonSubmit("accounts");
     expect(view.getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument();
     expect(view.container.querySelector(".priority-destination")).toHaveTextContent(expected);
     restore();
@@ -135,7 +135,7 @@ describe("shell", () => {
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     fail = true;
-    fireEvent.click(await view.findByRole("button", { name: navLabel }));
+    horizonSubmit(typeof navLabel === "string" ? ({ Statements: "statements", "Trust & settings": "settings", Transactions: "transactions", Plans: "plans" }[navLabel] ?? "review") : "review");
     const retry = await view.findByRole("button", { name: "Retry this screen" });
     expect(retry.closest(".feature-panel")?.querySelector('[role="status"][aria-live="polite"]')).toHaveTextContent("Try loading this screen again.");
     retry.focus();
@@ -162,14 +162,14 @@ describe("shell", () => {
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     failActivity = true;
-    fireEvent.click(view.getByRole("button", { name: "Transactions" }));
+    horizonSubmit("transactions");
     const retry = await view.findByRole("button", { name: "Retry this screen" });
     expect(retry.closest(".feature-panel")?.querySelector('[role="status"]')).toHaveTextContent("Try loading this screen again.");
     retry.focus();
     await user.keyboard("{Enter}");
     await waitFor(() => expect(retry).not.toBeInTheDocument());
     await waitFor(() => expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toHaveFocus());
-    fireEvent.click(view.getByRole("button", { name: "Overview" }));
+    horizonSubmit("desk");
     expect(view.getByText("USD 17,486.45", { selector: ".hero-amount" })).toBeInTheDocument();
     restore();
   });
@@ -189,11 +189,11 @@ describe("shell", () => {
     const view = render(<App />);
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
-    fireEvent.click(view.getByRole("button", { name: "Transactions" }));
+    horizonSubmit("transactions");
     await waitFor(() => expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toBeInTheDocument());
-    fireEvent.click(view.getByRole("button", { name: "Overview" }));
+    horizonSubmit("desk");
     remainingFailures = 2;
-    fireEvent.click(view.getByRole("button", { name: "Transactions" }));
+    horizonSubmit("transactions");
     const retry = await view.findByRole("button", { name: "Retry this screen" });
     const announcement = retry.closest(".feature-panel")?.querySelector('[role="status"]');
     expect(announcement).toHaveTextContent("last complete view remains");
@@ -228,14 +228,14 @@ describe("shell", () => {
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     failActivity = true;
-    fireEvent.click(view.getByRole("button", { name: "Transactions" }));
+    horizonSubmit("transactions");
     const retry = await view.findByRole("button", { name: "Retry this screen" });
     retry.focus();
     blockRetry = true;
     fireEvent.click(retry);
     await waitFor(() => expect(retry).toHaveAttribute("aria-disabled", "true"));
     expect(retry).toHaveFocus();
-    fireEvent.click(view.getByRole("button", { name: "Overview" }));
+    horizonSubmit("desk");
     releaseRetry();
     await waitFor(() => expect(view.getByRole("heading", { name: "Your financial picture", level: 1 })).toHaveFocus());
     restore();
@@ -257,8 +257,7 @@ describe("shell", () => {
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     failActivity = true;
-    fireEvent.click(view.getByRole("button", { name: "Open navigation" }));
-    fireEvent.click(view.getByRole("button", { name: "Transactions" }));
+    horizonSubmit("transactions");
     const retry = await view.findByRole("button", { name: "Retry this screen" });
     expect(retry.closest(".content-wrap")).not.toBeNull();
     expect(retry.closest(".sidebar")).toBeNull();
@@ -314,7 +313,7 @@ describe("shell", () => {
     await user.keyboard("{Enter}");
 
     await waitFor(() => expect(getByRole("heading", { name: "Rainy Day Savings" })).toBeInTheDocument());
-    expect(getByRole("button", { name: "Accounts" })).toHaveAttribute("aria-current", "page");
+    expect(getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
     expect(getByRole("button", { name: "Back to Overview" })).toBeInTheDocument();
     await user.click(getByRole("button", { name: "Back to Overview" }));
     await waitFor(() => expect(document.querySelector('[data-overview-account-id="acct:rainy-day-savings"]')).toHaveFocus());
@@ -356,7 +355,7 @@ describe("shell", () => {
     const spotlight = [...view.container.querySelectorAll<HTMLElement>(".account-card")].find((card) => card.textContent?.includes("Rainy Day Savings"))!;
     expect(spotlight.textContent).toContain(qualification);
 
-    await user.click(view.getByRole("button", { name: "Accounts" }));
+    horizonSubmit("accounts");
     const row = [...view.container.querySelectorAll<HTMLElement>(".detail-row")].find((entry) => entry.textContent?.includes("Rainy Day Savings"))!;
     expect(row.textContent).toContain(qualification);
   });
@@ -364,10 +363,10 @@ describe("shell", () => {
   it("moves through shell destinations without leaving the page", async () => {
     const user = userEvent.setup();
     const { getByRole, getByText } = await openSample();
-    await user.click(getByRole("button", { name: "Statements" }));
+    horizonSubmit("statements");
     expect(getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument();
-    expect(getByRole("heading", { name: "Add a statement" })).toBeInTheDocument();
-    expect(getByRole("heading", { name: "Your statements" })).toBeInTheDocument();
+    await waitFor(() => expect(getByRole("heading", { name: "Add a statement" })).toBeInTheDocument());
+    await waitFor(() => expect(getByRole("heading", { name: "Your statements" })).toBeInTheDocument());
   });
 
   it("runs an advertised Activity correction through the installed shell and focuses the reread row", async () => {
@@ -378,8 +377,8 @@ describe("shell", () => {
       items: [{ id: "movement:key", date: "2026-06-01", description: "Corner shop", account: "acct:one", account_id: "acct:one", account_name: "Everyday account", direction: "out", exact_value: "12.00", currency: "USD", display: "USD 12.00", nature: "spending", treatment: { kind: "spending", name: "" }, sentence: "", decided_by: "default", provisional: false, linked: false, category: { id: "food", label: "Food" }, subcategory: { id: null, label: "" }, classification: { grade: "verified", provenance: "human" }, tags: [{ id: "trip", label: "Trip" }], evidence_links: [], transfer: { state: "none" }, actions: ["assign_category", "assign_meaning", "replace_tags"] }],
     };
     const view = await openSample({ activity });
-    await user.click(view.getByRole("button", { name: "Transactions" }));
-    await user.click(view.getByText(/Correct category, treatment, or tags/));
+    horizonSubmit("transactions");
+    await user.click(await view.findByText(/Correct category, treatment, or tags/));
     await user.selectOptions(view.getByRole("combobox", { name: /Category for/ }), "housing");
     await user.click(view.getByRole("button", { name: /Save category for/ }));
 
@@ -398,7 +397,8 @@ describe("shell", () => {
     const linked = raw.items.find((row) => row.transfer.state === "linked")?.transfer;
     if (!suggested?.explanation || !suggested.candidates?.[0] || !linked?.explanation || !linked.relationship) throw new Error("live v3 parity fixture is missing transfer authority");
     const view = await openSample();
-    await user.click(view.getByRole("button", { name: "Transactions" }));
+    horizonSubmit("transactions");
+    await view.findByText("Correct category, treatment, tags, or transfer");
     const suggestionSummary = view.getAllByText("Correct category, treatment, tags, or transfer", { exact: true }).find((summary) => summary.getAttribute("aria-label")?.includes("possible transfer to savings"));
     if (!suggestionSummary) throw new Error("installed suggested row correction is missing");
     await user.click(suggestionSummary);
@@ -424,8 +424,10 @@ describe("shell", () => {
       ["Statements", ".documents-surface"],
       ["Trust & settings", ".trust-panel"],
     ] as const;
+    const commands: Record<string, string> = { Overview: "desk", Accounts: "accounts", Transactions: "transactions", Statements: "statements", "Trust & settings": "settings" };
     for (const [name, selector] of destinations) {
-      await user.click(view.getByRole("button", { name }));
+      horizonSubmit(commands[name]);
+      await waitFor(() => expect(view.container.querySelector(selector)).not.toBeNull());
       const source = view.container.querySelector(".sample-frame");
       const facts = view.container.querySelector(selector);
       expect(facts).not.toBeNull();
@@ -433,14 +435,14 @@ describe("shell", () => {
       expect(source!.compareDocumentPosition(facts as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(view.queryByRole("complementary", { name: "Vault source" })).not.toBeInTheDocument();
       expect(view.container.querySelectorAll("h1")).toHaveLength(1);
-      expect(view.container.querySelectorAll('.sidebar [aria-current="page"]')).toHaveLength(1);
+      expect(view.queryByRole("navigation", { name: "Primary navigation" })).not.toBeInTheDocument();
     }
   });
 
   it("acknowledges document capture as local-only", async () => {
     const user = userEvent.setup();
     const { getAllByRole, container, getByRole } = await openSample();
-    await user.click(getByRole("button", { name: "Add statement" }));
+    fireEvent.click(getByRole("button", { name: "Attach a statement" }));
     await waitFor(() => expect(getByRole("region", { name: "Add a statement" })).toHaveFocus());
     expect(container.querySelector('input[type="file"]')).toBeNull();
   });
@@ -448,8 +450,8 @@ describe("shell", () => {
   it("focuses the static capture explanation when already on Documents", async () => {
     const user = userEvent.setup();
     const { getByRole } = await openSample();
-    await user.click(getByRole("button", { name: "Statements" }));
-    await user.click(getByRole("button", { name: "Add statement" }));
+    fireEvent.click(getByRole("button", { name: "Attach a statement" }));
+    fireEvent.click(getByRole("button", { name: "Attach a statement" }));
     await waitFor(() => expect(getByRole("region", { name: "Add a statement" })).toHaveFocus());
   });
 
@@ -457,9 +459,9 @@ describe("shell", () => {
     const frames = installCapturedAnimationFrames();
     try {
       const { getByRole } = await openSample();
-      fireEvent.click(getByRole("button", { name: "Add statement" }));
-      fireEvent.click(getByRole("button", { name: "Accounts" }));
-      fireEvent.click(getByRole("button", { name: "Statements" }));
+      horizonSubmit("statements");
+      horizonSubmit("accounts");
+      horizonSubmit("statements");
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
       expect(getByRole("region", { name: "Add a statement" })).not.toHaveFocus();
@@ -472,10 +474,10 @@ describe("shell", () => {
     const frames = installCapturedAnimationFrames();
     try {
       const { getByRole } = await openSample();
-      fireEvent.click(getByRole("button", { name: "Statements" }));
-      fireEvent.click(getByRole("button", { name: "Add statement" }));
-      fireEvent.click(getByRole("button", { name: "Accounts" }));
-      fireEvent.click(getByRole("button", { name: "Statements" }));
+      horizonSubmit("statements");
+      horizonSubmit("statements");
+      horizonSubmit("accounts");
+      horizonSubmit("statements");
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
       expect(getByRole("region", { name: "Add a statement" })).not.toHaveFocus();
@@ -515,11 +517,11 @@ describe("shell", () => {
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
     const view = await openSample();
-    await user.click(view.getByRole("button", { name: navigationName }));
+    horizonSubmit(({ Overview: "desk", Accounts: "accounts", Transactions: "transactions", Statements: "statements", "Trust & settings": "settings" } as Record<string,string>)[navigationName]);
 
     if (destination === "Overview") fireEvent.click(view.container.querySelectorAll(".account-card-button")[1]);
     if (destination === "Accounts") fireEvent.click(view.container.querySelectorAll(".detail-row-button")[1]);
-    if (destination === "Statements") fireEvent.click(view.container.querySelectorAll(".document-list .detail-row-button")[1]);
+    if (destination === "Statements") { await waitFor(() => expect(view.container.querySelectorAll(".document-list .detail-row-button").length).toBeGreaterThan(1)); fireEvent.click(view.container.querySelectorAll(".document-list .detail-row-button")[1]); }
 
     await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
 
@@ -544,7 +546,7 @@ describe("shell", () => {
       expect(view.getByRole("dialog", { name: "Net worth in USD" })).toBeInTheDocument();
       await user.click(view.getByRole("button", { name: "Close evidence" }));
     } else {
-      await user.click(view.getByRole("button", { name: "Ask Viva" }));
+      horizonSubmit("ask");
       expect(view.getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
       await user.click(view.getByRole("button", { name: "Close Ask Viva" }));
     }
@@ -567,9 +569,9 @@ describe("shell", () => {
         fireEvent.click(opener);
         fireEvent.click(view.getByRole("button", { name: "Close evidence" }));
       } else {
-        const opener = view.getByRole("button", { name: "Ask Viva" });
+        const opener = view.getByRole("textbox", { name: "Ask about this vault" });
         opener.focus();
-        fireEvent.click(opener);
+        horizonSubmit("ask");
         fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
       }
       const reset = view.getAllByRole("button", { name: moments.sample_frame_leave })[0];
@@ -590,10 +592,11 @@ describe("shell", () => {
   it("keeps Ask Viva separate and shows the authored total on Review navigation", async () => {
     const user = userEvent.setup();
     const { getByRole, queryByRole } = await openSample();
-    await user.click(getByRole("button", { name: "Ask Viva" }));
+    horizonSubmit("ask");
     expect(queryByRole("heading", { name: "Questions for you" })).not.toBeInTheDocument();
     await user.click(getByRole("button", { name: "Close Ask Viva" }));
     const reviewTotal = (sampleReads.review.result.data as { actionable_count: number }).actionable_count;
-    expect(getByRole("button", { name: new RegExp(`Review, ${reviewTotal} actionable ${reviewTotal === 1 ? "item" : "items"}`, "i") })).toBeInTheDocument();
+    horizonSubmit("review");
+    expect(getByRole("heading", { name: "Review", level: 1 })).toBeInTheDocument();
   });
 });

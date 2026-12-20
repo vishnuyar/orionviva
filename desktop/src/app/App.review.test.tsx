@@ -1,5 +1,5 @@
 import { within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, userEvent, waitFor, installResponsiveMatchMedia, openSample, openReviewSample, isolatedReviewReads, sampleReads } from "./App.testSupport";
+import { afterEach, beforeEach, describe, expect, it, userEvent, waitFor, installResponsiveMatchMedia, openSample, openReviewSample, isolatedReviewReads, sampleReads , horizonSubmit } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -10,13 +10,12 @@ describe("Review and Ask Viva separation", () => {
     const view = await openSample();
     expect(view.queryByText("Questions in your conversation")).not.toBeInTheDocument();
     // Overview exposes a summary only once the authoritative queue has been read.
-    await user.click(view.getByRole("button", { name: /^Review,/ }));
+    horizonSubmit("review");
     await view.findByRole("heading", { name: "Review", level: 2 });
-    await user.click(view.getByRole("button", { name: "Overview" }));
-    expect(view.getByRole("button", { name: /open review/i })).toBeInTheDocument();
-    expect(view.getByRole("button", { name: /see statement status/i })).toBeInTheDocument();
+    horizonSubmit("desk");
+    expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
 
-    await user.click(view.getByRole("button", { name: "Ask Viva" }));
+    horizonSubmit("ask");
     expect(view.getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
     expect(view.getByRole("heading", { name: "Ask about your money" })).toBeInTheDocument();
     expect(view.queryByRole("heading", { name: "Questions for you" })).not.toBeInTheDocument();
@@ -25,7 +24,7 @@ describe("Review and Ask Viva separation", () => {
   it("opens Review without calling the model and follows an exact transaction target", async () => {
     const user = userEvent.setup();
     const view = await openReviewSample();
-    await user.click(view.getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
     expect(view.getByRole("heading", { name: "Review", level: 1 })).toBeInTheDocument();
     expect(view.getByLabelText("15 actionable review items")).toBeInTheDocument();
@@ -37,7 +36,7 @@ describe("Review and Ask Viva separation", () => {
     expect(drawer.closest(".app-shell")).toBeNull();
     expect(view.container.querySelector(".app-shell")).toHaveAttribute("inert");
     expect(view.container.querySelector(".app-shell")).toHaveAttribute("aria-hidden", "true");
-    expect(view.container.querySelector(".sidebar")).toHaveAttribute("inert");
+    expect(view.container.querySelector(".main-content")).toHaveAttribute("inert");
     expect(view.container.querySelector(".main-content")).toHaveAttribute("inert");
     expect(drawer.closest("[inert], [aria-hidden=\"true\"]")).toBeNull();
     expect(view.getByText("Everyday Checking", { selector: ".account-transaction-summary dd" })).toBeInTheDocument();
@@ -52,8 +51,7 @@ describe("Review and Ask Viva separation", () => {
     const user = userEvent.setup();
     const view = await openReviewSample();
     viewport.resize(320);
-    await user.click(view.getByRole("button", { name: "Open navigation" }));
-    await user.click(view.getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
     await user.click(view.getAllByRole("button", { name: /review transaction/i })[0]);
     const drawer = await view.findByRole("dialog", { name: "possible transfer to savings" });
@@ -66,7 +64,7 @@ describe("Review and Ask Viva separation", () => {
   it("hands Review transaction focus through the question drawer and back to the canonical ledger row", async () => {
     const user = userEvent.setup();
     const view = await openReviewSample();
-    await user.click(view.getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
     await user.click(view.getAllByRole("button", { name: /review transaction/i })[0]);
     const transaction = await view.findByRole("dialog", { name: "possible transfer to savings" });
@@ -86,7 +84,7 @@ describe("Review and Ask Viva separation", () => {
     const ledger = structuredClone(sampleReads.account_ledger.result.data) as { account: { number_masked: string } };
     ledger.account.number_masked = "";
     const view = await openReviewSample({ account_ledger: ledger });
-    await user.click(view.getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
     await user.click(view.getAllByRole("button", { name: /review transaction/i })[0]);
     const transaction = await view.findByRole("dialog", { name: "possible transfer to savings" });
@@ -108,7 +106,7 @@ describe("Review and Ask Viva separation", () => {
   it("returns a direct Review question to its exact item and falls back to the Review heading if that item was removed", async () => {
     const user = userEvent.setup();
     const view = await openReviewSample();
-    await user.click(view.getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
     const answer = view.getAllByRole("button", { name: "Answer question" })[0];
     const item = answer.closest<HTMLElement>(".review-center-row")!;
@@ -146,7 +144,7 @@ describe("Review and Ask Viva separation", () => {
   it("keeps every authored target actionable beyond the old ten-question conversation window", async () => {
     const user = userEvent.setup();
     const view = await openReviewSample();
-    await user.click(view.getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
     const rows = [...view.container.querySelectorAll<HTMLElement>(".review-center-row")];
     expect(rows).toHaveLength(15);
@@ -164,7 +162,7 @@ describe("Review and Ask Viva separation", () => {
 
     const view = await openReviewSample({ review });
 
-    await userEvent.setup().click(view.getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
     await waitFor(() => expect(view.queryByRole("button", { name: /Changed label/ })).not.toBeInTheDocument());
     expect(view.queryByRole("button", { name: /Changed label/ })).not.toBeInTheDocument();
   });
@@ -175,7 +173,7 @@ it("keeps document reconciliation recovery reachable without classification ques
   expect(conversation.questions.map((question) => question.kind)).toEqual(["reconciliation"]);
   const user = userEvent.setup();
   const view = await openSample();
-  await user.click(view.getByRole("button", { name: "Review, count unavailable" }));
+  horizonSubmit("review");
   await view.findByLabelText("1 actionable review item");
   await user.click(view.getByRole("button", { name: "Answer question" }));
   const drawer = await view.findByRole("dialog", { name: "Review question" });

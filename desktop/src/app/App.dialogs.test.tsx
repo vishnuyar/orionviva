@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample, openReviewSample, reviewEmptyPayload } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample, openReviewSample, reviewEmptyPayload , horizonSubmit } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -13,7 +13,7 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getByRole, getByText, getAllByRole } = await openSample();
 
-    await user.click(getByRole("button", { name: /ask viva/i }));
+    horizonSubmit("ask");
 
     expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
     // The absent transcript body renders nothing beside the live question box.
@@ -25,14 +25,14 @@ describe("dialogs", () => {
     expect(getByRole("button", { name: /^Ask$/i })).toBeInTheDocument();
 
     await user.click(getByRole("button", { name: /close ask viva/i }));
-    expect(getByRole("button", { name: /ask viva/i })).toBeInTheDocument();
+    expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
   });
 
   it("moves keyboard focus into the Viva dialog when it opens", async () => {
     const user = userEvent.setup();
     const { getByRole } = await openSample();
 
-    await user.click(getByRole("button", { name: /ask viva/i }));
+    horizonSubmit("ask");
 
     expect(getByRole("dialog", { name: "Ask Viva" })).toContainElement(document.activeElement as HTMLElement | null);
   });
@@ -51,8 +51,8 @@ describe("dialogs", () => {
     };
     const { getByRole, queryByRole } = await openSample({ conversation, review: reviewEmptyPayload });
 
-    await user.click(getByRole("button", { name: "Ask Viva" }));
-    const receipt = getByRole("button", { name: "USD 20.00 The balance change", description: "View evidence for The balance change" });
+    horizonSubmit("ask");
+    const receipt = await waitFor(() => getByRole("button", { name: "USD 20.00 The balance change", description: "View evidence for The balance change" }));
     expect(document.body).not.toHaveTextContent("record-secret-1");
     await user.click(receipt);
 
@@ -66,7 +66,7 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getByRole, queryByRole } = await openSample();
 
-    await user.click(getByRole("button", { name: /ask viva/i }));
+    horizonSubmit("ask");
     await user.keyboard("{Escape}");
 
     expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
@@ -80,11 +80,11 @@ describe("dialogs", () => {
     document.body.style.overflow = "visible";
     try {
       const { getByRole } = await openSample();
-      const opener = getByRole("button", { name: "Ask Viva" });
-      await user.click(opener);
+      const opener = getByRole("textbox", { name: "Ask about this vault" });
+      horizonSubmit("ask");
       expect(getByRole("button", { name: "Close Ask Viva" })).toHaveFocus();
       expect(document.querySelector("main")).toHaveAttribute("inert");
-      expect(document.getElementById("primary-navigation-drawer")).toHaveAttribute("inert");
+      expect(document.querySelector("main")).toHaveAttribute("inert");
       expect(document.documentElement.style.overflow).toBe("hidden");
       expect(document.body.style.overflow).toBe("hidden");
       await user.click(getByRole("button", { name: "Close Ask Viva" }));
@@ -100,8 +100,8 @@ describe("dialogs", () => {
   it("traps both Viva tab boundaries, recaptures outside focus, and restores from the backdrop", async () => {
     const user = userEvent.setup();
     const { container, getByRole } = await openSample();
-    const opener = getByRole("button", { name: "Ask Viva" });
-    await user.click(opener);
+    const opener = getByRole("textbox", { name: "Ask about this vault" });
+    horizonSubmit("ask");
     const dialog = getByRole("dialog", { name: "Ask Viva" });
     const close = getByRole("button", { name: "Close Ask Viva" });
     await user.keyboard("{Shift>}{Tab}{/Shift}");
@@ -118,8 +118,8 @@ describe("dialogs", () => {
   it("closes a stale conversation scope without restoring its opener", async () => {
     const user = userEvent.setup();
     const { getAllByRole, getByRole, queryByRole } = await openSample();
-    const opener = getByRole("button", { name: "Ask Viva" });
-    await user.click(opener);
+    const opener = getByRole("textbox", { name: "Ask about this vault" });
+    horizonSubmit("ask");
     fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave, hidden: true })[0]);
     expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     expect(opener).not.toHaveFocus();
@@ -165,8 +165,8 @@ describe("dialogs", () => {
   it("shows the selected document detail inside documents", async () => {
     const user = userEvent.setup();
     const { getByRole, getByText, getAllByText } = await openSample();
-    await user.click(getByRole("button", { name: "Statements" }));
-    expect(getByRole("heading", { name: "Add a statement" })).toBeInTheDocument();
+    horizonSubmit("statements");
+    await waitFor(() => expect(getByRole("heading", { name: "Add a statement" })).toBeInTheDocument());
     expect(getByText("What this page can show")).toBeInTheDocument();
     expect(getByRole("heading", { name: "Your statements" })).toBeInTheDocument();
     await user.click(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i }));
@@ -184,11 +184,11 @@ describe("dialogs", () => {
   it("opens Transactions on the vault movements, with no second implementation", async () => {
     const user = userEvent.setup();
     const { getByRole, getByText, queryByRole } = await openSample();
-    await user.click(getByRole("button", { name: "Transactions" }));
+    horizonSubmit("transactions");
     expect(getByRole("heading", { name: "Transactions", level: 1 })).toBeInTheDocument();
     // The one ledger implementation owns search and correction; no parallel
     // queue or second transaction surface is introduced by the shell.
-    expect(queryByRole("searchbox")).toBeInTheDocument();
+    await waitFor(() => expect(queryByRole("searchbox")).toBeInTheDocument());
     expect(queryByRole("button", { name: /go to review queue/i })).not.toBeInTheDocument();
   });
 
@@ -236,7 +236,7 @@ describe("dialogs", () => {
 
     try {
       const { queryByRole, getAllByRole, getByRole } = await openSample();
-      fireEvent.click(getByRole("button", { name: "Add statement" }));
+      horizonSubmit("statements");
       expect(document.getElementById("document-capture-status")).not.toHaveFocus();
       fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
       pendingFrames.forEach((callback) => callback(performance.now()));
@@ -255,8 +255,8 @@ describe("dialogs", () => {
       const { container, getByRole } = await openSample();
       fireEvent.click(container.querySelector(".account-card .proof-link") as HTMLElement);
       await waitFor(() => expect(getByRole("heading", { name: "abroad-current-2026-06.pdf" })).toBeInTheDocument());
-      fireEvent.click(getByRole("button", { name: "Accounts" }));
-      fireEvent.click(getByRole("button", { name: "Statements" }));
+      horizonSubmit("accounts");
+      horizonSubmit("statements");
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
       expect(getByRole("heading", { name: "abroad-current-2026-06.pdf" })).not.toHaveFocus();
@@ -290,7 +290,7 @@ describe("dialogs", () => {
     expect(getByRole("dialog", { name: "Net worth in USD" })).toBeInTheDocument();
     expect(getByRole("button", { name: "Close evidence" })).toHaveFocus();
     expect(document.querySelector("main")).toHaveAttribute("inert");
-    expect(document.getElementById("primary-navigation-drawer")).toHaveAttribute("inert");
+    expect(document.querySelector("main")).toHaveAttribute("inert");
     await user.click(getByRole("button", { name: "Find everyday-checking-2026-06.pdf" }));
 
     expect(queryByRole("dialog", { name: "Net worth in USD" })).not.toBeInTheDocument();
@@ -305,20 +305,21 @@ describe("dialogs", () => {
 
     await user.click(getByRole("button", { description: "View the evidence for net worth in USD." }));
     expect(getByRole("dialog", { name: "Net worth in USD" })).toBeInTheDocument();
-    fireEvent.click(getByRole("button", { name: "Ask Viva", hidden: true }));
+    horizonSubmit("ask");
     expect(queryByRole("dialog", { name: "Net worth in USD" })).not.toBeInTheDocument();
     expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
 
-    fireEvent.click(getByRole("button", { name: "Open navigation" }));
+    horizonSubmit("accounts");
     expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
-    expect(getByRole("dialog", { name: "Main navigation" })).toBeInTheDocument();
+    expect(getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument();
     installResponsiveMatchMedia(1440);
   });
 
   it("shows the selected queue item inside Viva", async () => {
     const user = userEvent.setup();
     const { getAllByRole, getAllByText, getByRole, getByText } = await openReviewSample();
-    await user.click(getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
+    await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
     const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
     expect(action).toBeDefined(); await user.click(action!);
     expect(getByRole("heading", { name: /May I ask what/ })).toBeInTheDocument();
@@ -329,7 +330,8 @@ describe("dialogs", () => {
   it("opens and focuses an exact question from Review", async () => {
     const user = userEvent.setup();
     const { getAllByRole, getByRole, queryByRole } = await openReviewSample();
-    await user.click(getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
+    await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
     const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
     expect(action).toBeDefined(); await user.click(action!);
     await waitFor(() => expect(getByRole("heading", { name: /May I ask what/ })).toHaveFocus());
@@ -341,7 +343,7 @@ describe("dialogs", () => {
     const frames = installCapturedAnimationFrames();
     try {
       const { getAllByRole, getByRole } = await openReviewSample();
-      fireEvent.click(getByRole("button", { name: "Review, count unavailable" }));
+      horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
       fireEvent.click(action!);
@@ -358,14 +360,14 @@ describe("dialogs", () => {
     const frames = installCapturedAnimationFrames();
     try {
       const { getAllByRole, getByRole } = await openReviewSample();
-      fireEvent.click(getByRole("button", { name: "Review, count unavailable" }));
+      horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
       fireEvent.click(action!);
       fireEvent.click(getByRole("button", { name: /Your acct:everyday-checking statement/i }));
       fireEvent.click(getByRole("button", { name: /May I ask what annual fee is/i }));
       fireEvent.click(getByRole("button", { name: "Close Review question" }));
-      fireEvent.click(getByRole("button", { name: "Ask Viva" }));
+      horizonSubmit("ask");
       expect(getByRole("heading", { name: "Ask about your money" })).toBeInTheDocument();
     } finally {
       frames.restore();
@@ -386,7 +388,7 @@ describe("dialogs", () => {
       // A question opened from Review asks for focus one frame later. The
       // vault is closed before that frame runs, so the focus it captured names
       // a question on a screen nobody is looking at any more.
-      fireEvent.click(getByRole("button", { name: "Review, count unavailable" }));
+      horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       fireEvent.click(getAllByRole("button", { name: "Answer question" })[0]);
       fireEvent.click(getByRole("button", { name: "Close Review question" }));
@@ -404,12 +406,12 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getByRole, getByText, queryByRole } = await openSample();
 
-    await user.click(getByRole("button", { name: "Statements" }));
-    await user.click(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i }));
+    horizonSubmit("statements");
+    await user.click(await waitFor(() => getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i })));
     expect(getByRole("heading", { name: "growth-portfolio-2026-06.pdf" })).toBeInTheDocument();
 
-    await user.click(getByRole("button", { name: "Overview" }));
-    await user.click(getByRole("button", { name: "Statements" }));
+    horizonSubmit("desk");
+    horizonSubmit("statements");
     expect(getByRole("heading", { name: "growth-portfolio-2026-06.pdf" })).toBeInTheDocument();
     expect(queryByRole("button", { name: /open page review/i })).not.toBeInTheDocument();
     expect(getByText("Source-region highlights are unavailable.")).toBeInTheDocument();
@@ -426,7 +428,7 @@ describe("dialogs", () => {
     expect(getByRole("heading", { name: "Dormant Savings" })).toBeInTheDocument();
     await user.click(getByRole("button", { name: "Back to Overview" }));
     expect(getByText("Dormant Savings", { selector: ".coverage-account-title" })).toBeInTheDocument();
-    await user.click(getByRole("button", { name: "Accounts" }));
+    horizonSubmit("accounts");
     expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument();
     expect(getByRole("heading", { name: "Dormant Savings" })).toBeInTheDocument();
   });
@@ -435,7 +437,8 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getAllByRole, getAllByText, getByRole, getByText } = await openReviewSample();
 
-    await user.click(getByRole("button", { name: "Review, count unavailable" }));
+    horizonSubmit("review");
+    await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
     const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
     expect(action).toBeDefined(); await user.click(action!);
     expect(getAllByText("160.00").length).toBeGreaterThan(0);
@@ -449,7 +452,7 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getByRole, getByText, container } = await openSample();
 
-    await user.click(getByRole("button", { name: "Accounts" }));
+    horizonSubmit("accounts");
     expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument();
     expect(getByRole("heading", { name: "Abroad Current" })).toBeInTheDocument();
     expect(getByText("Grade")).toBeInTheDocument();
@@ -475,15 +478,14 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getAllByText, getByRole, getByText, queryByRole } = await openSample();
 
-    await user.click(getByRole("button", { name: "Trust & settings" }));
+    horizonSubmit("settings");
     expect(getByRole("heading", { name: "Trust & settings" })).toBeInTheDocument();
-    expect(getByRole("heading", { name: "Trust and limitations" })).toBeInTheDocument();
+    await waitFor(() => expect(getByRole("heading", { name: "Trust and limitations" })).toBeInTheDocument());
     // The outbound record, and what nothing on this machine can establish.
     // Both are the read's; neither is a row this screen authored.
     expect(getAllByText(moments.trust_no_anchoring).length).toBeGreaterThan(0);
-    expect(getByText("Local source", { selector: ".privacy-lock span" })).toBeInTheDocument();
-    expect(getByText("Vault & privacy").closest("details")).not.toHaveAttribute("open");
-    expect(queryByRole("button", { name: "Add statement" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
+    expect(queryByRole("button", { name: "Add statement" })).not.toBeInTheDocument();
     const source = document.querySelector(".sample-frame");
     const trustHeader = getByRole("heading", { name: "Trust and limitations" });
     expect(source).not.toBeNull();
@@ -511,199 +513,15 @@ describe("dialogs", () => {
     expect(queryByLabelText("Vault directory")).not.toBeInTheDocument();
   });
 
-  it("exposes the collapsed and expanded state of narrow navigation", async () => {
+  it("keeps the chromeless Desk usable at a narrow width", async () => {
     const responsive = installResponsiveMatchMedia(1440);
-    const user = userEvent.setup();
     const { getByRole, queryByRole } = await openSample();
     act(() => responsive.resize(390));
-    const openNavigation = getByRole("button", { name: "Open navigation" });
-    const drawer = document.getElementById("primary-navigation-drawer");
-
-    expect(openNavigation).toHaveAttribute("aria-expanded", "false");
-    expect(drawer).toHaveAttribute("aria-hidden", "true");
-    expect(drawer).toHaveAttribute("inert");
-    await user.click(openNavigation);
-    expect(openNavigation).toHaveAttribute("aria-expanded", "true");
-    expect(getByRole("dialog", { name: "Main navigation" })).toHaveAttribute("aria-modal", "true");
-    expect(document.querySelector("main")).toHaveAttribute("inert");
-    expect(getByRole("button", { name: "Close navigation" })).toHaveFocus();
-    const backdrop = document.querySelector<HTMLElement>(".navigation-backdrop");
-    expect(backdrop).toHaveAttribute("aria-hidden", "true");
-    expect(backdrop?.tabIndex).toBe(-1);
-    expect(queryByRole("button", { name: /dismiss navigation/i })).not.toBeInTheDocument();
-    fireEvent.click(backdrop as HTMLElement);
-    await waitFor(() => expect(openNavigation).toHaveFocus());
-    expect(document.documentElement.style.overflow).toBe("");
-    expect(document.body.style.overflow).toBe("");
-  });
-
-  it("traps focus in narrow navigation and restores the trigger after Escape", async () => {
-    const responsive = installResponsiveMatchMedia(1440);
-    document.body.style.overflow = "clip";
-    document.documentElement.style.overflow = "scroll";
-    const user = userEvent.setup();
-    const { getByRole } = await openSample();
-    act(() => responsive.resize(390));
-    const trigger = getByRole("button", { name: "Open navigation" });
-
-    await user.click(trigger);
-    expect(document.body.style.overflow).toBe("hidden");
-    expect(document.documentElement.style.overflow).toBe("hidden");
-    const close = getByRole("button", { name: "Close navigation" });
-    const last = getByRole("button", { name: "Trust & settings" });
-    close.focus();
-    await user.keyboard("{Shift>}{Tab}{/Shift}");
-    expect(last).toHaveFocus();
-    await user.keyboard("{Tab}");
-    expect(close).toHaveFocus();
-
-    await user.keyboard("{Escape}");
-    await waitFor(() => expect(trigger).toHaveFocus());
-    expect(document.body.style.overflow).toBe("clip");
-    expect(document.documentElement.style.overflow).toBe("scroll");
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "";
-  });
-
-  it("moves outside focus into the open narrow dialog in either Tab direction", async () => {
-    const responsive = installResponsiveMatchMedia(1440);
-    const user = userEvent.setup();
-    const { getByRole } = await openSample();
-    act(() => responsive.resize(390));
-    const trigger = getByRole("button", { name: "Open navigation" });
-
-    await user.click(trigger);
-    const dialog = getByRole("dialog", { name: "Main navigation" });
-    const close = getByRole("button", { name: "Close navigation" });
-    const currentPage = getByRole("button", { name: "Overview" });
-    expect(document.querySelector("main")).toHaveAttribute("inert");
-
-    trigger.focus();
-    const forward = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
-    document.dispatchEvent(forward);
-    expect(forward.defaultPrevented).toBe(true);
-    expect(close).toHaveFocus();
-
-    document.getElementById("page-title")?.focus();
-    const backward = new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true });
-    document.dispatchEvent(backward);
-    expect(backward.defaultPrevented).toBe(true);
-    expect(getByRole("button", { name: "Trust & settings" })).toHaveFocus();
-    expect(dialog).toHaveAttribute("aria-modal", "true");
-    expect(currentPage).toHaveAttribute("aria-current", "page");
-  });
-
-  it("skips disabled controls and falls back to the drawer when none remain", async () => {
-    const responsive = installResponsiveMatchMedia(1440);
-    const user = userEvent.setup();
-    const { getAllByRole, getByRole } = await openSample();
-    act(() => responsive.resize(390));
-    const trigger = getByRole("button", { name: "Open navigation" });
-
-    await user.click(trigger);
-    const dialog = getByRole("dialog", { name: "Main navigation" });
-    const close = getByRole("button", { name: "Close navigation" });
-    close.setAttribute("disabled", "");
-    trigger.focus();
-    const skipDisabled = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
-    document.dispatchEvent(skipDisabled);
-    expect(skipDisabled.defaultPrevented).toBe(true);
-    expect(getAllByRole("button", { name: moments.sample_frame_leave }).some((control) => control === document.activeElement)).toBe(true);
-
-    dialog.querySelectorAll("button, input, select, textarea").forEach((element) => element.setAttribute("disabled", ""));
-    trigger.focus();
-    const empty = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
-    document.dispatchEvent(empty);
-    expect(empty.defaultPrevented).toBe(true);
-    expect(dialog).toHaveFocus();
-  });
-
-  it("closes narrow navigation for the current destination and focuses the page title", async () => {
-    const responsive = installResponsiveMatchMedia(1440);
-    const user = userEvent.setup();
-    const { getByRole } = await openSample();
-    act(() => responsive.resize(390));
-
-    await user.click(getByRole("button", { name: "Open navigation" }));
-    await user.click(getByRole("button", { name: "Overview" }));
-
-    await waitFor(() => expect(getByRole("heading", { name: "Your financial picture" })).toHaveFocus());
-    expect(getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "false");
-  });
-
-  it("closes an open Viva drawer before opening narrow navigation", async () => {
-    const responsive = installResponsiveMatchMedia(1440);
-    const user = userEvent.setup();
-    const { getByRole, queryByRole } = await openSample();
-    act(() => responsive.resize(390));
-
-    await user.click(getByRole("button", { name: /ask viva/i }));
-    expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
-    await user.click(getByRole("button", { name: "Open navigation" }));
-
-    expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
-    expect(getByRole("dialog", { name: "Main navigation" })).toBeInTheDocument();
-  });
-
-  it("keeps desktop navigation persistent and cleans up an open mobile modal at the breakpoint", async () => {
-    document.body.style.overflow = "";
-    document.documentElement.style.overflow = "auto";
-    const responsive = installResponsiveMatchMedia(1440);
-    const user = userEvent.setup();
-    const { getByRole } = await openSample();
-    act(() => responsive.resize(390));
-    const trigger = getByRole("button", { name: "Open navigation" });
-
-    await user.click(trigger);
-    expect(getByRole("dialog", { name: "Main navigation" })).toBeInTheDocument();
-    expect(document.documentElement.style.overflow).toBe("hidden");
-    responsive.resize(761);
-
-    await waitFor(() => expect(document.getElementById("primary-navigation-drawer")).not.toHaveAttribute("role"));
-    expect(document.getElementById("primary-navigation-drawer")).not.toHaveAttribute("aria-hidden");
-    expect(document.getElementById("primary-navigation-drawer")).not.toHaveAttribute("inert");
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await waitFor(() => expect(getByRole("button", { name: "Overview" })).toHaveFocus());
-    expect(getByRole("button", { name: "Close navigation" })).not.toHaveFocus();
-    expect(trigger).not.toHaveFocus();
-    expect(document.body.style.overflow).toBe("");
-    expect(document.documentElement.style.overflow).toBe("auto");
-    document.documentElement.style.overflow = "";
-  });
-
-  it("focuses the page title after desktop resize when no current navigation item is available", async () => {
-    const responsive = installResponsiveMatchMedia(1440);
-    const user = userEvent.setup();
-    const { getByRole } = await openSample();
-    act(() => responsive.resize(390));
-
-    await user.click(getByRole("button", { name: "Open navigation" }));
-    getByRole("button", { name: "Overview" }).removeAttribute("aria-current");
-    responsive.resize(761);
-
-    await waitFor(() => expect(getByRole("heading", { name: "Your financial picture" })).toHaveFocus());
-    expect(getByRole("button", { name: "Close navigation" })).not.toHaveFocus();
-    expect(getByRole("button", { name: "Open navigation" })).not.toHaveFocus();
-  });
-
-  it("restores exact root and body overflow values when an open narrow drawer unmounts", async () => {
-    const responsive = installResponsiveMatchMedia(1440);
-    document.documentElement.style.overflow = "clip";
-    document.body.style.overflow = "visible";
-    const user = userEvent.setup();
-    const { getByRole, unmount } = await openSample();
-    act(() => responsive.resize(390));
-
-    await user.click(getByRole("button", { name: "Open navigation" }));
-    expect(getByRole("dialog", { name: "Main navigation" })).toBeInTheDocument();
-    expect(document.documentElement.style.overflow).toBe("hidden");
-    expect(document.body.style.overflow).toBe("hidden");
-
-    unmount();
-    expect(document.documentElement.style.overflow).toBe("clip");
-    expect(document.body.style.overflow).toBe("visible");
-    document.documentElement.style.overflow = "";
-    document.body.style.overflow = "";
-    installResponsiveMatchMedia(1440);
+    expect(queryByRole("button", { name: "Open navigation" })).not.toBeInTheDocument();
+    expect(queryByRole("navigation")).not.toBeInTheDocument();
+    expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
+    horizonSubmit("accounts");
+    expect(getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument();
+    expect(getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
   });
 });

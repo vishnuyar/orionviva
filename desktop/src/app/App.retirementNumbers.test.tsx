@@ -1,7 +1,7 @@
 import annual from "./fixtures/retirement/annual-actual-wire.json";
 import rollovers from "./fixtures/retirement/rollovers-actual-wire.json";
 import { within } from "@testing-library/react";
-import { fireEvent, render, waitFor, beforeEach, afterEach, expect, it, App, installSampleBridge, installResponsiveMatchMedia, reviewQuestionPayload } from "./App.testSupport";
+import { fireEvent, render, waitFor, beforeEach, afterEach, expect, it, App, installSampleBridge, installResponsiveMatchMedia, reviewQuestionPayload , horizonSubmit } from "./App.testSupport";
 type Wire = typeof annual | typeof rollovers;
 beforeEach(() => installResponsiveMatchMedia(1440));
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -12,8 +12,8 @@ async function opened(wire: Wire) {
  const base = window.orionVivaBridge!;const requests: {operation:string;payload:Record<string,unknown>}[]=[];
  window.orionVivaBridge={...base,request:async <T,>(request:{requestId:string;operation:string;payload:Record<string,unknown>})=>{requests.push(request);return base.request<T>(request);}};
  const view = render(<App />);fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
- await waitFor(() => expect(view.getByRole("button", { name: "Ask Viva" })).toBeInTheDocument());
- fireEvent.click(view.getByRole("button", { name: "Ask Viva" }));
+ await waitFor(() => expect(view.getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
+ horizonSubmit("ask");
  await waitFor(() => expect(view.getByText(wire.text, { normalizer: (text) => text })).toBeInTheDocument());
  return { ...view, restore, requests };
 }

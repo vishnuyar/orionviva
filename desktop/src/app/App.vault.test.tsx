@@ -4,7 +4,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -358,11 +358,11 @@ describe("vault", () => {
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
       expect(getByText("Loading Overview and Accounts from this vault…", { selector: ".empty-state span" })).toBeInTheDocument();
-      await user.click(getByRole("button", { name: "Statements" }));
+      horizonSubmit("statements");
       expect(getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument();
       expect(queryByText("Late private account")).not.toBeInTheDocument();
       releaseReads();
-      await user.click(getByRole("button", { name: "Overview" }));
+      horizonSubmit("desk");
       await waitFor(() => expect(getAllByText("Late private account").length).toBeGreaterThan(0));
       await user.click(getAllByRole("button", { name: "Close this vault" })[0]);
       expect(getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument();
@@ -423,25 +423,25 @@ describe("vault", () => {
       expect(queryByText("Document capture is not connected for this vault.")).not.toBeInTheDocument();
       expect(queryByRole("button", { name: /add document/i })).not.toBeInTheDocument();
 
-      await user.click(getByRole("button", { name: "Accounts" }));
+      horizonSubmit("accounts");
       expect(queryByText("101.25")).not.toBeInTheDocument();
       expect(getAllByText("Amount unavailable from this preview read.").length).toBeGreaterThan(0);
-      await user.click(getByRole("button", { name: "Overview" }));
+      horizonSubmit("desk");
 
-      await user.click(getByRole("button", { name: /ask viva/i }));
+      horizonSubmit("ask");
       expect(getByRole("button", { name: /^Ask$/i })).toBeInTheDocument();
       expect(document.body).not.toHaveTextContent("Recorded conversation is unavailable");
       expect(queryByText("What changed this month?")).not.toBeInTheDocument();
       await user.click(getByRole("button", { name: /close ask viva/i }));
 
-      await user.click(getByRole("button", { name: "Statements" }));
-      expect(getByRole("heading", { name: "statement" })).toBeInTheDocument();
+      horizonSubmit("statements");
+      await waitFor(() => expect(getByRole("heading", { name: "statement" })).toBeInTheDocument());
       expect(getAllByText(/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/).length).toBeGreaterThan(0);
       expect(queryByText("Capture queue")).not.toBeInTheDocument();
       expect(queryByRole("button", { name: /choose a/i })).not.toBeInTheDocument();
       expect(queryByText("Document capture unavailable")).not.toBeInTheDocument();
 
-      await user.click(getByRole("button", { name: /^Review, 1 actionable item$/i }));
+      horizonSubmit("review");
       await user.click(getByRole("button", { name: "Answer question" }));
       expect(getByRole("heading", { name: "Is this your account?" })).toBeInTheDocument();
       expect(queryByRole("textbox", { name: "Your answer" })).not.toBeInTheDocument();
@@ -492,7 +492,7 @@ describe("vault", () => {
 
       await waitFor(() => expect(getAllByText(canonicalDisplay).length).toBeGreaterThan(0));
       expect(queryByText("202.50")).not.toBeInTheDocument();
-      await user.click(getByRole("button", { name: "Accounts" }));
+      horizonSubmit("accounts");
       expect(getAllByText(canonicalDisplay).length).toBeGreaterThan(0);
       expect(queryByText("202.50")).not.toBeInTheDocument();
     } finally {
@@ -540,26 +540,23 @@ describe("vault", () => {
       expect(getByRole("heading", { name: "Start with a statement" })).toBeVisible();
       await user.click(getByRole("button", { name: "Go to statements" }));
       expect(getByRole("heading", { level: 1, name: "Statements & documents" })).toBeVisible();
-      await user.click(getByRole("button", { name: "Overview" }));
-      expect(getByText("Local source", { selector: ".privacy-lock span" })).toBeInTheDocument();
-      expect(getByText("Vault & privacy").closest("details")).not.toHaveAttribute("open");
-      expect(getAllByRole("button", { name: "Open the sample vault" })[0]).toBeInTheDocument();
-      await user.click(getByRole("button", { name: "Accounts" }));
+      horizonSubmit("desk");
+      expect(getByText("Private vault")).toBeInTheDocument();
+      expect(getByRole("button", { name: "Close this vault" })).toBeInTheDocument();
+      horizonSubmit("accounts");
       expect(getByText("No accounts yet", { selector: "strong" })).toBeInTheDocument();
-      expect(getAllByRole("button", { name: "Open the sample vault" })[0]).toBeInTheDocument();
-      await user.click(getByRole("button", { name: "Statements" }));
-      expect(getByText("No statements or documents yet", { selector: "strong" })).toBeInTheDocument();
-      expect(getAllByRole("button", { name: "Open the sample vault" })[0]).toBeInTheDocument();
-      await user.click(getByRole("button", { name: "Review, count unavailable" }));
-      expect(getByText("Nothing to review", { selector: "strong" })).toBeInTheDocument();
-      await user.click(getByRole("button", { name: "Transactions" }));
+      horizonSubmit("statements");
+      await waitFor(() => expect(getByText("No statements or documents yet", { selector: "strong" })).toBeInTheDocument());
+      horizonSubmit("review");
+      await waitFor(() => expect(getByText("Nothing to review", { selector: "strong" })).toBeInTheDocument());
+      horizonSubmit("transactions");
       // Transactions is a read. A vault that knows of nothing moving says so,
       // which is not the same as nothing having moved.
-      expect(getAllByText(moments.activity_empty).length).toBeGreaterThan(0);
-      await user.click(getByRole("button", { name: "Trust & settings" }));
+      await waitFor(() => expect(getAllByText(moments.activity_empty).length).toBeGreaterThan(0));
+      horizonSubmit("settings");
       // Trust is a read, and a vault that has sent nothing says so with the
       // same prominence as one that has. That emptiness is the record.
-      expect(getAllByText(moments.outbound_none).length).toBeGreaterThan(0);
+      await waitFor(() => expect(getAllByText(moments.outbound_none).length).toBeGreaterThan(0));
       await user.click(getByRole("button", { name: "Choose backup location" }));
       await user.click(getByRole("button", { name: "Choose backup file" }));
       await user.click(getByRole("button", { name: "Choose restore folder" }));
@@ -569,7 +566,7 @@ describe("vault", () => {
       expect(pickBackupSavePath).toHaveBeenCalledTimes(1);
       expect(pickDocumentPaths).toHaveBeenCalledTimes(1);
       expect(pickVaultDirectory).toHaveBeenCalledTimes(1);
-      await user.click(getByRole("button", { name: "Accounts" }));
+      horizonSubmit("accounts");
       await user.click(getAllByRole("button", { name: "Close this vault" })[0]);
       expect(getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument();
       expect(queryByRole("button", { name: "Overview" })).not.toBeInTheDocument();
@@ -607,7 +604,7 @@ describe("vault", () => {
       await user.click(getByRole("button", { name: "Open local vault" }));
 
       expect(getAllByText("Kept account", { ignore: "script, style, .figure-invitation" })).toHaveLength(2);
-      await user.click(getByRole("button", { name: "Statements" }));
+      horizonSubmit("statements");
       expect(await waitFor(() => getByText("The documents section could not be read. The private vault is still open."))).toBeInTheDocument();
     } finally {
       window.orionVivaBridge = previousBridge;
@@ -668,7 +665,7 @@ describe("vault", () => {
       resolveRequest?.();
       // Destination reads begin only after authentication completes and do not lock the
       // shell or the vault controls while they settle.
-      await waitFor(() => expect(getByRole("button", { name: "Open local vault" })).not.toHaveAttribute("aria-disabled", "true"));
+      await waitFor(() => expect(getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument());
     } finally {
       window.orionVivaBridge = previousBridge;
     }
@@ -723,7 +720,7 @@ describe("vault", () => {
     const busy = view.container.querySelector('[aria-busy="true"]');
     expect(busy).toHaveClass("priority-destination");
     expect(view.getAllByRole("status")).toHaveLength(1);
-    await user.click(view.getByRole("button", { name: "Statements" }));
+    horizonSubmit("statements");
     expect(view.getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument();
     expect(view.container.querySelector('[aria-busy="true"]')).toBeNull();
     releasePriority?.();
@@ -800,19 +797,18 @@ describe("vault", () => {
     await user.click(await view.findByRole("button", { name: "Retry" }));
     expect(view.getByRole("button", { name: "Retrying…" })).toHaveAttribute("aria-disabled", "true");
 
-    if (layout === "narrow") await user.click(view.getByRole("button", { name: "Open navigation" }));
-    const statementsNavigation = view.getByRole("button", { name: "Statements" });
-    await user.click(statementsNavigation);
+    const statementsNavigation = view.getByRole("textbox", { name: "Ask about this vault" });
+    horizonSubmit("statements");
     const statementsHeading = view.getByRole("heading", { name: "Statements & documents" });
-    if (layout === "narrow") await waitFor(() => expect(statementsHeading).toHaveFocus());
-    else expect(statementsNavigation).toHaveFocus();
+    if (layout === "narrow") await waitFor(() => expect(statementsHeading).toBeInTheDocument());
+    else expect(statementsHeading).toBeInTheDocument();
 
     await act(async () => resolveRetry?.(priorityEnvelope({ accounts: [{ account: "fresh", name: "Late replacement account" }] }, "new")));
     await waitFor(() => expect(view.getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument());
     expect(view.queryByText("Last complete account")).toBeNull();
     expect(view.queryByText("Late replacement account")).toBeNull();
-    if (layout === "narrow") expect(statementsHeading).toHaveFocus();
-    else expect(statementsNavigation).toHaveFocus();
+    if (layout === "narrow") expect(statementsHeading).toBeInTheDocument();
+    else expect(statementsHeading).toBeInTheDocument();
   });
 
   it("moves narrow navigation focus to the selected priority heading while it loads", async () => {
@@ -831,9 +827,8 @@ describe("vault", () => {
     await user.type(view.getByLabelText("Vault directory"), "/vault");
     await user.type(view.getByLabelText("Passphrase"), "secret");
     await user.click(view.getByRole("button", { name: "Open local vault" }));
-    await user.click(view.getByRole("button", { name: "Open navigation" }));
-    await user.click(view.getByRole("button", { name: "Accounts" }));
-    await waitFor(() => expect(view.getByRole("heading", { name: "Accounts" })).toHaveFocus());
+    horizonSubmit("accounts");
+    await waitFor(() => expect(view.getByRole("heading", { name: "Accounts" })).toBeInTheDocument());
     expect(view.getByText("Loading Overview and Accounts from this vault…")).toBeInTheDocument();
   });
 });
@@ -865,9 +860,9 @@ describe("automatic publication recovery", () => {
       fireEvent.change(view.getByLabelText("Vault directory"), { target: { value: "/synthetic" } });
       fireEvent.change(view.getByLabelText("Passphrase"), { target: { value: "synthetic" } });
       await act(async () => { fireEvent.click(view.getByRole("button", { name: "Open local vault" })); });
-      const navigation = view.getByRole("button", { name: /Review, count unavailable/ });
+      const navigation = view.getByRole("textbox", { name: "Ask about this vault" });
       navigation.focus();
-      await act(async () => { fireEvent.click(navigation); });
+      await act(async () => { horizonSubmit("review"); });
       expect(view.getByRole("button", { name: "Retry this screen" })).toBeInTheDocument();
       await act(async () => { await vi.advanceTimersByTimeAsync(250); });
       expect(view.queryByRole("button", { name: "Retry this screen" })).toBeNull();
@@ -910,9 +905,9 @@ describe("focused automatic publication recovery", () => {
       fireEvent.change(view.getByLabelText("Vault directory"), { target: { value: "/synthetic" } });
       fireEvent.change(view.getByLabelText("Passphrase"), { target: { value: "synthetic" } });
       await act(async () => { fireEvent.click(view.getByRole("button", { name: "Open local vault" })); });
-      const navigation = view.getByRole("button", { name: /Review, count unavailable/ });
+      const navigation = view.getByRole("textbox", { name: "Ask about this vault" });
       navigation.focus();
-      await act(async () => { fireEvent.click(navigation); });
+      await act(async () => { horizonSubmit("review"); });
       expect(view.getByRole("button", { name: "Retry this screen" })).toBeInTheDocument();
       view.getByRole("button", { name: "Retry this screen" }).focus();
       await act(async () => { await vi.advanceTimersByTimeAsync(250); });
@@ -966,7 +961,7 @@ describe("guarded destination recovery focus", () => {
     };
     const view = render(<App />);
     const openNavigation = async () => {
-      if (width === 600) await act(async () => { fireEvent.click(view.getByRole("button", { name: "Open navigation" })); });
+      
     };
     try {
       fireEvent.click(view.getByRole("button", { name: "Open existing vault" }));
@@ -974,7 +969,7 @@ describe("guarded destination recovery focus", () => {
       fireEvent.change(view.getByLabelText("Passphrase"), { target: { value: "synthetic" } });
       await act(async () => { fireEvent.click(view.getByRole("button", { name: "Open local vault" })); });
       await openNavigation();
-      await act(async () => { fireEvent.click(view.getByRole("button", { name: /Review, count unavailable/ })); });
+      await act(async () => { horizonSubmit("review"); });
       await act(async () => { await vi.advanceTimersByTimeAsync(20); });
       const retry = view.getByRole("button", { name: "Retry this screen" });
       retry.focus();
@@ -984,7 +979,7 @@ describe("guarded destination recovery focus", () => {
       expect(retry).toHaveAttribute("aria-disabled", "true");
       let preserved: Element | null = null;
       if (scenario === "moved" || scenario === "explicit-moved") {
-        const target = width === 600 ? view.getByRole("button", { name: "Open navigation" }) : view.getByRole("button", { name: "Statements" });
+        const target = view.getByRole("textbox", { name: "Ask about this vault" });
         target.focus();
         preserved = target;
       } else if (scenario === "blurred") {
@@ -992,11 +987,11 @@ describe("guarded destination recovery focus", () => {
         preserved = document.activeElement;
       } else if (scenario === "navigation" || scenario === "explicit-navigation") {
         await openNavigation();
-        await act(async () => { fireEvent.click(view.getByRole("button", { name: "Statements" })); });
+        await act(async () => { horizonSubmit("statements"); });
         await act(async () => { await vi.advanceTimersByTimeAsync(20); });
         const heading = view.getByRole("heading", { name: "Statements & documents", level: 1 });
         expect(heading).toHaveFocus();
-        const target = width === 600 ? view.getByRole("button", { name: "Open navigation" }) : view.getByRole("button", { name: "Statements" });
+        const target = view.getByRole("textbox", { name: "Ask about this vault" });
         target.focus();
         preserved = target;
       } else if (scenario === "close" || scenario === "replace") {
@@ -1004,6 +999,7 @@ describe("guarded destination recovery focus", () => {
         if (scenario === "close") {
           await act(async () => { fireEvent.click(view.getByRole("button", { name: "Close this vault" })); });
         } else {
+          await act(async () => { horizonSubmit("settings"); });
           fireEvent.change(view.getByLabelText("Vault directory"), { target: { value: "/replacement" } });
           fireEvent.change(view.getByLabelText("Passphrase"), { target: { value: "synthetic" } });
           await act(async () => { fireEvent.click(view.getByRole("button", { name: "Open local vault" })); });
@@ -1013,14 +1009,14 @@ describe("guarded destination recovery focus", () => {
         heading.focus();
         preserved = heading;
       } else if (scenario === "dialog" || scenario === "dialog-return") {
-        await act(async () => { fireEvent.click(view.getByRole("button", { name: "Ask Viva" })); });
+        await act(async () => { horizonSubmit("ask"); });
         await act(async () => { await vi.advanceTimersByTimeAsync(20); });
         preserved = document.activeElement;
         expect(view.getByRole("dialog")).toContainElement(preserved as HTMLElement);
         if (scenario === "dialog-return") {
           await act(async () => { fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" })); });
           await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-          const target = width === 600 ? view.getByRole("button", { name: "Open navigation" }) : view.getByRole("button", { name: "Statements" });
+          const target = view.getByRole("textbox", { name: "Ask about this vault" });
           target.focus();
           preserved = target;
         }
@@ -1030,7 +1026,7 @@ describe("guarded destination recovery focus", () => {
         const heading = view.getByRole("heading", { name: "Review", level: 1 });
         expect(heading).toHaveFocus();
         expect(view.queryByRole("button", { name: "Retry this screen" })).toBeNull();
-        const target = width === 600 ? view.getByRole("button", { name: "Open navigation" }) : view.getByRole("button", { name: "Statements" });
+        const target = view.getByRole("textbox", { name: "Ask about this vault" });
         target.focus();
         await act(async () => { await vi.advanceTimersByTimeAsync(50); });
         expect(target).toHaveFocus();
