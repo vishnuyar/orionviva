@@ -264,7 +264,9 @@ def _records(events,as_of='9999-12-31'):
 
 
 def _records_from_owned_prefix(proofs,as_of):
-    return _records_with_proofs(proofs.events,proofs,as_of)
+    from .prefix_proofs import _OwnedEvidence
+    events=proofs._owned_events() if type(proofs) is _OwnedEvidence else proofs.events
+    return _records_with_proofs(events,proofs,as_of)
 
 
 def _records_with_proofs(events,proofs,as_of):
@@ -331,7 +333,10 @@ def append_source(ledger,facts,*,locale='en-US',effective=None):
     if facts.payroll_source is None:return []
     def decide(events):
         source=build_source(facts,locale);decomp,net,line=_decomposition(source,events)
-        records=_records(events);same_doc=[(e,s,pending) for e,s,pending in records if s.document==source.document]
+        from .prefix_proofs import stage_evidence
+        owned=stage_evidence(ledger)
+        records=owned._records('9999-12-31') if owned is not None else _records(events)
+        same_doc=[(e,s,pending) for e,s,pending in records if s.document==source.document]
         prior=same_doc[0][0] if len(same_doc)==1 else None
         if len(same_doc)>1:raise EvidenceError('ambiguous payroll source predecessor')
         copies=[(e,s) for e,s,pending in records if not pending and _accounting_identity(s)==_accounting_identity(source)]

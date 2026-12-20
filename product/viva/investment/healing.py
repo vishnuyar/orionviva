@@ -56,8 +56,11 @@ def _stage_noop(ledger,root,*,copy=False):
  held=_planning.get(ledger)
  if held is None or held[0]!=stamp:
   from .payroll import _OwnedFundingRunner
-  events=tuple(ledger.events())
-  basis=_OwnedFundingRunner(events,resolver(events))
+  from .prefix_proofs import stage_evidence
+  owned=stage_evidence(ledger)
+  events=owned._owned_events() if owned is not None else tuple(ledger.events())
+  basis=(_OwnedFundingRunner._from_owned(owned,resolver(events)) if owned is not None
+         else _OwnedFundingRunner(events,resolver(events)))
   if _stage_capability(ledger)!=stamp:return False
   _planning[ledger]=(stamp,basis)
   weak_stage=ref(ledger)
@@ -137,11 +140,25 @@ def _copy_plan(basis,root):
  return statement,changes
 
 
+def _decision_basis(ledger,events):
+ from .prefix_proofs import stage_evidence
+ from .payroll import _OwnedFundingRunner
+ owned=stage_evidence(ledger)
+ if owned is None:return _HealingBasis(events)
+ resolve=resolver(owned._owned_events())
+ runner=_OwnedFundingRunner._from_owned(owned,resolve)
+ basis=_HealingBasis.__new__(_HealingBasis)
+ _HealingBasis._initialize(basis,owned._owned_events(),resolve,
+                           owned._source_index(owned._statements(resolve)),ref(runner))
+ basis._runner_owner=runner
+ return basis
+
+
 def heal_root(ledger,root):
  if _stage_noop(ledger,root):return ()
  state={}
  def build(events):
-  basis=_HealingBasis(events)
+  basis=_decision_basis(ledger,events)
   planned=_root_plan(basis,root)
   if planned is None:return None
   statement,changes=planned
@@ -152,7 +169,9 @@ def heal_root(ledger,root):
 
 def heal_after_source(ledger,source_doc_id):
  """Discover relevant roots; each actual mutation rechecks its locked prefix."""
- events=tuple(ledger.events());resolve=resolver(events)
+ from .prefix_proofs import stage_evidence
+ owned=stage_evidence(ledger)
+ events=owned._owned_events() if owned is not None else tuple(ledger.events());resolve=resolver(events)
  new_transfers={e.body.get('source_reference') for e in events if e.event_type=='TransactionRecorded' and e.provenance.doc_id==source_doc_id and e.body.get('source_reference')}
  new_accounts={e.body.get('reference') for e in events if e.event_type=='FinancialAccountReferenceObserved' and e.provenance.doc_id==source_doc_id and e.body.get('scope')=='account'}
  from .payroll import OBSERVED,decode_source
@@ -161,13 +180,15 @@ def heal_after_source(ledger,source_doc_id):
  new_transfers|={row['funding_reference']['value'] for event in events if event.event_type=='InvestmentActivityStatementObserved' and event.provenance.doc_id==source_doc_id for row in event.body['statement']['rows'] if row.get('funding_reference') is not None}
  plan_sources={e.body['statement']['account']['value'] for e in events if e.event_type=='InvestmentActivityStatementObserved' and e.provenance.doc_id==source_doc_id}
  if not new_transfers and not new_accounts and not plan_sources:return 0
- index=source_index(events,resolve)
+ index=(owned._source_index(owned._statements(resolve)) if owned is not None else source_index(events,resolve))
  copy_roots=[item.root for item in index.select('activity','9999-12-31') if item.statement.corroborates is not None]
  copy_changes=0
  for root in copy_roots:
   if heal_copy_root(ledger,root):copy_changes+=1
  if copy_changes:
-  events=tuple(ledger.events());resolve=resolver(events);index=source_index(events,resolve)
+  owned=stage_evidence(ledger)
+  events=owned._owned_events() if owned is not None else tuple(ledger.events());resolve=resolver(events)
+  index=(owned._source_index(owned._statements(resolve)) if owned is not None else source_index(events,resolve))
  targets=[]
  for selected in index.project('activity','9999-12-31',resolve):
   if selected.status!='accepted':continue
@@ -187,7 +208,7 @@ def heal_copy_root(ledger,root):
  """Rebind equivalent accepted copy proof to its parent's current successor."""
  state={}
  def build(events):
-  basis=_HealingBasis(events)
+  basis=_decision_basis(ledger,events)
   planned=_copy_plan(basis,root)
   if planned is None:return None
   statement,changes=planned

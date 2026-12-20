@@ -126,6 +126,13 @@ def _stage_on_invalidation(stage, callback):
     return True
 
 
+def _stage_owned_events(stage):
+    """Return the stage-owned event tuple for trusted internal validators."""
+    if _stage_capability(stage) is None:
+        return None
+    return stage._owned_events()
+
+
 class Ledger:
     """An EventStore wrapped with a cached, incrementally-updated projection."""
 
@@ -369,6 +376,12 @@ class _StagedLedger:
         self._generation = 0
         self._invalidating = False
         self._work_cleanup = []
+        # Independently owned copies; public events() still detaches for callers.
+        self.__owned_events = deepcopy(tuple(projection._source_events))
+
+    def _owned_events(self):
+        self._check_active()
+        return self.__owned_events
 
     def __copy__(self):
         raise TypeError("staged ledger capabilities cannot be copied")
@@ -412,6 +425,7 @@ class _StagedLedger:
                 return
             self._invalidate_work()
             self.__view = None
+            self.__owned_events = self.__owned_events + chosen
             for event in chosen:
                 if not isinstance(event, Event):
                     raise TypeError("a staged append accepts only events")
