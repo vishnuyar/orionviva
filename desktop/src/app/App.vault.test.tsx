@@ -405,10 +405,12 @@ describe("vault", () => {
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
 
-      // Twice on the screen: the account card and the selected-account panel. A
-      // figure carries its subject in text a reader hears and a screen does not
-      // show, and this counts what is shown.
-      await waitFor(() => expect(getAllByText("Private checking", { ignore: "script, style, .figure-invitation" })).toHaveLength(2));
+      // The Desk shows the vault name on the type strip, the selected-account
+      // line, and the spatial account tile. A figure carries its subject in
+      // text a reader hears and a screen does not show.
+      await waitFor(() => expect(getByText("Private checking", { selector: ".account-name" })).toBeInTheDocument());
+      expect(getByText("Private checking", { selector: ".account-type-name" })).toBeInTheDocument();
+      expect(getByText("Private checking", { selector: ".coverage-account-title" })).toBeInTheDocument();
       expect(getByText("Private vault")).toBeInTheDocument();
       expect(getByText("Opened on this device")).toBeInTheDocument();
       expect(queryByText("Private vault · Opened on this device")).not.toBeInTheDocument();
@@ -603,7 +605,8 @@ describe("vault", () => {
       await user.type(getByLabelText("Passphrase"), "secret");
       await user.click(getByRole("button", { name: "Open local vault" }));
 
-      expect(getAllByText("Kept account", { ignore: "script, style, .figure-invitation" })).toHaveLength(2);
+      expect(getByText("Kept account", { selector: ".account-name" })).toBeInTheDocument();
+      expect(getByText("Kept account", { selector: ".account-type-name" })).toBeInTheDocument();
       horizonSubmit("statements");
       expect(await waitFor(() => getByText("The documents section could not be read. The private vault is still open."))).toBeInTheDocument();
     } finally {

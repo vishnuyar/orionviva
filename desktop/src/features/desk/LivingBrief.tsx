@@ -1,10 +1,11 @@
 import { Figure } from "../../components/Figure";
 import { groupAccounts } from "../../components/accountGroups";
 import { netWorthEvidenceFigure, showCompactProof } from "../../surface/evidence";
-import type { AccountView, ActivityData, EvidenceLink, FeatureResult, OverviewData, ReviewData } from "../../surface/types";
+import type { AccountLedgerData, AccountView, ActivityData, EvidenceLink, FeatureResult, OverviewData, ReviewData } from "../../surface/types";
 import { EvidenceBadge } from "../../components/EvidenceBadge";
 import { accountHue, hueClass } from "../../components/accountHue";
 import { BriefAccounts } from "./BriefAccounts";
+import { CoverageGrid } from "./CoverageGrid";
 
 const ATTENTION_LIMIT = 4;
 
@@ -16,16 +17,18 @@ function missingDisplay(account: AccountView) {
   return !account.display.trim();
 }
 
-export function LivingBrief({ result, reviewResult, activityResult, selectedAccount, showVerificationDetails, onOpenFigure, onOpenEvidence, onInspectAccount, onNavigate }: {
+export function LivingBrief({ result, reviewResult, activityResult, selectedAccount, showVerificationDetails, coverageByAccount, onOpenFigure, onOpenEvidence, onInspectAccount, onNavigate, onAttach }: {
   result: FeatureResult<OverviewData>;
   reviewResult: FeatureResult<ReviewData>;
   activityResult: FeatureResult<ActivityData>;
   selectedAccount: string;
   showVerificationDetails: boolean;
+  coverageByAccount: Readonly<Record<string, AccountLedgerData["coverage"] | null>>;
   onOpenFigure: (figureId: string) => void;
   onOpenEvidence: (link: EvidenceLink) => void;
   onInspectAccount: (accountId: string) => void;
   onNavigate: (destination: "review" | "documents" | "activity" | "accounts") => void;
+  onAttach: () => void;
 }) {
   if (result.state !== "ready" && result.state !== "partial" && result.state !== "needs_input") return null;
   const data = result.data;
@@ -62,17 +65,23 @@ export function LivingBrief({ result, reviewResult, activityResult, selectedAcco
           : <div className="picture-empty"><p className="picture-standing">{data.picture.coverage}</p></div>}
       </div> : null}
     </div>
+    <BriefAccounts accounts={data.accounts} selectedAccount={selectedAccount} onOpenFigure={onOpenFigure} onOpenEvidence={onOpenEvidence} onInspectAccount={onInspectAccount} onNavigate={onNavigate} />
+    <CoverageGrid accounts={data.accounts} coverageByAccount={coverageByAccount} readOn={data.picture.readOn} onAttach={onAttach} />
     {groups.length ? <div className="account-type-strip" aria-label="Balances by account type">{groups.map((group) => {
       const missing = group.items.some(({ account }) => !account.display.trim() || account.grade === "unavailable");
-      const hue = missing ? "missing" : accountHue(group.items[0]?.account.kind ?? "", "present", "corroborated");
+      const hue = missing ? "missing" : accountHue(group.items[0]?.account.kind ?? "", group.items[0]?.account.display ?? "", group.items[0]?.account.grade ?? "");
       const older = group.items.filter(({ account }) => account.asOf.trim() && data.picture.readOn.trim() && account.asOf !== data.picture.readOn);
       return <div className="account-type-group" key={group.label}>
         <p className={`account-type-label ${hueClass(hue)}`}>{group.label}</p>
-        {missing ? <p className={`account-type-figure ${hueClass("missing")}`}>Balance unavailable</p> : null}
+        {group.items.map(({ account }) => <div className="account-type-row" key={account.id}>
+          <span className="account-type-name">{accountName(account)}</span>
+          {account.display.trim()
+            ? <span className="account-type-figure">{account.display}</span>
+            : <span className={`account-type-figure ${hueClass("missing")}`}>Balance unavailable</span>}
+        </div>)}
         {older.length ? <p className="picture-status">Some balances in this group are as of an earlier date.</p> : null}
       </div>;
     })}</div> : null}
-    <BriefAccounts accounts={data.accounts} selectedAccount={selectedAccount} onOpenFigure={onOpenFigure} onOpenEvidence={onOpenEvidence} onInspectAccount={onInspectAccount} onNavigate={onNavigate} />
     {attention.length ? <div className="brief-attention">
       <h2>Needs attention</h2>
       <ul className="brief-attention-list">{attention.slice(0, ATTENTION_LIMIT).map((item) => <li className="brief-attention-item" key={item.key}>
