@@ -9,6 +9,9 @@ describe("Stage 1 Desk", () => {
     const view = await openSample();
     expect(view.container.querySelector(".desk-shell")).not.toBeNull();
     expect(view.getByText("USD 17,486.45", { selector: ".hero-amount" })).toBeInTheDocument();
+    expect(view.getByText("USD 3,081.45", { selector: ".account-amount" })).toBeInTheDocument();
+    expect(view.container.querySelector(".spatial-weight")).not.toBeNull();
+    expect(view.container.querySelector(".coverage-grid")).not.toBeNull();
     expect(view.getByLabelText("Ask about this vault")).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Attach a statement" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Voice intake is unavailable in this runtime" })).toHaveAttribute("aria-disabled", "true");
