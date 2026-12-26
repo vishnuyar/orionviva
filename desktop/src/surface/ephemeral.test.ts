@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import { accountEvidence, answerEvidence, coverageEvidence, groupEvidence, netWorthEvidence } from "./ephemeral";
+import type { AccountView, FeatureResult, FigureView, OverviewData } from "./types";
+
+const proof = { emphasis: "routine" as const, reasons: [], qualifications: [] };
+
+function figure(overrides: Partial<FigureView> = {}): FigureView {
+  return {
+    id: "USD", display: "USD 10.00", exactValue: "10.00", currency: "USD", measure: "net_worth",
+    grade: "corroborated", gradeLabel: "corroborated", gradeDescription: "Stood behind.",
+    proofPresentation: proof, asOf: "2026-06-30", coverage: ["This total covers USD."], caveats: [], evidenceLinks: [],
+    ...overrides,
+  };
+}
+
+function account(overrides: Partial<AccountView> = {}): AccountView {
+  return {
+    id: "acct:cash", name: "Cash account", maskedNumber: "", kind: "depository", measure: "balance",
+    exactValue: "4.00", currency: "USD", display: "USD 4.00", grade: "corroborated", gradeLabel: "corroborated",
+    gradeDescription: "Stood behind.", proofPresentation: proof, note: null, asOf: "2026-06-30", coverage: null,
+    provenance: null, evidenceLinks: [], state: "ready",
+    ...overrides,
+  };
+}
+
+const overview: OverviewData = {
+  picture: { coverage: "", readOn: "2026-06-30", figures: [figure()], withheld: [], unplaced: [] },
+  accounts: [account(), account({ id: "acct:blank", name: "Blank", display: "", grade: "unavailable", asOf: "" })],
+};
+
+describe("ephemeral evidence", () => {
+  it("shows the live net-worth display and keeps a missing account balance unreported", () => {
+    const evidence = netWorthEvidence(overview, "net-worth:USD");
+    expect(evidence.figure).toBe("USD 10.00");
+    expect(evidence.asOf).toBe("2026-06-30");
+    expect(evidence.accounts.map((row) => row.value)).toEqual(["USD 4.00", "Balance unavailable"]);
+    expect(evidence.accounts[1]?.missing).toBe(true);
+    expect(JSON.stringify(evidence)).not.toMatch(/USD 0/);
+  });
+
+  it("keeps a blank group member missing rather than writing a zero", () => {
+    const evidence = groupEvidence(overview, "Cash", overview.accounts);
+    expect(evidence.accounts[1]?.value).toBe("Balance unavailable");
+    expect(evidence.notes).toContain("A missing balance in this group stays unreported.");
+  });
+
+  it("reads account entries from the matching ledger and ignores a reply for another account", () => {
+    const ledger: FeatureResult<import("./types").AccountLedgerData> = {
+      state: "ready",
+      data: {
+        scope: { kind: "account", accountId: "acct:other" },
+        revision: "r",
+        account: { id: "acct:other", name: "Other", maskedNumber: "", type: "depository", currency: "USD", balance: { state: "absent", reason: "no_authoritative_balance_observation" } },
+        coverage: { state: "continuous", runs: [], gaps: [] },
+        reconciliation: { balance: "not_established", overlap: { state: "none_observed", deduplication: { state: "none", policy: "exact_economic_posting_in_overlapping_statements_only", collapsed: [], unresolved: [] }, groups: [] }, runningBalance: { state: "absent", reason: "not_authoritatively_available" } },
+        sources: [],
+        groups: [{ month: "2026-06", label: "June 2026", movements: [] }],
+        page: { limit: 50, returned: 0, remaining: 0, nextCursor: null },
+      },
+    };
+    const evidence = accountEvidence(overview, "acct:cash", ledger, { state: "absent", reason: "not_read" });
+    expect(evidence.figure).toBe("USD 4.00");
+    expect(evidence.notes).toContain("No statement entries were in this read.");
+  });
+
+  it("keeps an uncovered month explicit and does not invent entries", () => {
+    const evidence = coverageEvidence(overview, "acct:cash", "2026-05", null, { state: "absent", reason: "not_read" });
+    expect(evidence.title).toContain("May");
+    expect(evidence.notes).toContain("This month is not covered by a statement in the current ledger read.");
+    expect(evidence.entries).toEqual([]);
+  });
+
+  it("shows a grounded answer and leaves a missing cited figure unreported", () => {
+    const evidence = answerEvidence("What moved?", {
+      state: "settled", question: "What moved?", authoritative: true,
+      result: { state: "settled", outcome: { kind: "completed", message: "Done.", reason: "" } },
+      turn: {
+        question: "What moved?", text: "Cash moved.", answered: true, status: "answered", outcomeTag: "", refusal: "",
+        grade: "corroborated", gradeSentence: "Stood behind.",
+        figures: [{ id: "f1", evidenceId: "e1", written: "", grade: "unavailable", what: "The movement", recordIds: [], evidenceLinks: [] }],
+        options: [], missing: [], spoken: { maySpeak: false, withheld: "", parts: [], text: "", gradeSentence: "", citationSentence: "", localOnly: "" },
+      },
+    }, { state: "absent", reason: "not_read" }, { state: "ready", data: overview });
+    expect(evidence.figure).toBe("Cash moved.");
+    expect(evidence.accounts[0]?.value).toBe("Figure unavailable");
+    expect(evidence.placement).toBe("horizon");
+  });
+});

@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample , horizonSubmit } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit, openAccountsEvidence } from "./App.testSupport";
 import { restoreAccountIndexFocus } from "./App";
 import type { BridgeRequest } from "../bridge/contracts";
 
@@ -313,6 +313,9 @@ describe("shell", () => {
     await user.keyboard("{Enter}");
 
     await waitFor(() => expect(getByRole("heading", { name: "Rainy Day Savings" })).toBeInTheDocument());
+    expect(document.querySelector(".ephemeral-surface")).not.toBeNull();
+    await user.click(getByRole("button", { name: "Accounts" }));
+    await waitFor(() => expect(getByRole("heading", { name: "Rainy Day Savings" })).toBeInTheDocument());
     expect(getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
     expect(getByRole("button", { name: "Back to Overview" })).toBeInTheDocument();
     await user.click(getByRole("button", { name: "Back to Overview" }));
@@ -542,8 +545,8 @@ describe("shell", () => {
     const user = userEvent.setup();
     const view = await openSample();
     if (overlay === "Evidence") {
-      await user.click(view.getByRole("button", { description: "View the evidence for net worth in USD." }));
-      expect(view.getByRole("dialog", { name: "Net worth in USD" })).toBeInTheDocument();
+      await openAccountsEvidence(view);
+      expect(view.getByRole("dialog")).toBeInTheDocument();
       await user.click(view.getByRole("button", { name: "Close evidence" }));
     } else {
       horizonSubmit("ask");
@@ -564,7 +567,9 @@ describe("shell", () => {
     try {
       const view = await openSample();
       if (overlay === "Evidence") {
-        const opener = view.getByRole("button", { description: "View the evidence for net worth in USD." });
+        horizonSubmit("accounts");
+        await waitFor(() => expect(view.getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+        const opener = view.getAllByRole("button", { description: /View evidence for/ })[0];
         opener.focus();
         fireEvent.click(opener);
         fireEvent.click(view.getByRole("button", { name: "Close evidence" }));

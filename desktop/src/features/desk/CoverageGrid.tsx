@@ -6,11 +6,12 @@ function accountName(account: AccountView) {
   return account.name.trim() ? account.name : "Unnamed account";
 }
 
-export function CoverageGrid({ accounts, coverageByAccount, readOn, onAttach }: {
+export function CoverageGrid({ accounts, coverageByAccount, readOn, onAttach, onOpenCovered }: {
   accounts: readonly AccountView[];
   coverageByAccount: Readonly<Record<string, AccountLedgerData["coverage"] | null>>;
   readOn: string;
   onAttach: () => void;
+  onOpenCovered: (accountId: string, month: string) => void;
 }) {
   const months = recentMonthKeys(readOn);
   if (!accounts.length || !months.length) return null;
@@ -27,7 +28,7 @@ export function CoverageGrid({ accounts, coverageByAccount, readOn, onAttach }: 
         {months.map((month) => {
           const state = coverageCellState(month, coverage);
           if (state === "covered") {
-            return <span className={`coverage-cell coverage-cell-covered ${tintClass(hue)}`} role="gridcell" key={month} title={`${accountName(account)} · ${monthLabel(month)}`} />;
+            return <button type="button" className={`coverage-cell coverage-cell-covered ${tintClass(hue)}`} role="gridcell" key={month} aria-label={`${accountName(account)} · ${monthLabel(month)}`} onClick={() => onOpenCovered(account.id, month)} />;
           }
           return <button type="button" className="coverage-cell coverage-cell-fog" role="gridcell" key={month} aria-label={`Add a statement for ${accountName(account)} in ${monthLabel(month)}`} onClick={onAttach} />;
         })}

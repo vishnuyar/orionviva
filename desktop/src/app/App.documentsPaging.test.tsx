@@ -30,7 +30,9 @@ async function opened() {
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
   await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
   await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
-  fireEvent.click(view.getByRole("button", { description: "View the evidence for net worth in USD." }));
+  horizonSubmit("accounts");
+  await waitFor(() => expect(view.getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+  fireEvent.click(view.getAllByRole("button", { description: /View evidence for/ })[0]);
   await waitFor(() => expect(view.getAllByRole("button", { name: /^Find / }).length).toBeGreaterThan(0));
   return { ...view, restore, requests, release: () => release?.(), selected: () => selected };
 }
@@ -40,7 +42,7 @@ describe("off-page source through actual App evidence caller", () => {
     const view = await opened();
     fireEvent.click(view.getAllByRole("button", { name: /^Find / })[0]);
     await waitFor(() => expect(view.getByRole("button", { name: "Finding source…" })).toHaveAttribute("aria-disabled", "true"));
-    expect(view.getByRole("dialog", { name: "Net worth in USD" })).toBeInTheDocument();
+    expect(view.getByRole("dialog")).toBeInTheDocument();
     expect(view.requests.filter((request) => request.operation === "viva.documents.preview.read")).toHaveLength(0);
     const expected = all.find((row) => row.id === view.selected())!;
     await act(async () => { view.release(); });

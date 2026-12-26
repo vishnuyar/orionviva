@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coverageCellState, displayMagnitude, layoutSpatialTiles, recentMonthKeys, spatialWeights } from "./spatial";
+import { coverageCellState, dateInMonth, displayMagnitude, layoutSpatialTiles, recentMonthKeys, spatialWeights } from "./spatial";
 
 describe("spatial vault geometry", () => {
   it("reads magnitude from the supplied display and leaves a blank display missing", () => {
@@ -41,5 +41,11 @@ describe("spatial vault geometry", () => {
     expect(coverageCellState("2021-06", coverage)).toBe("fog");
     expect(coverageCellState("2021-06", null)).toBe("fog");
     expect(recentMonthKeys("2021-06-30")).toEqual(["2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06"]);
+  });
+
+  it("places a dated entry in its month and leaves a blank date outside every month", () => {
+    expect(dateInMonth("2021-06-30", "2021-06")).toBe(true);
+    expect(dateInMonth("2021-05-31", "2021-06")).toBe(false);
+    expect(dateInMonth("", "2021-06")).toBe(false);
   });
 });

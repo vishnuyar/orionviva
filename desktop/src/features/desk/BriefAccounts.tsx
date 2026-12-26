@@ -10,10 +10,9 @@ function accountName(account: AccountView) {
   return account.name.trim() ? account.name : "Unnamed account";
 }
 
-export function BriefAccounts({ accounts, selectedAccount, onOpenFigure, onOpenEvidence, onInspectAccount, onNavigate }: {
+export function BriefAccounts({ accounts, selectedAccount, onOpenEvidence, onInspectAccount, onNavigate }: {
   accounts: readonly AccountView[];
   selectedAccount: string;
-  onOpenFigure: (figureId: string) => void;
   onOpenEvidence: (link: EvidenceLink) => void;
   onInspectAccount: (accountId: string) => void;
   onNavigate: (destination: "accounts") => void;
@@ -43,7 +42,7 @@ export function BriefAccounts({ accounts, selectedAccount, onOpenFigure, onOpenE
         <button data-overview-account-id={account.id} type="button" className="account-card-button" aria-pressed={pressed} onClick={() => onInspectAccount(account.id)}>
           <div className="account-copy"><div className="account-name">{accountName(account)}</div></div>
         </button>
-        <Figure figure={accountEvidenceFigure(account)} onOpenEvidence={onOpenFigure} className="account-amount" />
+        <Figure figure={accountEvidenceFigure(account)} onOpenEvidence={() => onInspectAccount(account.id)} className="account-amount" />
         {account.gradeLabel ? <span className="visually-hidden">{account.gradeLabel}</span> : null}
         <div className="spatial-weight-context">
           {account.asOf ? <p className="picture-status">As of {account.asOf}</p> : null}
