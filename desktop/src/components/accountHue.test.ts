@@ -8,6 +8,8 @@ describe("accountHue", () => {
     expect(accountHue("liability", "USD 1.00", "corroborated")).toBe("liability");
     expect(accountHue("checking", "USD 1.00", "verified")).toBe("checking");
     expect(accountHue("savings", "USD 1.00", "verified")).toBe("savings");
+    expect(accountHue("depository", "USD 1.00", "corroborated", "Fieldstone Savings")).toBe("savings");
+    expect(accountHue("depository", "USD 1.00", "corroborated", "Harborline Checking")).toBe("checking");
   });
 
   it("keeps a missing or unverified balance on the mist hue and never treats it as zero", () => {

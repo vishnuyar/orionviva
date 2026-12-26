@@ -71,7 +71,7 @@ export function LivingBrief({ result, reviewResult, activityResult, selectedAcco
     <CoverageGrid accounts={data.accounts} coverageByAccount={coverageByAccount} readOn={data.picture.readOn} onAttach={onAttach} onOpenCovered={onOpenCoverage} />
     {groups.length ? <div className="account-type-strip" aria-label="Balances by account type">{groups.map((group) => {
       const missing = group.items.some(({ account }) => !account.display.trim() || account.grade === "unavailable");
-      const hue = missing ? "missing" : accountHue(group.items[0]?.account.kind ?? "", group.items[0]?.account.display ?? "", group.items[0]?.account.grade ?? "");
+      const hue = missing ? "missing" : accountHue(group.items[0]?.account.kind ?? "", group.items[0]?.account.display ?? "", group.items[0]?.account.grade ?? "", group.items[0]?.account.name ?? "");
       const older = group.items.filter(({ account }) => account.asOf.trim() && data.picture.readOn.trim() && account.asOf !== data.picture.readOn);
       return <button type="button" className="account-type-group account-type-group-button" key={group.label} onClick={() => onOpenGroup(group.label)}>
         <p className={`account-type-label ${hueClass(hue)}`}>{group.label}</p>

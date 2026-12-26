@@ -34,7 +34,7 @@ export function BriefAccounts({ accounts, selectedAccount, onOpenEvidence, onIns
   const layout = layoutSpatialOrbs(ready.map((account) => ({ id: account.id, display: account.display, grade: account.grade, kind: account.kind })));
   const orbById = new Map(layout.orbs.map((orb) => [orb.id, orb]));
   return <>
-    {accountSelection.state === "ready" ? <div className={`coverage-account ${hueClass(accountHue(accountSelection.item.kind, accountSelection.item.display, accountSelection.item.grade))}`}>
+    {accountSelection.state === "ready" ? <div className={`coverage-account ${hueClass(accountHue(accountSelection.item.kind, accountSelection.item.display, accountSelection.item.grade, accountSelection.item.name))}`}>
       <button type="button" className="coverage-account-title" onClick={() => onNavigate("accounts")}>{accountName(accountSelection.item)}</button>
       {accountSelection.item.display.trim()
         ? <p className="coverage-account-figure">{accountSelection.item.display}</p>
@@ -46,7 +46,7 @@ export function BriefAccounts({ accounts, selectedAccount, onOpenEvidence, onIns
       if (row.state !== "ready") return null;
       const account = row.item;
       const pressed = accountSelection.state === "ready" && accountSelection.item.id === account.id;
-      const hue = accountHue(account.kind, account.display, account.grade);
+      const hue = accountHue(account.kind, account.display, account.grade, account.name);
       const orb = orbById.get(account.id);
       const outside = orb?.label === "outside";
       return <div className={`${pressed ? "account-card account-orb active" : "account-card account-orb"} ${outside ? "account-orb-outside" : "account-orb-inside"} ${orb?.missing ? "account-orb-missing" : ""} ${hueClass(hue)} ${tintClass(hue)}`} style={orb ? orbCardPlace(orb) : undefined} key={row.key}>

@@ -38,7 +38,7 @@
 .desk-shell .content-wrap {
   width: min(var(--measure-desk), 100%);
   margin: 0 auto;
-  padding: var(--space-sm) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-2xl));
+  padding: var(--space-xs) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
 }
 
 .desk-shell .page-heading h1 {
@@ -57,9 +57,9 @@
 
 .desk-shell .hero-card { padding: 0; min-height: 0; }
 
-.living-brief { display: grid; gap: var(--space-sm); }
+.living-brief { display: grid; gap: var(--space-xs); }
 .desk-shell .living-brief-kicker { display: none; }
-.desk-shell .picture-status { margin-top: var(--space-xs); }
+.desk-shell .picture-status { margin-top: var(--space-hair); }
 .living-brief-kicker {
   margin: 0;
   color: var(--muted);
@@ -76,9 +76,9 @@
 .account-type-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
-.account-type-group { display: grid; gap: var(--space-sm); min-width: 0; }
+.account-type-group { display: grid; gap: var(--space-xs); min-width: 0; }
 .account-type-label {
   margin: 0;
   font-size: var(--text-fine);
@@ -126,7 +126,7 @@
   position: relative;
   display: block;
   max-width: 100%;
-  margin: var(--space-sm) auto var(--space-md);
+  margin: var(--space-xs) auto;
   background: transparent;
 }
 .desk-shell .spatial-weight .account-card {
@@ -250,11 +250,17 @@
   transform: translateX(-50%);
   max-width: calc(100% - var(--space-lg));
 }
+.desk-shell .spatial-orbs .account-orb-outside .account-card-button {
+  width: 100%;
+}
+.desk-shell .spatial-orbs .account-orb-outside .account-orb-caption,
 .desk-shell .spatial-orbs .account-orb-outside .account-amount {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+.desk-shell .spatial-orbs .account-orb-outside .account-amount {
+  position: static;
   min-height: var(--space-xl);
 }
 .spatial-weight-context {
@@ -264,7 +270,7 @@
 .coverage-grid {
   display: grid;
   gap: var(--space-xs);
-  margin-bottom: calc(var(--space-3xl) + var(--space-3xl));
+  margin-bottom: var(--space-xs);
 }
 .coverage-grid-row {
   display: grid;
