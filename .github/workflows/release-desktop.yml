@@ -9,7 +9,7 @@ on:
         default: true
       tag:
         description: >
-          Optional tag to validate, for example v0.1.0. Required only when dry
+          Optional tag to validate, for example v0.2.0. Required only when dry
           run is off. The tag must already point at this commit; this workflow
           does not create or move tags.
         type: string

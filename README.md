@@ -55,14 +55,23 @@ See [ROADMAP.md](./ROADMAP.md).
 
 ## What works today
 
+This tree is OrionViva Desktop **0.2.0**. After a vault opens, the home screen
+is **The Desk**: one canvas, no sidebar.
+
+![The Desk with proportional account tiles, net worth, coverage, and Horizon](docs/assets/v020_desk_home_1280x800.png)
+
 On this tree, a person can:
 
 - Create an encrypted local vault and open it from the desktop app, or from a browser on the same computer while the app is running.
 - Add statements the registry can read: checking, savings, credit card, pay stub, brokerage (including retirement-statement aliases), mortgage, refinance settlement, term deposit, and property-tax receipt. An unrecognized type is parked, not guessed.
-- See a net-worth curve, linked transfers, spending, quiet findings, and a thirty-day known remainder, each carrying grade, coverage, and evidence.
-- Correct a movement's category, treatment, tags, or transfer from Activity; set a question aside; and keep a save-up plan separate from reserved funds until an exact proposal is confirmed.
-- Ask a reviewed question and get a cited answer computed from the books. Savings, loan-payoff, and cash-flow scenarios stay hypothetical.
+- See net worth, accounts, and a coverage grid on The Desk. Each account tile is sized by its balance. Account type uses a quiet hue: checking, savings, cards and loans.
+- Open a figure onto an Ephemeral Surface that lists the vault records behind it.
+- Ask from the Horizon bar, by typing or by voice. A settled answer shows **Locked vault facts**, then **Explanation**. Exact Horizon words such as `accounts`, `statements`, `review`, and `settings` open those views. `Cmd+,` opens settings. `Cmd+K` focuses Horizon. `← Back to Desk` returns.
+- Confirm imports, model sends, and vault actions on an inline Consent Card.
+- Correct a movement's category, treatment, tags, or transfer; set a question aside; and keep a save-up plan separate from reserved funds until an exact proposal is confirmed.
 - Export and restore an encrypted backup, and view a saved original locally.
+
+![A Horizon answer on The Desk: locked vault facts, then the explanation](docs/assets/v020_desk_surface_1280x800.png)
 
 Bank aggregation, a general irreversible action, external anchoring, and a signed-installer beta invitation are not part of this build. Configuring a model is optional; admitting that model for release is a separate gate from the deterministic tests.
 
@@ -74,11 +83,11 @@ same-computer browser interface served by the installed app. Keep the app
 running; vaults and the engine remain local. See the usage guide for the
 session boundaries and the implementation-status document for verification limits.
 
-- [Installation guide](./docs/installation-guide.md) — install
-  [OrionViva Desktop v0.1.0](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.0)
-  on macOS, Windows, or Linux, or build it from source.
-- [Usage guide](./docs/usage-guide.md) — create or open a vault, add statements,
-  inspect evidence, use Review and Ask Viva, and understand privacy boundaries.
+- [Installation guide](./docs/installation-guide.md) — install a published
+  desktop build on macOS, Windows, or Linux, or build this 0.2.0 tree from source.
+- [Usage guide](./docs/usage-guide.md) — create or open a vault, use The Desk,
+  add statements, inspect evidence, and understand privacy boundaries.
+- [Changelog](./CHANGELOG.md) — what 0.2.0 changes from 0.1.1.
 - [User acceptance suite](./acceptance/README.md) — repeatable, plain-language
   product tests for human or AI testers, including the private 19-document run.
 - [Desktop contributor guide](./desktop/README.md) — frontend and native-host
