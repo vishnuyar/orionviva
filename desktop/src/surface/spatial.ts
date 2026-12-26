@@ -1,12 +1,22 @@
 import type { AccountLedgerData } from "./types";
 
 export type SpatialWeightInput = { id: string; display: string; grade: string };
-export type SpatialTile = { id: string; x: number; y: number; w: number; h: number };
+export type SpatialOrbInput = SpatialWeightInput & { kind: string };
+export type SpatialOrbLabel = "inside" | "outside";
+export type SpatialOrb = { id: string; x: number; y: number; diameter: number; label: SpatialOrbLabel; missing: boolean };
+export type SpatialOrbLayout = { orbs: SpatialOrb[]; width: number; height: number };
 export type CoverageCellState = "covered" | "fog";
 
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const RECENT_MONTHS = 6;
-const FLOOR_DIVISOR = 3;
+export const ORB_MIN_DIAMETER = 48;
+export const ORB_MAX_DIAMETER = 210;
+export const ORB_INSIDE_LABEL_DIAMETER = 128;
+export const ORB_FIELD_WIDTH = 1104;
+const ORB_GAP = 16;
+export const ORB_LABEL_WIDTH = 132;
+export const ORB_LABEL_HEIGHT = 68;
+const CLUSTER_GAP = 28;
 
 function isoDay(value: string): boolean {
   return value.length === 10 && value[4] === "-" && value[7] === "-";
@@ -45,127 +55,207 @@ function presentMagnitudes(accounts: readonly SpatialWeightInput[]): number[] {
   return values;
 }
 
-function layoutFloor(accounts: readonly SpatialWeightInput[]): number {
+function largestPresent(accounts: readonly SpatialWeightInput[]): number {
   const present = presentMagnitudes(accounts);
-  if (!present.length) return 1;
-  let max = present[0];
+  let max = 0;
   for (const value of present) if (value > max) max = value;
-  const floor = max / FLOOR_DIVISOR;
-  return floor > 0 ? floor : 1;
+  return max;
 }
 
-// Area follows the live display magnitude. A missing balance keeps a floor so
-// the account stays on the field; the floor is not shown as a figure.
-export function spatialWeight(account: SpatialWeightInput, floor: number): number {
-  if (!account.display.trim() || account.grade === "unavailable") return floor;
-  const magnitude = displayMagnitude(account.display);
-  if (magnitude === null) return floor;
-  return magnitude > floor ? magnitude : floor;
+export function accountBalanceMissing(account: SpatialWeightInput): boolean {
+  return !account.display.trim() || account.grade === "unavailable" || displayMagnitude(account.display) === null;
 }
 
-export function spatialWeights(accounts: readonly SpatialWeightInput[]): { id: string; weight: number }[] {
-  const floor = layoutFloor(accounts);
-  return accounts.map((account) => ({ id: account.id, weight: spatialWeight(account, floor) }));
+// Area follows abs(balance): radius tracks the square root of the magnitude.
+// Missing balances keep the minimum clickable size and are never treated as zero.
+export function orbDiameter(account: SpatialWeightInput, maxMagnitude: number): number {
+  if (accountBalanceMissing(account) || maxMagnitude <= 0) return ORB_MIN_DIAMETER;
+  const magnitude = displayMagnitude(account.display) ?? 0;
+  const scaled = ORB_MAX_DIAMETER * Math.sqrt(magnitude / maxMagnitude);
+  if (scaled < ORB_MIN_DIAMETER) return ORB_MIN_DIAMETER;
+  if (scaled > ORB_MAX_DIAMETER) return ORB_MAX_DIAMETER;
+  return scaled;
 }
 
-function worstRatio(row: readonly number[], side: number, sum: number): number {
-  if (!row.length || side <= 0 || sum <= 0) return Number.POSITIVE_INFINITY;
-  let max = row[0];
-  let min = row[0];
-  for (const value of row) {
-    if (value > max) max = value;
-    if (value < min) min = value;
+export function orbLabelPlacement(diameter: number): SpatialOrbLabel {
+  return diameter >= ORB_INSIDE_LABEL_DIAMETER ? "inside" : "outside";
+}
+
+function orbCluster(kind: string): "cash" | "liability" {
+  return kind.trim().toLowerCase() === "liability" ? "liability" : "cash";
+}
+
+type PackedOrb = { id: string; x: number; y: number; diameter: number; pack: number; label: SpatialOrbLabel; missing: boolean };
+
+function packRadius(diameter: number, label: SpatialOrbLabel): number {
+  const extra = label === "outside" ? ORB_LABEL_HEIGHT / 2 : 0;
+  return diameter / 2 + extra;
+}
+
+function hits(placed: readonly PackedOrb[], x: number, y: number, pack: number): boolean {
+  for (const other of placed) {
+    const dx = x - other.x;
+    const dy = y - other.y;
+    const need = other.pack + pack + ORB_GAP;
+    if (dx * dx + dy * dy < need * need - 0.01) return true;
   }
-  const side2 = side * side;
-  const sum2 = sum * sum;
-  return Math.max((side2 * max) / sum2, sum2 / (side2 * min));
+  return false;
 }
 
-function placeRow(row: readonly { id: string; weight: number }[], x: number, y: number, w: number, h: number, tiles: SpatialTile[]): { x: number; y: number; w: number; h: number } {
-  let sum = 0;
-  for (const item of row) sum += item.weight;
-  if (sum <= 0) return { x, y, w, h };
-  if (w >= h) {
-    const rowHeight = (sum / (w * h)) * h;
-    let cursor = x;
-    for (const item of row) {
-      const tileWidth = (item.weight / sum) * w;
-      tiles.push({ id: item.id, x: cursor, y, w: tileWidth, h: rowHeight });
-      cursor += tileWidth;
+function tangentPair(left: PackedOrb, right: PackedOrb, pack: number): { x: number; y: number }[] {
+  const r1 = left.pack + pack + ORB_GAP;
+  const r2 = right.pack + pack + ORB_GAP;
+  const dx = right.x - left.x;
+  const dy = right.y - left.y;
+  const distance = Math.sqrt(dx * dx + dy * dy);
+  if (distance <= 0 || distance > r1 + r2 || distance < Math.abs(r1 - r2)) return [];
+  const along = (r1 * r1 - r2 * r2 + distance * distance) / (2 * distance);
+  const heightSq = r1 * r1 - along * along;
+  if (heightSq < 0) return [];
+  const height = Math.sqrt(heightSq);
+  const mx = left.x + (along * dx) / distance;
+  const my = left.y + (along * dy) / distance;
+  const rx = (-dy * height) / distance;
+  const ry = (dx * height) / distance;
+  return [{ x: mx + rx, y: my + ry }, { x: mx - rx, y: my - ry }];
+}
+
+function candidateScore(x: number, y: number): number {
+  return x * x + y * y + y * 0.15;
+}
+
+function placeNext(placed: PackedOrb[], orb: PackedOrb): void {
+  if (!placed.length) {
+    orb.x = 0;
+    orb.y = 0;
+    placed.push(orb);
+    return;
+  }
+  if (placed.length === 1) {
+    orb.x = placed[0].pack + orb.pack + ORB_GAP;
+    orb.y = 0;
+    placed.push(orb);
+    return;
+  }
+  let best: { x: number; y: number; score: number } | null = null;
+  for (let i = 0; i < placed.length; i += 1) {
+    for (let j = i + 1; j < placed.length; j += 1) {
+      for (const point of tangentPair(placed[i], placed[j], orb.pack)) {
+        if (hits(placed, point.x, point.y, orb.pack)) continue;
+        const score = candidateScore(point.x, point.y);
+        if (!best || score < best.score - 0.001 || (Math.abs(score - best.score) <= 0.001 && (point.y < best.y || (point.y === best.y && point.x < best.x)))) {
+          best = { x: point.x, y: point.y, score };
+        }
+      }
     }
-    return { x, y: y + rowHeight, w, h: h - rowHeight };
   }
-  const rowWidth = (sum / (w * h)) * w;
-  let cursor = y;
-  for (const item of row) {
-    const tileHeight = (item.weight / sum) * h;
-    tiles.push({ id: item.id, x, y: cursor, w: rowWidth, h: tileHeight });
-    cursor += tileHeight;
+  if (!best) {
+    const last = placed[placed.length - 1];
+    best = { x: last.x + last.pack + orb.pack + ORB_GAP, y: last.y, score: 0 };
   }
-  return { x: x + rowWidth, y, w: w - rowWidth, h };
+  orb.x = best.x;
+  orb.y = best.y;
+  placed.push(orb);
 }
 
-function bandedTiles(ranked: readonly { id: string; weight: number }[]): SpatialTile[] {
-  const max = ranked[0].weight;
-  const large = ranked.filter((item) => item.weight > max * 0.4);
-  const small = ranked.filter((item) => item.weight <= max * 0.4);
-  if (!small.length || !large.length) return [];
-  let largeTotal = 0;
-  for (const item of large) largeTotal += item.weight;
-  let smallTotal = 0;
-  for (const item of small) smallTotal += item.weight;
-  const top = 72;
-  const tiles: SpatialTile[] = [];
-  let cursor = 0;
-  for (const item of large) {
-    const width = (item.weight / largeTotal) * 100;
-    tiles.push({ id: item.id, x: cursor, y: 0, w: width, h: top });
-    cursor += width;
+function boundsOf(placed: readonly PackedOrb[]): { minX: number; minY: number; maxX: number; maxY: number } {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const orb of placed) {
+    const half = orb.diameter / 2;
+    const labelHalf = orb.label === "outside" ? Math.max(half, ORB_LABEL_WIDTH / 2) : half;
+    const left = orb.x - labelHalf;
+    const right = orb.x + labelHalf;
+    const top = orb.y - half;
+    const bottom = orb.y + half + (orb.label === "outside" ? ORB_LABEL_HEIGHT : 0);
+    if (left < minX) minX = left;
+    if (top < minY) minY = top;
+    if (right > maxX) maxX = right;
+    if (bottom > maxY) maxY = bottom;
   }
-  cursor = 0;
-  for (const item of small) {
-    const width = (item.weight / smallTotal) * 100;
-    tiles.push({ id: item.id, x: cursor, y: top, w: width, h: 28 });
-    cursor += width;
-  }
-  return tiles;
+  return { minX, minY, maxX, maxY };
 }
 
-// Squarified treemap in a 0–100 field. Tile area tracks the supplied weight.
-// When one balance would collapse to a thin strip, the smaller accounts take a
-// readable lower band instead.
-export function layoutSpatialTiles(items: readonly { id: string; weight: number }[]): SpatialTile[] {
-  const ranked = [...items].filter((item) => item.weight > 0).sort((left, right) => right.weight - left.weight);
-  if (!ranked.length) return [];
-  if (ranked.length > 1 && ranked[ranked.length - 1].weight <= ranked[0].weight * 0.4) {
-    const banded = bandedTiles(ranked);
-    if (banded.length) return banded;
-  }
-  let total = 0;
-  for (const item of ranked) total += item.weight;
-  const scaled = ranked.map((item) => ({ id: item.id, weight: (item.weight / total) * 10000 }));
-  const tiles: SpatialTile[] = [];
-  let box = { x: 0, y: 0, w: 100, h: 100 };
-  let row: { id: string; weight: number }[] = [];
-  let index = 0;
-  while (index < scaled.length) {
-    const next = scaled[index];
-    const side = Math.min(box.w, box.h);
-    const currentWeights = row.map((item) => item.weight);
-    let currentSum = 0;
-    for (const value of currentWeights) currentSum += value;
-    const candidate = [...currentWeights, next.weight];
-    const candidateSum = currentSum + next.weight;
-    if (!row.length || worstRatio(candidate, side, candidateSum) <= worstRatio(currentWeights, side, currentSum)) {
-      row.push(next);
-      index += 1;
-      continue;
+function packCluster(items: readonly PackedOrb[]): PackedOrb[] {
+  const ranked = [...items].sort((left, right) => right.diameter - left.diameter || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
+  const placed: PackedOrb[] = [];
+  for (const item of ranked) placeNext(placed, { ...item });
+  if (!placed.length) return [];
+  const box = boundsOf(placed);
+  return placed.map((orb) => ({ ...orb, x: orb.x - box.minX, y: orb.y - box.minY }));
+}
+
+function shiftCluster(placed: readonly PackedOrb[], dx: number, dy: number): PackedOrb[] {
+  return placed.map((orb) => ({ ...orb, x: orb.x + dx, y: orb.y + dy }));
+}
+
+function wrapCluster(items: readonly PackedOrb[], fieldWidth: number): PackedOrb[] {
+  const ranked = [...items].sort((left, right) => right.diameter - left.diameter || (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
+  const placed: PackedOrb[] = [];
+  let cursorX = 0;
+  let cursorY = 0;
+  let rowHeight = 0;
+  for (const item of ranked) {
+    const width = item.label === "outside" ? Math.max(item.diameter, ORB_LABEL_WIDTH) : item.diameter;
+    const height = item.diameter + (item.label === "outside" ? ORB_LABEL_HEIGHT : 0);
+    if (cursorX > 0 && cursorX + width > fieldWidth) {
+      cursorX = 0;
+      cursorY += rowHeight + ORB_GAP;
+      rowHeight = 0;
     }
-    box = placeRow(row, box.x, box.y, box.w, box.h, tiles);
-    row = [];
+    placed.push({ ...item, x: cursorX + width / 2, y: cursorY + item.diameter / 2 });
+    cursorX += width + ORB_GAP;
+    if (height > rowHeight) rowHeight = height;
   }
-  if (row.length) placeRow(row, box.x, box.y, box.w, box.h, tiles);
-  return tiles;
+  return placed;
+}
+
+function layoutCluster(items: readonly PackedOrb[], fieldWidth: number): PackedOrb[] {
+  const packed = packCluster(items);
+  if (!packed.length) return [];
+  const box = boundsOf(packed);
+  if (box.maxX - box.minX <= fieldWidth) return packed;
+  return wrapCluster(items, fieldWidth);
+}
+
+// Deterministic circle packing. Cash sits left of cards and liabilities.
+export function layoutSpatialOrbs(accounts: readonly SpatialOrbInput[], fieldWidth = ORB_FIELD_WIDTH): SpatialOrbLayout {
+  const maxMagnitude = largestPresent(accounts);
+  const prepared: PackedOrb[] = accounts.map((account) => {
+    const diameter = orbDiameter(account, maxMagnitude);
+    const label = orbLabelPlacement(diameter);
+    return { id: account.id, x: 0, y: 0, diameter, pack: packRadius(diameter, label), label, missing: accountBalanceMissing(account) };
+  });
+  const kindById = new Map(accounts.map((account) => [account.id, account.kind]));
+  const cash = layoutCluster(prepared.filter((orb) => orbCluster(kindById.get(orb.id) ?? "") === "cash"), fieldWidth);
+  const liability = layoutCluster(prepared.filter((orb) => orbCluster(kindById.get(orb.id) ?? "") === "liability"), fieldWidth);
+  const placed: PackedOrb[] = [];
+  if (cash.length) placed.push(...cash);
+  if (liability.length) {
+    if (!cash.length) placed.push(...liability);
+    else {
+      const cashBox = boundsOf(cash);
+      const liabilityBox = boundsOf(liability);
+      const sideBySide = cashBox.maxX + CLUSTER_GAP + (liabilityBox.maxX - liabilityBox.minX) <= fieldWidth;
+      if (sideBySide) placed.push(...shiftCluster(liability, cashBox.maxX + CLUSTER_GAP - liabilityBox.minX, 0));
+      else placed.push(...shiftCluster(liability, 0, cashBox.maxY + CLUSTER_GAP - liabilityBox.minY));
+    }
+  }
+  if (!placed.length) return { orbs: [], width: 0, height: 0 };
+  const box = boundsOf(placed);
+  const width = Math.max(box.maxX - box.minX, 1);
+  const height = Math.max(box.maxY - box.minY, 1);
+  const orbs = placed.map((orb) => ({
+    id: orb.id,
+    x: orb.x - orb.diameter / 2 - box.minX,
+    y: orb.y - orb.diameter / 2 - box.minY,
+    diameter: orb.diameter,
+    label: orb.label,
+    missing: orb.missing,
+  }));
+  return { orbs, width, height };
 }
 
 function monthEnd(month: string): string | null {
