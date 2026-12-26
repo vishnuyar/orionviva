@@ -20,7 +20,8 @@ _OPERATIONS = frozenset({
 _STATES = frozenset({"started", "completed", "failed"})
 _SURFACES = frozenset({
     "overview", "spending", "documents", "conversation", "review", "jobs",
-    "trust", "activity", "account_ledger", "overview_accounts", "plans", "none",
+    "trust", "activity", "account_ledger", "overview_accounts", "plans",
+    "accounting", "financial_body", "none",
 })
 
 

@@ -163,6 +163,15 @@ CAPABILITIES: tuple[CapabilitySpec, ...] = (
         (TrustEffect.READS_DATA,),
     ),
     _surface(
+        "overview.financial_body",
+        "viva.surface.financial_body",
+        CapabilityDestination.OVERVIEW,
+        "when a vault is open",
+        "FinancialBody.v1",
+        (),
+        (TrustEffect.READS_DATA,),
+    ),
+    _surface(
         "overview.spending",
         "viva.surface.spending",
         CapabilityDestination.OVERVIEW,

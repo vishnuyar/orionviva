@@ -132,6 +132,16 @@
       "state": "refused"
     },
     {
+      "capability_id": "overview.financial_body",
+      "contract": "FinancialBody.v1",
+      "id": "overview.financial_body.ready",
+      "payload": {
+        "capability_id": "overview.financial_body",
+        "contract": "FinancialBody.v1"
+      },
+      "state": "ready"
+    },
+    {
       "capability_id": "overview.obligations",
       "contract": "ObligationsAndFindings.v1",
       "id": "overview.obligations.ready",
@@ -1851,6 +1861,24 @@
       "id": "overview.current_period",
       "maturity": "stable",
       "owner": "viva.surface.current_period",
+      "reason": null,
+      "trust_effect": [
+        "reads_data"
+      ]
+    },
+    {
+      "actions": [],
+      "availability": "when a vault is open",
+      "contract": "FinancialBody.v1",
+      "destination": "overview",
+      "disposition": "surface",
+      "entrypoint": null,
+      "fixture_ids": [
+        "overview.financial_body.ready"
+      ],
+      "id": "overview.financial_body",
+      "maturity": "stable",
+      "owner": "viva.surface.financial_body",
       "reason": null,
       "trust_effect": [
         "reads_data"

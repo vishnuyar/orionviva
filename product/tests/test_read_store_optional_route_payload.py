@@ -19,6 +19,7 @@ from viva.ledger.events import (account_alias_confirmed, account_identity_observ
                                 transfer_suggested, ruling_recorded)
 from viva.questions import ACTIONABLE_QUESTION_WINDOW, open_questions
 from viva.surface.accounting import accounting
+from viva.surface.financial_body import financial_body
 from viva.surface.account_ledger import account_ledger
 from viva.surface.activity import activity
 from viva.surface.conversation import timeline
@@ -110,6 +111,7 @@ def _oracle(vault, provider, revision):
     return {
         ("overview", "current"): current_overview,
         ("accounting", "current"): accounting(projection, "en-US", READ_ON),
+        ("financial_body", "current"): financial_body(projection, READ_ON),
         ("overview", "historical"): overview(historical, "en-US", READ_ON),
         ("overview_accounts", "current"): {
             "state": "ready", "freshness": "current",
@@ -142,6 +144,8 @@ def _parameters(route, variant):
         return {"read_on": READ_ON, **({"as_of": HISTORY}
                                      if variant == "historical" else {})}
     if route == "accounting":
+        return {"read_on": READ_ON}
+    if route == "financial_body":
         return {"read_on": READ_ON}
     if route == "overview_accounts":
         return {"read_on": READ_ON}
