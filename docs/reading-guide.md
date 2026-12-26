@@ -93,6 +93,7 @@ Read in this order if arriving fresh. Each entry: what it is, and when you would
 - [prepared-sample.md](prepared-sample.md) — the implemented synthetic snapshot build and restore contract, source closure, compatibility pin and remaining artifact and installed-host evidence.
 - [decisions/ADR-016-local-browser-interface.md](decisions/ADR-016-local-browser-interface.md) — optional same-computer browser access, retained native host, session ownership and browser-first acceptance.
 - [usage-guide.md](usage-guide.md) — the end-user path through vaults, The Desk, statements, evidence, Review, Horizon, Trust, recovery, and accessibility.
+- [design/financial-body.md](design/financial-body.md) — locked Desk architecture after 0.2.0: nested ownership, presence states, typed connections, zoomable orbs, and the three-channel health grammar. Design-only; not a claim that those pieces are built.
 - [original-source-preview.md](original-source-preview.md) — local original viewing, source identity, rendering limits, platform support and remaining installed-host evidence.
 - [personal-beta-readiness.md](personal-beta-readiness.md) — the personal release promise, recovery improvements, and the evidence still required before inviting beta users.
 - [numerical-answer-receipts.md](numerical-answer-receipts.md) — typed numerical provenance, calculation-authored subjects and explicit saved-conversation continuation, with offline delivery and qualification limits.

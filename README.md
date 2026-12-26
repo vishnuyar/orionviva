@@ -58,13 +58,13 @@ See [ROADMAP.md](./ROADMAP.md).
 This tree is OrionViva Desktop **0.2.0**. After a vault opens, the home screen
 is **The Desk**: one canvas, no sidebar.
 
-![The Desk with proportional account tiles, net worth, coverage, and Horizon](docs/assets/v020_desk_home_1280x800.png)
+![The Desk with proportional account orbs, net worth, coverage, and Horizon](docs/assets/v020_desk_home_1280x800.png)
 
 On this tree, a person can:
 
 - Create an encrypted local vault and open it from the desktop app, or from a browser on the same computer while the app is running.
 - Add statements the registry can read: checking, savings, credit card, pay stub, brokerage (including retirement-statement aliases), mortgage, refinance settlement, term deposit, and property-tax receipt. An unrecognized type is parked, not guessed.
-- See net worth, accounts, and a coverage grid on The Desk. Each account tile is sized by its balance. Account type uses a quiet hue: checking, savings, cards and loans.
+- See net worth, accounts, and a coverage grid on The Desk. Each account orb is sized by its balance. Account type uses a quiet hue: checking, savings, cards and loans.
 - Open a figure onto an Ephemeral Surface that lists the vault records behind it.
 - Ask from the Horizon bar, by typing or by voice. A settled answer shows **Locked vault facts**, then **Explanation**. Exact Horizon words such as `accounts`, `statements`, `review`, and `settings` open those views. `Cmd+,` opens settings. `Cmd+K` focuses Horizon. `← Back to Desk` returns.
 - Confirm imports, model sends, and vault actions on an inline Consent Card.

@@ -52,7 +52,7 @@ calling a model. Its complete artifact and installed delivery are still under
 verification. Existing installed builds have not been replaced during this
 work. See the [prepared-sample record](prepared-sample.md).
 
-Use the sample to explore The Desk, account tiles, the coverage grid,
+Use the sample to explore The Desk, account orbs, the coverage grid,
 Horizon, Ephemeral Surfaces, Review, Plans, and settings before adding
 personal documents.
 
@@ -140,11 +140,11 @@ not appear here.
 ### The Desk
 
 The Desk is the home screen after a vault opens. It shows net worth, account
-tiles, and a coverage grid. There is no sidebar. Amounts from different
+orbs, and a coverage grid. There is no sidebar. Amounts from different
 currencies remain separate; OrionViva does not invent an exchange rate or a
 converted grand total.
 
-Account tiles scale with balance. A larger balance takes more of the field.
+Account orbs scale with balance. A larger balance takes more of the field.
 Account type uses a quiet hue. A missing balance is marked unavailable, not
 shown as zero.
 
