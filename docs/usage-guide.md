@@ -52,9 +52,9 @@ calling a model. Its complete artifact and installed delivery are still under
 verification. Existing installed builds have not been replaced during this
 work. See the [prepared-sample record](prepared-sample.md).
 
-Use the sample to explore Overview, Accounts, Transactions, Statements, Review,
-Plans, Ask Viva, evidence drawers, and Trust & settings before adding personal
-documents.
+Use the sample to explore The Desk, account orbs, the coverage grid,
+Horizon, Ephemeral Surfaces, Review, Plans, and settings before adding
+personal documents.
 
 ## Create or open a private vault
 
@@ -81,12 +81,13 @@ requires the vaultphrase again.
 
 ## Add statements
 
-A new private vault with no accounts shows a first-statement guide on Overview.
+A new private vault with no accounts shows a first-statement guide on The Desk.
 Use its settings link to review document-reading configuration, or its statement
 link to begin adding a file. Saving an original and interpreting it are separate
 steps: configuration can allow relevant document data to reach the chosen model.
 
-Use the always-available **Add statement** action or open **Statements**.
+Attach a statement from the paperclip on Horizon, or type `statements`.
+An import asks on a Consent Card before it proceeds.
 
 1. Choose one supported file.
 2. Wait for the visible capture and reading job to settle.
@@ -136,14 +137,22 @@ not appear here.
 
 ## Read the financial picture
 
-### Overview
+### The Desk
 
-Overview leads with net worth and its coverage. Review status appears when the
-queue has been loaded, followed by upcoming obligations, spending,
-current-period information, accounts, and findings. Detailed accounting reports appear
-after the summary sections. Amounts from different
+The Desk is the home screen after a vault opens. It shows net worth, account
+orbs, and a coverage grid. There is no sidebar. Amounts from different
 currencies remain separate; OrionViva does not invent an exchange rate or a
 converted grand total.
+
+Account orbs scale with balance. A larger balance takes more of the field.
+Account type uses a quiet hue. A missing balance is marked unavailable, not
+shown as zero.
+
+The coverage grid is accounts by recent months. A filled cell opens that
+month. A fogged cell is a gap: click it to attach a statement.
+
+Open a figure to see an Ephemeral Surface: the amount, the accounts or
+entries behind it, and the source documents. Close it to return to The Desk.
 
 Every material figure should be read with its:
 
@@ -155,9 +164,10 @@ Every material figure should be read with its:
 
 ### Accounts
 
-Accounts lists the instruments visible in the current read. Open an account to
-see its account-scoped ledger, statement coverage, reconciliation state, month
-groups, transaction evidence, and supported corrections.
+Type `accounts` in Horizon to list the instruments in the current read. Open
+an account to see its account-scoped ledger, statement coverage, reconciliation
+state, month groups, transaction evidence, and supported corrections.
+`← Back to Desk` returns.
 
 A liability speaks as an amount owed rather than pretending to be a negative
 deposit. A missing balance is different from a zero balance and should be shown
@@ -165,7 +175,7 @@ as unavailable.
 
 ### Transactions
 
-Transactions provides search, authored filters, evidence, and only those
+Type `transactions` in Horizon. Transactions provides search, authored filters, evidence, and only those
 corrections the backend authorizes. Depending on the movement, available
 actions can include classification, economic meaning, tags, and transfer
 confirmation or rejection.
@@ -176,7 +186,7 @@ last valid picture remains visible with a stale or reopen warning.
 
 ### Statements
 
-Statements is the document index and capture workspace. It distinguishes files
+Type `statements` in Horizon. Statements is the document index and capture workspace. It distinguishes files
 that were saved, read, resolved, contributed to the financial picture, left
 waiting, or failed. Select a row to inspect only that document's supplied
 details. Optional file metadata is under **File and source details**. Import
@@ -221,10 +231,11 @@ Evidence can establish where OrionViva obtained a claim. It does not make an
 old, incomplete, or conflicting source current, so also read the figure's date,
 grade, coverage, and qualifications.
 
-## Ask Viva
+## Ask from Horizon
 
-**Ask Viva** is separate from Review. Ask questions about the records already
-in the vault, such as:
+Horizon is the bar at the bottom of The Desk. Type a question, or use the
+microphone when voice intake is available. Horizon is separate from Review.
+Ask questions about the records already in the vault, such as:
 
 - What is my net worth in each currency?
 - Which balance is stalest?
@@ -232,28 +243,18 @@ in the vault, such as:
 - What was counted as spending during this period?
 - Which accounts or documents are excluded from this answer?
 
-Answers should cite vault evidence and refuse unsupported combinations. Ask
-Viva should not silently convert currencies, invent missing dates, or change
-financial records merely because a question was asked.
+A settled Horizon answer opens above the bar. It shows **Locked vault facts**
+first, then **Explanation**. Answers should cite vault evidence and refuse
+unsupported combinations. Horizon should not silently convert currencies,
+invent missing dates, or change financial records merely because a question
+was asked.
 
-The Ask box starts a new conversation. After an authoritative answer or refusal,
-the next question continues that conversation automatically. The context indicator
-shows which mode will be used. Choose **New conversation** to keep earlier Ask
-text out of the next request. Earlier turns remain saved in the timeline; this
-is not deletion. Closing and reopening Ask Viva preserves the selected context,
-including when an answer arrives while the drawer is closed. Opening another
-vault, or reopening the current vault, starts with a new conversation boundary
-on its next question. If readable saved Ask history is available, choose
-**Continue previous conversation** to use it for the next question. This action
-keeps your draft and focuses the question field; it submits nothing. It is
-unavailable while a question is running or when explaining an accounting entry.
-**New conversation** returns to a fresh question without deleting history.
-The ledger and cited evidence are freshly read for each answer; conversation
-text is not evidence. Question ideas fill the editable composer without sending
-anything. Expand **Plan a savings goal** for the separate save-up plan draft action.
+Exact Horizon words open existing views: `accounts`, `transactions`,
+`statements`, `review`, `plans`, `settings`. `desk` returns home.
 
-When a configured model is required, relevant question or document data may
-leave the machine. Trust & settings records the observed outbound activity.
+When a configured model is required, a Consent Card asks before relevant
+question or document data leaves the machine. You can approve, keep the
+answer local, or decline. Settings records the observed outbound activity.
 
 Numerical answers can expose a **Numerical receipt** through their figure's
 evidence control. It shows exact values, quantities, currencies, dates, subjects
@@ -266,7 +267,7 @@ receipts; unavailable receipts are not reconstructed from answer text. See
 
 ## Trust, privacy, and settings
 
-Open **Trust & settings** to inspect:
+Type `settings` in Horizon, or press `Cmd+,`, to inspect:
 
 - The running engine identity and available lifecycle information.
 - Observed outbound model activity and disclosed usage or cost.
@@ -331,9 +332,10 @@ vaultphrase again without displaying or logging the stored credential.
 ## Keyboard and accessibility
 
 Primary actions and destinations are keyboard reachable. Use Tab and Shift+Tab
-to move, Enter or Space to activate controls, and Escape to close modal drawers.
-Focus should return to the action that opened a drawer or to the relevant page
-heading after navigation.
+to move, Enter or Space to activate controls, and Escape to close an Ephemeral
+Surface or Consent Card. `Cmd+K` focuses Horizon. `Cmd+,` opens settings.
+Focus should return to the action that opened a surface or to the relevant
+page heading after navigation.
 
 If focus becomes trapped, invisible, or unable to reach a primary action, treat
 that as a product defect rather than working around it with hidden controls.

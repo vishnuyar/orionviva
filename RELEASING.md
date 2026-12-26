@@ -31,19 +31,18 @@ nothing to download.
 5. Confirm that no generated sidecar, release override, installer, signing
    certificate, key, posture file, or local vault is staged for commit.
 
-The release tag must be exactly `v<VERSION>`, for example `v0.1.0`, and must
+The release tag must be exactly `v<VERSION>`, for example `v0.2.0`, and must
 match the three metadata files. The workflow does not create or move that tag.
 
-## Cutting the first release
+## Cutting a release
 
 Do this from the reviewed commit on `main`, after the version files match the
-tag you are about to push. The current metadata is `0.1.0` until those three
-files change together.
+tag you are about to push. The current metadata is `0.2.0`.
 
 1. Optional dry run, which builds every target and writes `SHA256SUMS.txt` as a
    workflow artifact. It does not create a release or a tag. In GitHub:
    **Actions → Release Desktop → Run workflow**, branch `main`, leave **dry
-   run** checked, and set **tag** to `v0.1.0` if you want the name checked.
+   run** checked, and set **tag** to `v0.2.0` if you want the name checked.
    Read the notes artifact. If Apple and Windows secrets are unset, the notes
    say the macOS bundles are ad-hoc and the Windows installers are unsigned.
 2. To sign instead, add the secrets below to the `native-release` environment
@@ -52,8 +51,8 @@ files change together.
 3. From a checkout of that exact commit:
 
    ```sh
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.2.0
+   git push origin v0.2.0
    ```
 
 4. The tag push runs the workflow. It builds Linux x86_64 (AppImage and deb),

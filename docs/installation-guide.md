@@ -8,28 +8,33 @@ you install the application and open it the first time.
 A published build is the desktop application: the interface and the
 financial engine in one install.
 
-## Download v0.1.0
+This source tree is OrionViva Desktop 0.2.0. A published installer for that
+version exists only after a maintainer tags and publishes it. Until then,
+install the latest published release.
 
-Download [OrionViva Desktop v0.1.0](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.0).
-That page is the published release. Later versions, when they exist, are
-listed on [Releases](https://github.com/vishnuyar/orionviva/releases).
+## Download
 
-v0.1.0 contains:
+Download the latest published release from
+[Releases](https://github.com/vishnuyar/orionviva/releases). The current
+published build is
+[OrionViva Desktop v0.1.1](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.1).
 
-- macOS Apple silicon: `OrionViva_0.1.0_aarch64.dmg`, and the app bundle
-  `OrionViva_0.1.0_aarch64.app.tar.gz`.
-- macOS Intel: `OrionViva_0.1.0_x64.dmg`, and the app bundle
-  `OrionViva_0.1.0_x64.app.tar.gz`.
-- Windows 64-bit: `OrionViva_0.1.0_x64-setup.exe` and
-  `OrionViva_0.1.0_x64_en-US.msi`. There is no 32-bit build and no Windows
+v0.1.1 contains:
+
+- macOS Apple silicon: `OrionViva_0.1.1_aarch64.dmg`, and the app bundle
+  `OrionViva_0.1.1_aarch64.app.tar.gz`.
+- macOS Intel: `OrionViva_0.1.1_x64.dmg`, and the app bundle
+  `OrionViva_0.1.1_x64.app.tar.gz`.
+- Windows 64-bit: `OrionViva_0.1.1_x64-setup.exe` and
+  `OrionViva_0.1.1_x64_en-US.msi`. There is no 32-bit build and no Windows
   on ARM build.
-- Linux 64-bit x86: `OrionViva_0.1.0_amd64.deb` and
-  `OrionViva_0.1.0_amd64.AppImage`. There is no ARM Linux build.
+- Linux 64-bit x86: `OrionViva_0.1.1_amd64.deb` and
+  `OrionViva_0.1.1_amd64.AppImage`. There is no ARM Linux build.
 - `SHA256SUMS.txt`, one checksum for each of those files.
 
 OrionViva has no automatic update channel. A newer version is a new download.
 
-The v0.1.0 notes say the Apple and Windows signing secrets were not set:
+The v0.1.1 notes say the Apple and Windows signing secrets were not set:
 
 - The macOS app is ad-hoc signed with identity `-`. That is a local
   signature. It is not a Developer ID signature, and Apple has not notarized
@@ -45,10 +50,10 @@ that was uploaded. It does not mean Apple or Microsoft signed it.
 ## Check the download
 
 Download `SHA256SUMS.txt` and the installer from the
-[v0.1.0 release](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.0)
+[v0.1.1 release](https://github.com/vishnuyar/orionviva/releases/tag/v0.1.1)
 into the same folder. Each line is 64 lowercase hexadecimal digits, two
 spaces, then the file name. In the commands below, replace `YOUR-FILE` with
-the file you downloaded, for example `OrionViva_0.1.0_aarch64.dmg`.
+the file you downloaded, for example `OrionViva_0.1.1_aarch64.dmg`.
 
 On Linux, and on macOS when `sha256sum` is installed:
 
@@ -99,25 +104,25 @@ release. Leave it unopened.
 ## Install on macOS
 
 On Apple silicon, About This Mac shows an Apple M-series chip. Download
-`OrionViva_0.1.0_aarch64.dmg`. On an Intel Mac, download
-`OrionViva_0.1.0_x64.dmg`. Check the file, then open the disk image and drag
+`OrionViva_0.1.1_aarch64.dmg`. On an Intel Mac, download
+`OrionViva_0.1.1_x64.dmg`. Check the file, then open the disk image and drag
 **OrionViva** to **Applications**. Eject the disk image. Open OrionViva from
 Applications.
 
-The matching app bundle is `OrionViva_0.1.0_aarch64.app.tar.gz` on Apple
-silicon and `OrionViva_0.1.0_x64.app.tar.gz` on Intel. Prefer the `.dmg`.
+The matching app bundle is `OrionViva_0.1.1_aarch64.app.tar.gz` on Apple
+silicon and `OrionViva_0.1.1_x64.app.tar.gz` on Intel. Prefer the `.dmg`.
 To use the archive, check it against `SHA256SUMS.txt`, unpack it, and move
 `OrionViva.app` to Applications:
 
 ```sh
-tar -xzf OrionViva_0.1.0_aarch64.app.tar.gz
+tar -xzf OrionViva_0.1.1_aarch64.app.tar.gz
 ```
 
-On an Intel Mac, use `OrionViva_0.1.0_x64.app.tar.gz` in that command.
+On an Intel Mac, use `OrionViva_0.1.1_x64.app.tar.gz` in that command.
 
-### First launch of the v0.1.0 Mac build
+### First launch of the v0.1.1 Mac build
 
-The v0.1.0 notes say the Apple signing secrets were not set. The app is
+The v0.1.1 notes say the Apple signing secrets were not set. The app is
 ad-hoc signed and has not been notarized.
 
 1. In Finder, Control-click **OrionViva** in Applications and choose
@@ -144,13 +149,13 @@ Applications and open it there.
 
 ## Install on Windows
 
-Download `OrionViva_0.1.0_x64-setup.exe` or `OrionViva_0.1.0_x64_en-US.msi`.
+Download `OrionViva_0.1.1_x64-setup.exe` or `OrionViva_0.1.1_x64_en-US.msi`.
 Both are 64-bit installers for the same application. Check the file you
 chose, run it, and start OrionViva from the Start menu.
 
-### First launch of the v0.1.0 Windows installer
+### First launch of the v0.1.1 Windows installer
 
-The v0.1.0 notes say the Windows signing secrets were not set. The installer
+The v0.1.1 notes say the Windows signing secrets were not set. The installer
 has no Authenticode signature.
 
 1. Run the installer.
@@ -165,7 +170,7 @@ installer directly.
 
 ## Install on Linux
 
-Download `OrionViva_0.1.0_amd64.deb` or `OrionViva_0.1.0_amd64.AppImage`.
+Download `OrionViva_0.1.1_amd64.deb` or `OrionViva_0.1.1_amd64.AppImage`.
 Both are 64-bit x86. Check the file. Linux builds have no publisher
 signature.
 
@@ -173,7 +178,7 @@ The `.deb` is built on Ubuntu 22.04. On Debian or Ubuntu, from the download
 folder:
 
 ```sh
-sudo apt install ./OrionViva_0.1.0_amd64.deb
+sudo apt install ./OrionViva_0.1.1_amd64.deb
 ```
 
 If the package manager asks for WebKitGTK, GTK, or AppIndicator libraries,
@@ -183,8 +188,8 @@ from the application menu.
 For the AppImage:
 
 ```sh
-chmod +x ./OrionViva_0.1.0_amd64.AppImage
-./OrionViva_0.1.0_amd64.AppImage
+chmod +x ./OrionViva_0.1.1_amd64.AppImage
+./OrionViva_0.1.1_amd64.AppImage
 ```
 
 If the AppImage does not start, install FUSE and WebKitGTK 4.1 from your
@@ -209,9 +214,10 @@ The welcome screen offers four ways in.
 
 **Try sample data** prepares a six-month fictional vault on this computer:
 checking, a card, and savings. Nothing in it is yours. A frame on screen
-marks the sample until you leave it. **Open the five-year life** is a longer
-fictional vault. If OrionViva says that sample is not ready, it leaves your
-records unopened. The sample never becomes your default private vault.
+marks the sample until you leave it. On this 0.2.0 tree the sample opens
+onto The Desk. **Open the five-year life** is a longer fictional vault. If
+OrionViva says that sample is not ready, it leaves your records unopened.
+The sample never becomes your default private vault.
 
 ### Set up my vault
 
@@ -282,14 +288,14 @@ never stored as that default.
 OrionViva keeps the vault and your documents on this computer with no model.
 A document that needs a model to be read waits until you configure one.
 
-v0.1.0 supports bring-your-own-model. Open **Trust & settings**, expand
-**Model connection settings**, and enter the provider, the exact model
-name, the service address, and the key. The address can be a hosted
-service or a model server on this computer. Review the proposed change
-and confirm it. The settings already in effect stay visible beside the
-proposal.
+Bring-your-own-model is optional. On this 0.2.0 tree, type `settings` in
+Horizon or press `Cmd+,`, expand **Model connection settings**, and enter
+the provider, the exact model name, the service address, and the key.
+The address can be a hosted service or a model server on this computer.
+Review the proposed change and confirm it. The settings already in
+effect stay visible beside the proposal.
 
-v0.1.0 also answers reviewed core ledger questions with no model. Those
+Reviewed core ledger questions still answer with no model. Those
 include net worth, account balances, spending, cash flow, credit-card
 debt, the stalest balance, and which accounts or documents need
 attention. The figures come from the books and carry their sources. A
@@ -340,8 +346,8 @@ that device and leaves the vault folder in place.
   device.
 - **The folder you picked has no vault.** OrionViva creates a vault only
   when **Make a new vault in that folder** is selected.
-- **A document waits.** Open **Statements** and read its state. When you
-  want a model to read it, confirm the provider in **Trust & settings**.
+- **A document waits.** Type `statements` in Horizon and read its state.
+  When you want a model to read it, confirm the provider from `settings`.
 - **A figure looks wrong.** Open its evidence and check the date, currency,
   coverage, exclusions, and source before changing a record.
 

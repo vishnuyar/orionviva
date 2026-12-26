@@ -7,12 +7,13 @@ sample vault modes exercise the live bridge.
 
 ## What is connected
 
-The desktop can open a private vault or the persistent sample vault; read the
-overview, accounts, activity, documents, jobs, review queue, Trust record, and
-build identity; upload and rescan documents; cancel live jobs; answer or decline
-review questions; ask Viva; configure model and presentation settings through a
-confirmation step; export or restore a vault; run maintenance; and write a
-privacy-filtered diagnostic.
+The desktop can open a private vault or the persistent sample vault onto The
+Desk; read accounts, activity, documents, jobs, review, Trust, and build
+identity; attach and rescan documents; cancel live jobs; answer or decline
+review questions; ask from Horizon; configure model and presentation settings
+through a confirmation step; export or restore a vault; run maintenance; and
+write a privacy-filtered diagnostic. Other views open from Horizon commands
+and return with **← Back to Desk**.
 
 Known limitations are tracked in
 [UI implementation status](../docs/user-interface-implementation-status.md)
