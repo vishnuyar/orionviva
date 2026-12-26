@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { bodyFocusPath, bodyParentId, layoutFinancialBody, BODY_FIELD_HEIGHT, BODY_FIELD_WIDTH } from "../../surface/body-layout";
+import { bodyFocusPath, bodyOrbIsCompact, bodyParentId, layoutFinancialBody, BODY_FIELD_HEIGHT, BODY_FIELD_WIDTH } from "../../surface/body-layout";
 import type { BodyNodeView, FeatureResult, FinancialBodyData } from "../../surface/types";
 import { BodyThreads } from "./BodyThreads";
 
@@ -87,7 +87,7 @@ export function FinancialBody({ result }: { result: FeatureResult<FinancialBodyD
   const [hoverId, setHoverId] = useState("");
   if (result.state !== "ready" && result.state !== "partial" && result.state !== "needs_input") return null;
   const data = visibleBody(result.data);
-  const layout = layoutFinancialBody(data, focusId, BODY_FIELD_WIDTH, focusId ? 400 : BODY_FIELD_HEIGHT);
+  const layout = layoutFinancialBody(data, focusId, BODY_FIELD_WIDTH, focusId ? 420 : BODY_FIELD_HEIGHT);
   const byId = new Map(data.nodes.map((node) => [node.id, node]));
   const focused = focusId ? byId.get(focusId) ?? null : null;
   const path = bodyFocusPath(data, focusId);
@@ -95,7 +95,7 @@ export function FinancialBody({ result }: { result: FeatureResult<FinancialBodyD
   return <section className="financial-body" aria-label="Financial Body">
     <div className="financial-body-crumb">
       {path.length ? <button type="button" className="text-button" onClick={() => setFocusId(bodyParentId(data, focusId))}>The Body</button> : <span>The Body</span>}
-      {path.map((node) => <button type="button" className="text-button" key={node.id} onClick={() => setFocusId(node.id)}>{node.name}</button>)}
+      {path.map((node) => <span key={node.id}><span className="financial-body-crumb-sep">›</span><button type="button" className="text-button" onClick={() => setFocusId(node.id)}>{node.name}</button></span>)}
     </div>
     <div className="financial-body-stage" style={{ width: `${layout.width}px`, height: `${layout.height}px` }} onClick={() => setFocusId("")}>
       {layout.membranes.map((membrane) => <button type="button" key={membrane.id} className={`body-membrane body-membrane-${membrane.label}`} style={{ left: `${membrane.x}px`, top: `${membrane.y}px`, width: `${membrane.width}px`, height: `${membrane.height}px` }} aria-label={membraneTitle(membrane.label)} onClick={(event) => { event.stopPropagation(); setFocusId(membrane.id); }}>
@@ -105,17 +105,17 @@ export function FinancialBody({ result }: { result: FeatureResult<FinancialBodyD
       {layout.orbs.map((orb) => {
         const node = byId.get(orb.id);
         if (!node || node.kind === "entity") return null;
-        const compact = orb.diameter < 108 && !orb.nested;
+        const compact = bodyOrbIsCompact(orb.diameter) && !orb.nested;
         return <button type="button" key={node.id} className={`body-orb ${roleClass(node.role)} ${vitalityClass(node.vitality)} ${clarityClass(node)} ${orb.nested ? "body-orb-nested" : ""} ${compact ? "body-orb-compact" : ""} ${node.kind === "real_asset" ? "body-orb-home" : ""}`} style={{ left: `${orb.x - orb.diameter / 2}px`, top: `${orb.y - orb.diameter / 2}px`, width: `${orb.diameter}px`, height: `${orb.diameter}px` }} aria-label={nodeLabel(node)} onMouseEnter={() => setHoverId(node.id)} onMouseLeave={() => setHoverId("")} onClick={(event) => { event.stopPropagation(); setFocusId(node.id); }}>
           <span className="body-orb-name">{shortName(node.name)}</span>
           {node.figure?.display && !(orb.nested && orb.diameter < 110 && !focusId) ? <span className="body-orb-figure">{node.figure.display}</span> : null}
-          {!node.figure?.display ? <span className="body-orb-ghost-label">{compact ? "No statement yet" : (node.inferredFrom || "Statement not in this vault")}</span> : null}
+          {!node.figure?.display ? <span className="body-orb-ghost-label">{compact ? "No statement" : (node.inferredFrom || "Statement not in this vault")}</span> : null}
           {node.ageCue ? <span className="body-orb-age">{node.ageCue}</span> : null}
         </button>;
       })}
     </div>
-    {focused && focused.kind !== "entity" ? <div className="financial-body-whisper">{whisper(focused).map((line) => <p key={line}>{line}</p>)}</div> : null}
-    {focused?.kind === "entity" && focused.rollup?.netEquityDisplay ? <div className="financial-body-whisper"><p>{focused.name}</p><p>Equity {focused.rollup.netEquityDisplay}</p></div> : null}
+    {focused && focused.kind !== "entity" ? <div className="financial-body-whisper"><p>{whisper(focused).join(" · ")}</p></div> : null}
+    {focused?.kind === "entity" && focused.rollup?.netEquityDisplay ? <div className="financial-body-whisper"><p>{focused.name} · Equity {focused.rollup.netEquityDisplay}</p></div> : null}
     {declared.length ? <ul className="financial-body-absent">{declared.map((node) => <li key={node.id}>{node.name}</li>)}</ul> : null}
   </section>;
 }

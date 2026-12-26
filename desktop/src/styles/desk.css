@@ -42,6 +42,7 @@
   padding: var(--space-xs) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
 }
 .desk-shell .content-wrap:has(.financial-body) {
+  width: min(76rem, 100%);
   padding-bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-2xl));
 }
 

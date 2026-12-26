@@ -39,8 +39,14 @@
   --body-income-tint: #F0FDFA;
   --body-protection: #57534E;
   --body-protection-tint: #F5F5F4;
-  --body-membrane: rgba(17, 24, 39, 0.06);
-  --body-membrane-line: rgba(17, 24, 39, 0.10);
+  --body-membrane: rgba(17, 24, 39, 0.015);
+  --body-membrane-line: rgba(17, 24, 39, 0.08);
+  --body-membrane-individual: rgba(15, 118, 110, 0.035);
+  --body-membrane-individual-line: rgba(15, 118, 110, 0.16);
+  --body-membrane-joint: rgba(63, 93, 78, 0.035);
+  --body-membrane-joint-line: rgba(63, 93, 78, 0.16);
+  --body-membrane-trust: rgba(161, 98, 7, 0.035);
+  --body-membrane-trust-line: rgba(161, 98, 7, 0.16);
   --body-strain: #9A3412;
   --body-watch: #A16207;
   --body-thread: rgba(17, 24, 39, 0.16);

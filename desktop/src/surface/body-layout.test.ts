@@ -37,6 +37,26 @@ describe("layoutFinancialBody", () => {
     const dy = mortgage!.y - home!.y;
     expect(Math.sqrt(dx * dx + dy * dy) + mortgage!.diameter / 2).toBeLessThanOrEqual(home!.diameter / 2 + 1);
     expect(layout.membranes.map((item) => item.label).sort()).toEqual(["individual", "joint"]);
+    expect(layout.width).toBe(1104);
+    const left = Math.min(...layout.membranes.map((item) => item.x));
+    const right = Math.max(...layout.membranes.map((item) => item.x + item.width));
+    expect(left).toBeGreaterThan(40);
+    expect(1104 - right).toBeGreaterThan(40);
+  });
+
+  it("scales a small card below a large retirement balance", () => {
+    const scaled = {
+      ...data,
+      nodes: [
+        ...data.nodes,
+        node({ id: "card", name: "Card", kind: "obligation", role: "high_friction_drag", parentId: "entity:individual", figure: { amount: "442.00", display: "USD 442.00", currency: "USD", asOf: "2021-06-30", grade: "corroborated", docId: "card" } }),
+        node({ id: "retire", name: "Retirement", kind: "growth", role: "growth", parentId: "entity:individual", figure: { amount: "156000.00", display: "USD 156,000.00", currency: "USD", asOf: "2021-06-30", grade: "corroborated", docId: "401k" } }),
+      ],
+    };
+    const layout = layoutFinancialBody(scaled, "");
+    const card = layout.orbs.find((orb) => orb.id === "card");
+    const retire = layout.orbs.find((orb) => orb.id === "retire");
+    expect(card!.diameter).toBeLessThan(retire!.diameter - 8);
   });
 
   it("zooms a focused home so nested liability stays inside", () => {

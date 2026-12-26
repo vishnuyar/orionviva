@@ -42,7 +42,7 @@ describe("FinancialBody", () => {
     expect(view.getByRole("button", { name: "Primary residence, USD 720,000.00" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Stonepath mortgage, -USD 618,000.00" })).toBeInTheDocument();
     expect(view.getByText("May")).toBeInTheDocument();
-    expect(view.getByText("No statement yet")).toBeInTheDocument();
+    expect(view.getByText("No statement")).toBeInTheDocument();
     expect(view.getByRole("button", { name: /Hearth Cover premium/ })).toBeInTheDocument();
     expect(view.container.textContent).not.toMatch(/USD 0/);
     expect(view.queryByText("Former brokerage")).not.toBeInTheDocument();
@@ -51,8 +51,10 @@ describe("FinancialBody", () => {
   it("zooms into the home and shows provenance without a dialog", () => {
     const view = render(<FinancialBody result={ready} />);
     fireEvent.click(view.getByRole("button", { name: "Primary residence, USD 720,000.00" }));
-    expect(view.getByText("Equity USD 102,000.00")).toBeInTheDocument();
-    expect(view.getByText("Source home-2021-06")).toBeInTheDocument();
+    expect(view.getByText(/Equity USD 102,000.00/)).toBeInTheDocument();
+    expect(view.getByText(/Source home-2021-06/)).toBeInTheDocument();
+    expect(view.getAllByText("›").length).toBeGreaterThan(0);
+    expect(view.container.querySelector(".financial-body-whisper")?.textContent).toContain(" · ");
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.click(view.container.querySelector(".financial-body-stage")!);
     expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument();
