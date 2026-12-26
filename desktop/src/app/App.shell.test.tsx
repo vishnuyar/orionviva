@@ -325,7 +325,7 @@ describe("shell", () => {
     const cards = Array.from(container.querySelectorAll<HTMLElement>(".account-card"));
 
     expect(cards).toHaveLength(8);
-    expect(getAllByText("USD 3,081.45")).toHaveLength(1);
+    expect(getAllByText("USD 3,081.45", { selector: ".account-amount" })).toHaveLength(1);
     cards.forEach((card) => {
       const amount = card.querySelector(".account-amount");
       const selection = card.querySelector(".account-card-button");

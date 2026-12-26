@@ -12,7 +12,7 @@ function ended(message?: string) { flushSync(() => root.render(<BrowserEnded mes
 async function start() {
   try {
     if (!installLoopbackBridge()) await installBrowserBridge((message) => ended(message));
-    root.render(<StrictMode><section className="browser-controls" aria-label="Local browser session"><div><strong>Your vault stays on this computer</strong><p>Keep OrionViva running. Use Add statement, then Choose statement file; dropping files into the browser is not supported. Return to the app to stop browser access.</p></div></section><App /></StrictMode>);
+    root.render(<StrictMode><section className="browser-controls" aria-label="Local browser session"><div><strong>Your vault stays on this computer</strong><p>Keep OrionViva running. Use the attach icon in the intake bar below, then Choose statement file; dropping files into the browser is not supported. Return to the app to stop browser access.</p></div></section><App /></StrictMode>);
     document.addEventListener("dragover", (event) => event.preventDefault());
     document.addEventListener("drop", (event) => event.preventDefault());
   } catch (error) { ended(error instanceof Error ? error.message : undefined); }
