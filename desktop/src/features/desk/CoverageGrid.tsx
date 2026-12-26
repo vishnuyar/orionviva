@@ -21,7 +21,7 @@ export function CoverageGrid({ accounts, coverageByAccount, readOn, onAttach, on
       {months.map((month) => <span className="coverage-grid-month" role="columnheader" key={month}>{monthLabel(month)}</span>)}
     </div>
     {accounts.map((account) => {
-      const hue = accountHue(account.kind, account.display, account.grade);
+      const hue = accountHue(account.kind, account.display, account.grade, account.name);
       const coverage = coverageByAccount[account.id] ?? null;
       return <div className="coverage-grid-row" role="row" key={account.id}>
         <span className={`coverage-grid-account ${hueClass(hue)}`} role="rowheader">{accountName(account)}</span>

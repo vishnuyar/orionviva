@@ -38,7 +38,7 @@
 .desk-shell .content-wrap {
   width: min(var(--measure-desk), 100%);
   margin: 0 auto;
-  padding: var(--space-sm) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-2xl));
+  padding: var(--space-xs) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
 }
 
 .desk-shell .page-heading h1 {
@@ -57,9 +57,9 @@
 
 .desk-shell .hero-card { padding: 0; min-height: 0; }
 
-.living-brief { display: grid; gap: var(--space-sm); }
+.living-brief { display: grid; gap: var(--space-xs); }
 .desk-shell .living-brief-kicker { display: none; }
-.desk-shell .picture-status { margin-top: var(--space-xs); }
+.desk-shell .picture-status { margin-top: var(--space-hair); }
 .living-brief-kicker {
   margin: 0;
   color: var(--muted);
@@ -76,9 +76,9 @@
 .account-type-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
-.account-type-group { display: grid; gap: var(--space-sm); min-width: 0; }
+.account-type-group { display: grid; gap: var(--space-xs); min-width: 0; }
 .account-type-label {
   margin: 0;
   font-size: var(--text-fine);
@@ -125,65 +125,152 @@
 .desk-shell .account-grid.spatial-weight {
   position: relative;
   display: block;
-  min-height: 13rem;
-  background-image:
-    linear-gradient(var(--line) var(--stroke-width), transparent var(--stroke-width)),
-    linear-gradient(90deg, var(--line) var(--stroke-width), transparent var(--stroke-width));
-  background-size: var(--space-2xl) var(--space-2xl);
+  max-width: 100%;
+  margin: var(--space-xs) auto;
+  background: transparent;
 }
 .desk-shell .spatial-weight .account-card {
   position: absolute;
   display: flex;
-  flex-wrap: wrap;
-  align-content: start;
-  align-items: baseline;
-  gap: var(--space-xs) var(--space-md);
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
-  overflow: hidden;
-  padding: var(--space-sm);
+  overflow: visible;
+  padding: 0;
   border: 0;
+  background: transparent;
   box-shadow: none;
 }
+.desk-shell .spatial-weight .hue-checking,
+.desk-shell .spatial-weight .hue-savings,
+.desk-shell .spatial-weight .hue-investment,
+.desk-shell .spatial-weight .hue-liability,
+.desk-shell .spatial-weight .hue-cashflow,
+.desk-shell .spatial-weight .hue-missing {
+  border-left: 0;
+  padding-left: 0;
+}
 .desk-shell .spatial-weight .account-card-button {
-  flex: 1;
-  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
   min-width: 0;
   min-height: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  text-align: left;
+  text-align: center;
+}
+.desk-shell .spatial-orbs .account-orb-disk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  border-radius: var(--radius-circle);
+  border: var(--stroke-width) solid var(--line);
+  background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--panel));
+  transition: transform var(--duration-quick) var(--ease-standard), outline-color var(--duration-quick) var(--ease-standard);
+}
+.desk-shell .spatial-orbs .tint-checking .account-orb-disk {
+  border-color: var(--checking);
+  background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--checking-tint));
+}
+.desk-shell .spatial-orbs .tint-savings .account-orb-disk {
+  border-color: var(--savings);
+  background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--savings-tint));
+}
+.desk-shell .spatial-orbs .tint-investment .account-orb-disk {
+  border-color: var(--investment);
+  background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--investment-tint));
+}
+.desk-shell .spatial-orbs .tint-liability .account-orb-disk {
+  border-color: var(--liability);
+  background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--liability-tint));
+}
+.desk-shell .spatial-orbs .account-orb-missing .account-orb-disk,
+.desk-shell .spatial-orbs .tint-missing .account-orb-disk {
+  border-style: dashed;
+  border-color: var(--missing);
+  background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--missing-tint));
+}
+.desk-shell .spatial-orbs .account-orb-button:hover .account-orb-disk,
+.desk-shell .spatial-orbs .account-orb-button:focus-visible .account-orb-disk {
+  outline: var(--stroke-width) solid var(--ink);
+  outline-offset: var(--space-hair);
+  transform: translateY(calc(var(--space-hair) * -1));
+}
+.desk-shell .spatial-orbs .account-orb-inside .account-orb-disk {
+  padding: var(--space-md);
 }
 .desk-shell .spatial-weight .account-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--ink);
   font-size: var(--text-body);
   font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  text-align: center;
+}
+.desk-shell .spatial-orbs .account-orb-caption {
+  display: block;
+  margin-top: var(--space-xs);
+  max-width: 100%;
+  min-height: var(--space-lg);
 }
 .desk-shell .spatial-weight .spatial-weight-context,
 .desk-shell .spatial-weight .proof-links {
-  flex-basis: 100%;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
 }
 .desk-shell .spatial-weight .account-amount {
   margin: 0;
+  min-width: 0;
   min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
   font-size: var(--text-lead);
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: center;
 }
-.spatial-weight-context,
-.desk-shell .spatial-weight .proof-links {
+.desk-shell .spatial-orbs .account-orb-inside .account-name {
+  margin-bottom: var(--space-lg);
+}
+.desk-shell .spatial-orbs .account-orb-inside .account-amount {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translateX(-50%);
+  max-width: calc(100% - var(--space-lg));
+}
+.desk-shell .spatial-orbs .account-orb-outside .account-card-button {
+  width: 100%;
+}
+.desk-shell .spatial-orbs .account-orb-outside .account-orb-caption,
+.desk-shell .spatial-orbs .account-orb-outside .account-amount {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+.desk-shell .spatial-orbs .account-orb-outside .account-amount {
+  position: static;
+  min-height: var(--space-xl);
+}
+.spatial-weight-context {
   display: none;
-}
-.desk-shell .spatial-weight .account-card:hover .spatial-weight-context,
-.desk-shell .spatial-weight .account-card:hover .proof-links {
-  display: grid;
-  gap: var(--space-hair);
 }
 
 .coverage-grid {
   display: grid;
   gap: var(--space-xs);
-  margin-bottom: calc(var(--space-3xl) + var(--space-3xl));
+  margin-bottom: var(--space-xs);
 }
 .coverage-grid-row {
   display: grid;
