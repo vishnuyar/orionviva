@@ -19,6 +19,7 @@ import reviewCenter from "./review-center.css?raw";
 import spending from "./spending-breakdown.css?raw";
 import welcome from "./welcome.css?raw";
 import desk from "./desk.css?raw";
+import consent from "./consent.css?raw";
 import surfaceImports from "./surfaces.css?raw";
 
 const surfaces = [surfaceBase, documents, surfacePrimitives, review,
@@ -36,6 +37,7 @@ const productionStyles = new Map([
   ["picture.css", picture], ["plans.css", plans],
   ["spending-breakdown.css", spending], ["welcome.css", welcome],
   ["desk.css", desk],
+  ["consent.css", consent],
 ]);
 
 // What a person can actually read, measured rather than judged. The colours
@@ -205,7 +207,7 @@ describe("what a person can read on the screens this cycle authored", () => {
     const nestedNames = ["surface-base.css", "documents.css", "surface-primitives.css", "questions.css", "review-center.css", "surface-details.css", "conversation.css", "activity.css", "account-ledger.css", "trust.css", "evidence.css", "surface-responsive.css"];
     for (const file of nestedNames) expect(surfaceImports, `${file} production import`).toContain(file);
     expect([...productionStyles.keys()].sort()).toEqual([
-      "account-ledger.css", "activity.css", "capture.css", "conversation.css",
+      "account-ledger.css", "activity.css", "capture.css", "consent.css", "conversation.css",
       "desk.css", "documents.css", "evidence.css", "picture.css", "plans.css", "questions.css",
       "review-center.css", "shell.css", "spending-breakdown.css", "surface-base.css",
       "surface-details.css", "surface-primitives.css", "surface-responsive.css",
@@ -245,7 +247,7 @@ describe("what a person can read on the screens this cycle authored", () => {
     const style = document.createElement("style");
     style.textContent = [...productionStyles.values()].join("\n");
     const fixture = document.createElement("div");
-    fixture.innerHTML = '<button id="nav" class="nav-item">Accounts</button><button id="secondary" class="secondary-button">Inspect</button><button id="proof" class="proof-link">Source</button><button id="account-title" class="coverage-account-title">Current account</button><div class="account-detail-row"><button id="account-row" class="detail-row-button">Everyday Checking</button></div><button id="text" class="text-button">Open transactions</button><button id="figure" class="figure-trigger">USD 1.00</button><button id="conversation-figure" class="figure-trigger conversation-figure-trigger">USD 2.00</button><button id="review-action" class="review-topbar-button">Review</button><aside class="account-transaction-drawer"><button id="drawer-close" class="conversation-close">Close</button></aside><section class="account-ledger-page"><label id="ledger-check" class="account-ledger-check"><input id="ledger-checkbox" type="checkbox" />Select transaction</label></section><button id="disabled" class="secondary-button" aria-disabled="true">Saving</button><details><summary id="disclosure">Source details</summary></details><label>Account<select id="filter"><option>All accounts</option></select></label>';
+    fixture.innerHTML = '<button id="nav" class="consent-approve">Approve</button><button id="secondary" class="secondary-button">Inspect</button><button id="proof" class="proof-link">Source</button><button id="account-title" class="coverage-account-title">Current account</button><div class="account-detail-row"><button id="account-row" class="detail-row-button">Everyday Checking</button></div><button id="text" class="text-button">Open transactions</button><button id="figure" class="figure-trigger">USD 1.00</button><button id="conversation-figure" class="figure-trigger conversation-figure-trigger">USD 2.00</button><button id="review-action" class="review-topbar-button">Review</button><aside class="account-transaction-drawer"><button id="drawer-close" class="conversation-close">Close</button></aside><section class="account-ledger-page"><label id="ledger-check" class="account-ledger-check"><input id="ledger-checkbox" type="checkbox" />Select transaction</label></section><button id="disabled" class="secondary-button" aria-disabled="true">Saving</button><details><summary id="disclosure">Source details</summary></details><label>Account<select id="filter"><option>All accounts</option></select></label>';
     document.head.append(style); document.body.append(fixture);
     try {
       for (const id of ["nav", "secondary", "proof", "account-title", "account-row", "text", "figure", "conversation-figure", "review-action", "drawer-close", "ledger-check", "disabled", "disclosure"]) {
@@ -449,7 +451,7 @@ describe("what a person can read on the screens this cycle authored", () => {
     const paper = declared(capture, ".vault-open-form .vault-passphrase-consequence", "background");
     expect(resolve(declared(capture, ".vault-open-form .vault-passphrase-consequence", "font-size"))).toBe("14px");
     for (const page of grounds) {
-      const ground = stack(page, declared(shell, ".sidebar", "background"), declared(shell, ".vault-source-disclosure", "background"), paper);
+      const ground = stack(page, declared(shell, ".vault-open-form input:not([type=\"radio\"]):not([type=\"checkbox\"])", "background"), paper);
       expect(contrast(ink, ground), `passphrase on ${page}`).toBeGreaterThanOrEqual(AA_TEXT);
     }
   });

@@ -5,7 +5,7 @@ import { initialSession, sessionReducer } from "./session";
 import type { CaptureGesture } from "./sessionCoordination";
 
 // One reducer and one set of identity/generation refs are shared by all coordinators.
-export function useSessionState(onDropped?: (gesture: CaptureGesture) => void) {
+export function useSessionState(onDropped?: (gesture: CaptureGesture, paths?: readonly string[]) => void) {
   const [session, dispatch] = useReducer(sessionReducer, undefined, initialSession);
   const [hostBridge] = useState(createDetectedBridgeClient);
   const requestId = useRef(0);

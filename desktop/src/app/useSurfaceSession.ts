@@ -11,7 +11,7 @@ export { authoritativeQuestionReread, priorityAttemptCanPublish } from "./sessio
 export type { CaptureGesture } from "./sessionCoordination";
 
 // Coordinators share the reducer and identity refs; none owns a second session.
-export function useSurfaceSession(onDropped?: (gesture: CaptureGesture) => void) {
+export function useSurfaceSession(onDropped?: (gesture: CaptureGesture, paths?: readonly string[]) => void) {
   const context = useSessionState(onDropped);
   const reads = useSessionReads(context);
   const vault = useVaultLifecycle(context, reads);

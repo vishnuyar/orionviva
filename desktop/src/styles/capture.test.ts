@@ -45,14 +45,9 @@ function declarations(element: Element, properties: readonly string[]): Record<s
 }
 
 describe("the stylesheet this cycle authored", () => {
-  it("places the narrow sample-shell override after its desktop grid", () => {
-    const desktop = capture.indexOf(
-      "grid-template-columns: auto minmax(0, 1fr)");
-    const narrow = capture.indexOf(
-      "grid-template-columns: minmax(0, 1fr)");
-
-    expect(desktop).toBeGreaterThan(-1);
-    expect(narrow).toBeGreaterThan(desktop);
+  it("keeps the sample banner above a single Desk column with no side rail", () => {
+    expect(capture).toContain(".app-shell-sample {\n  display: flex;\n  flex-direction: column;\n}");
+    expect(capture).not.toContain(".sidebar");
     expect(surfaceResponsive).not.toContain(".app-shell-sample");
   });
 
@@ -67,7 +62,7 @@ describe("the stylesheet this cycle authored", () => {
   });
 
   it("reaches the passphrase consequence rather than losing it to the vault card's paragraph rule", () => {
-    const host = mount(`<aside class="sidebar"><div class="vault-source-card"><form class="vault-open-form"><p class="vault-passphrase-consequence">Sentence</p></form></div></aside>`);
+    const host = mount(`<div class="vault-source-card"><form class="vault-open-form"><p class="vault-passphrase-consequence">Sentence</p></form></div>`);
     expect(declarations(host.querySelector(".vault-passphrase-consequence")!, ["font-size", "color", "line-height", "padding-block", "padding-inline", "border-radius", "background", "margin"]))
       .toEqual({ "font-size": "var(--text-body)", color: "var(--ink)", "line-height": "var(--leading-loose)", "padding-block": "var(--space-sm)", "padding-inline": "var(--space-sm)", "border-radius": "var(--radius-sm)", background: "var(--paper)", margin: "0px" });
   });

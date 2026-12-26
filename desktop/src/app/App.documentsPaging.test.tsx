@@ -1,4 +1,4 @@
-import { act, fireEvent, render, waitFor, beforeEach, afterEach, describe, expect, it, App, moments, sampleReads, installSampleBridge, installResponsiveMatchMedia , horizonSubmit } from "./App.testSupport";
+import { act, fireEvent, render, waitFor, beforeEach, afterEach, describe, expect, it, App, moments, sampleReads, installSampleBridge, installResponsiveMatchMedia , horizonSubmit, approveConsent } from "./App.testSupport";
 import { documentsPageFixture } from "./documentsPage.testSupport";
 const all = (sampleReads.documents.result.data as { documents: Record<string, unknown>[] }).documents;
 const rows = Array.from({ length: 50 }, (_, n) => ({ id: (n + 1).toString(16).padStart(64, "0"), filename: `page-row-${n + 1}.pdf`, doc_type: "statement", raw_available: false }));
@@ -61,6 +61,7 @@ describe("off-page source through actual App evidence caller", () => {
     await waitFor(() => expect(view.getByRole("button", { name: "Finding source…" })).toBeInTheDocument());
     fireEvent.click(view.getByRole("button", { name: "Close evidence" }));
     fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    approveConsent();
     await act(async () => { view.release(); });
     expect(view.queryByRole("heading", { name: "Statements & documents" })).not.toBeInTheDocument();
     expect(view.container.querySelector("#selected-document-title")).toBeNull();
