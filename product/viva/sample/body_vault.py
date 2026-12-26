@@ -15,6 +15,19 @@ from ..ledger import (Provenance, account_opened, closing_balance_observed,
 
 READ_ON = "2021-06-30"
 PASSPHRASE = "sample-body-fixture"
+VERSION = "body-h1-2021-v1"
+FRAME = {
+    "title": "Alex Morgan · Financial Body sample",
+    "detail": (
+        "Alex Morgan and these January–June 2021 records are fictional. "
+        "Institution and employer names are invented. This picture includes "
+        "checking, savings, a card, a 401(k), an HSA, a home and mortgage, "
+        "a personal loan, a joint account, and a trust. The June savings "
+        "statement is left out on purpose, so savings stays at its May 31, "
+        "2021 balance. This picture is read as of June 30, 2021. Your own "
+        "vault is separate."
+    ),
+}
 
 CHECKING = "acct:harborline-checking"
 SAVINGS = "acct:fieldstone-savings"

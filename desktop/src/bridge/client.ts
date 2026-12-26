@@ -90,6 +90,7 @@ export function createHostBridgeClient(transport: BridgeTransport): BridgeClient
       if (!priorityBundleSupported) throw new BridgeUnreadable("overview_accounts");
       return read("overview_accounts", refresh ? { refresh: 1 } : {});
     },
+    readFinancialBody: (parameters) => read("financial_body", parameters),
     readSpending: (parameters) => read("spending", parameters),
     readDocuments: (parameters = { contract_version: "documents-page-v1" }) => read("documents", parameters),
     readDocumentPreview: (documentId, page) => request("viva.documents.preview.read", { document_id: documentId, page }),

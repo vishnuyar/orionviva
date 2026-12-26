@@ -13,12 +13,13 @@ import { adaptLifecycle } from "./adapters/lifecycle";
 import { adaptProposal, adaptSettings } from "./adapters/settings";
 import { adaptTrust } from "./adapters/trust";
 import { adaptAccounting, adaptOverview, adaptOverviewPanel } from "./adapters/overview";
+import { adaptFinancialBody } from "./adapters/financial-body";
 import { adaptPlanDraftReply, adaptPlans } from "./adapters/plans";
 import { adaptActionOutcome } from "./adapters/questions";
 import { adaptReview } from "./adapters/review";
 import { adaptSpendingBreakdown } from "./adapters/spending";
 import { buildLiveSnapshot } from "./adapters/snapshot";
-import type { AccountLedgerData, AccountLedgerReader, ActionResult, ActivityActionResult, ActivityActions, ActivityData, ConversationData, DocumentActions, DocumentsData, EngineIdentity, FeatureResult, JobStream, JobsData, OverviewActions, OverviewData, ConversationActions, PlanActions, SettingsActions, SpendingBreakdownData, SpendingBreakdownReader, SpendingRequest, SurfaceRegistry, TrustActions, TrustData, SurfaceSnapshot, UpdateLifecycleView, VaultTransferActions } from "./types";
+import type { AccountLedgerData, AccountLedgerReader, ActionResult, ActivityActionResult, ActivityActions, ActivityData, ConversationData, DocumentActions, DocumentsData, EngineIdentity, FeatureResult, FinancialBodyData, FinancialBodyReader, JobStream, JobsData, OverviewActions, OverviewData, ConversationActions, PlanActions, SettingsActions, SpendingBreakdownData, SpendingBreakdownReader, SpendingRequest, SurfaceRegistry, TrustActions, TrustData, SurfaceSnapshot, UpdateLifecycleView, VaultTransferActions } from "./types";
 
 function settled<TRaw, TData>(result: PromiseSettledResult<TRaw>, adapt: (raw: TRaw) => TData | null): FeatureResult<TData> {
   if (result.status === "rejected") return { state: "failed", reason: "read_failed" };
@@ -231,6 +232,16 @@ export function privateConversationActions(client: BridgeClient): ConversationAc
     // Refresh Trust after a completed turn appends durable model-exchange records.
     rereadTrust: () => readTrustFeature(client),
   };
+}
+
+export async function readFinancialBodyFeature(client: BridgeClient): Promise<FeatureResult<FinancialBodyData>> {
+  if (!client.readFinancialBody) return { state: "unavailable", reason: "not_served" };
+  const [read] = await Promise.allSettled([client.readFinancialBody()]);
+  return settled(read, (value) => adaptFinancialBody(value.data));
+}
+
+export function privateFinancialBodyReader(client: BridgeClient): FinancialBodyReader {
+  return { read: () => readFinancialBodyFeature(client) };
 }
 
 export function privateAccountingReader(client: BridgeClient): import("./types").AccountingReader | null {

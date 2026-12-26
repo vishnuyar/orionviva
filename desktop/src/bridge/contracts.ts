@@ -3,7 +3,7 @@
 // and moves only when the sidecar's does.
 export const BRIDGE_PROTOCOL = "2.1";
 
-export type SurfaceName = "accounting" | "overview" | "overview_accounts" | "spending" | "documents" | "conversation" | "review" | "jobs" | "trust" | "activity" | "account_ledger" | "plans";
+export type SurfaceName = "accounting" | "overview" | "overview_accounts" | "spending" | "documents" | "conversation" | "review" | "jobs" | "trust" | "activity" | "account_ledger" | "plans" | "financial_body";
 export type SurfaceParameters = Record<string, string | number>;
 export type BridgeResponse<T> = { protocol: string; request_id: string; ok: boolean; result?: T; error?: { code: string; message: string } };
 export type SurfaceReadResult = { surface: SurfaceName; job_id: string; data: unknown };
@@ -46,7 +46,7 @@ export const REQUEST_REFUSED = "invalid_request";
 // engine's, not this window's: the one sentence in this product that says
 // nothing here is real is a shipped sentence, and a shell composing its own
 // would put it out of the pack's reach.
-export type SampleVersion = "starter-h1-2021-v1" | "five-year-life-v1";
+export type SampleVersion = "starter-h1-2021-v1" | "five-year-life-v1" | "body-h1-2021-v1";
 export type SamplePreparation = { state: "preparing" | "ready" | "failed"; sample_version: SampleVersion; completed_documents: number; total_documents: 17 | 794; posted_documents: number; held_documents: number; phase: "validating" | "capturing" | "checking" | "ready" | "failed"; message: string };
 export type SampleFrame = { title: string; detail: string; leave: string };
 export type RememberedVaultOpen =
@@ -120,6 +120,7 @@ export type BridgeClient = {
   pickBackupSavePath?: () => Promise<string | null>;
   readOverview: (parameters?: SurfaceParameters) => Promise<SurfaceReadResult>;
   readOverviewAccounts: (refresh?: boolean) => Promise<SurfaceReadResult>;
+  readFinancialBody?: (parameters?: SurfaceParameters) => Promise<SurfaceReadResult>;
   readSpending?: (parameters: SurfaceParameters) => Promise<SurfaceReadResult>;
   readDocuments: (parameters?: { contract_version: "documents-page-v1"; cursor?: string; selected_document_id?: string }) => Promise<SurfaceReadResult>;
   readDocumentPreview?: (documentId: string, page: number) => Promise<unknown>;

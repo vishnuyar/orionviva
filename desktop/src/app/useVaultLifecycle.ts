@@ -163,7 +163,7 @@ export function useVaultLifecycle(context: Coordination, { readOpenedSource }: P
       return true;
     },
     // Open the engine-owned sample vault without a directory or passphrase argument.
-    async openSampleVault(sampleVersion: "starter-h1-2021-v1" | "five-year-life-v1" = "starter-h1-2021-v1") {
+    async openSampleVault(sampleVersion: "starter-h1-2021-v1" | "five-year-life-v1" | "body-h1-2021-v1" = "starter-h1-2021-v1") {
       if (!hostBridge || opening.current) return false;
       if (sampleVersion === "five-year-life-v1" && !fiveYearSampleAvailableRef.current) return false;
       opening.current = true;
@@ -178,7 +178,7 @@ export function useVaultLifecycle(context: Coordination, { readOpenedSource }: P
       setSamplePreparation(null);
       let frame;
       try {
-        if (hostBridge.prepareSampleVault) {
+        if (hostBridge.prepareSampleVault && sampleVersion !== "body-h1-2021-v1") {
           let preparation = await hostBridge.prepareSampleVault(sampleVersion);
           while (currentPreparation()) {
             setSamplePreparation(preparation);
@@ -194,7 +194,7 @@ export function useVaultLifecycle(context: Coordination, { readOpenedSource }: P
         frame = await hostBridge.openSampleVault(sampleVersion);
       } catch (failure) {
         // Sample-open failures omit directory-specific sidecar messages.
-        const unavailable = sampleVersion === "five-year-life-v1" ? "The five-year sample is not ready. Preparation could not be completed. Try again to check it." : "The six-month sample is not ready. Preparation could not be completed. Try again to check it.";
+        const unavailable = sampleVersion === "five-year-life-v1" ? "The five-year sample is not ready. Preparation could not be completed. Try again to check it." : sampleVersion === "body-h1-2021-v1" ? "The Financial Body sample could not be opened. Try again to check it." : "The six-month sample is not ready. Preparation could not be completed. Try again to check it.";
         const said = failure instanceof BridgeTimeout && failure.mayHaveWritten ? "Opening the sample vault stopped answering and may already have changed which vault is active. Close and reopen the sample vault before continuing. OrionViva did not retry the open." : unavailable;
         if (currentPreparation()) dispatch({ type: "open-failed", requestId: nextRequestId, said });
         opening.current = false;

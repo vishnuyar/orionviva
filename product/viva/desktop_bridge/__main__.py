@@ -80,11 +80,15 @@ def _open_demo_vault(payload: dict[str, Any]) -> tuple[Vault, bool]:
         raise ValueError("bridge.open_demo_vault does not accept fields: "
                          + ", ".join(sorted(extra)))
     version = payload.get("sample_version", "")
-    if version not in ("", "five-year-life-v1", "starter-h1-2021-v1"):
+    if version not in ("", "five-year-life-v1", "starter-h1-2021-v1",
+                       "body-h1-2021-v1"):
         raise ValueError("bridge.open_demo_vault does not accept fields: sample_version")
     if version == "starter-h1-2021-v1":
         from viva.sample.starter import open_ready
         return open_ready()
+    if version == "body-h1-2021-v1":
+        from viva.desktop_bridge.body_sample import open_ready as open_body
+        return open_body()
     from viva.demo import open_demo_vault
 
     return open_demo_vault()
@@ -102,6 +106,9 @@ def _sample_frame(payload: dict[str, Any] | None = None) -> dict[str, str]:
     leave = _moment("sample_frame_leave")
     if isinstance(payload, dict) and payload.get("sample_version") == "starter-h1-2021-v1":
         from viva.sample.starter import FRAME
+        return {"title": FRAME["title"], "detail": FRAME["detail"], "leave": leave}
+    if isinstance(payload, dict) and payload.get("sample_version") == "body-h1-2021-v1":
+        from viva.sample.body_vault import FRAME
         return {"title": FRAME["title"], "detail": FRAME["detail"], "leave": leave}
     return {"title": _moment("sample_frame"),
             "detail": _moment("sample_frame_detail"),

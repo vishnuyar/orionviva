@@ -188,6 +188,17 @@ export type AccountingLine = { existingExplanation?: string; supportingComponent
 export type AccountingNode = { label: string; display: string; children: AccountingNode[] };
 export type AccountingView = { asOf: string; start: string; end: string; balanceComplete: boolean; profitComplete: boolean; balanceTotals: { currency: string; values: Record<string, string> }[]; profitTotals: { currency: string; values: Record<string, string> }[]; balances: AccountingLine[]; lines: AccountingLine[]; unresolved: AccountingLine[]; missing: { label: string; reason: string }[]; heldCount: number; hierarchy: { currency: string; roots: AccountingNode[] }[] };
 export type OverviewData = { accounting?: AccountingView; picture: PictureView; accounts: AccountView[]; utility?: UtilityView; currentPeriod?: CurrentPeriodView };
+export type BodyRole = "liquidity" | "growth" | "real_asset" | "secured_obligation" | "high_friction_drag" | "legal_membrane" | "income_source" | "protection";
+export type BodyPresence = "present_current" | "present_stale" | "inferred_absent" | "declared_absent";
+export type BodyVitality = "calm" | "watch" | "strain";
+export type BodyClarity = "fresh" | "stale" | "inferred" | "declared_absent";
+export type BodyConnectionType = "flow" | "collateral" | "protection" | "reconciliation";
+export type BodyFigureView = { amount: string; display: string; currency: string; asOf: string; grade: string; docId: string };
+export type BodyRollupView = { grossAssetsDisplay: string; grossLiabilitiesDisplay: string; netEquityDisplay: string; liquidityDisplay: string; complete: boolean };
+export type BodyNodeView = { id: string; kind: string; parentId: string; name: string; presence: BodyPresence; membrane: string; role: BodyRole; vitality: BodyVitality; clarity: BodyClarity; ageCue: string; figure: BodyFigureView | null; inferredFrom: string; rollup: BodyRollupView | null };
+export type BodyConnectionView = { id: string; type: BodyConnectionType; fromId: string; toId: string };
+export type FinancialBodyData = { contract: "FinancialBody.v1"; readOn: string; roots: readonly string[]; nodes: readonly BodyNodeView[]; declaredAbsent: readonly BodyNodeView[]; connections: readonly BodyConnectionView[] };
+export type FinancialBodyReader = { read: () => Promise<FeatureResult<FinancialBodyData>> };
 export type AccountingReader = (start: string, end: string) => Promise<FeatureResult<AccountingView>>;
 export type SpendingPeriodId = "latest_complete_month" | "current_month" | "last_3_months" | "year_to_date" | "custom";
 export type SpendingGranularity = "category" | "subcategory";

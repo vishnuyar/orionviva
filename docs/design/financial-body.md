@@ -44,6 +44,20 @@ Each node has one presence state.
 `inferred_absent` is a blind spot, not a zero balance. `declared_absent`
 does not render.
 
+## Empty vaults, ghosts, and Full anatomy
+
+An empty vault shows four quiet silhouettes: Income, Cash, Investments,
+and Debt. They disappear as soon as a real statement arrives.
+
+A populated Desk draws only nodes the vault holds, plus evidence-driven
+ghosts. A checking outflow or pay stub can imply a missing statement. The
+Desk does not keep unused slots such as Trust or Mortgage on screen for a
+household that has no such record.
+
+**Full anatomy** is an understated text control beside The Body. It
+previews every supported slot as a translucent template, distinct from
+live orbs, and returns to the live Desk when turned off.
+
 ## Connections
 
 Four typed connections. A connection is not a posting.
