@@ -14,7 +14,9 @@ describe("Stage 1 Desk", () => {
     expect(view.container.querySelector(".coverage-grid")).not.toBeNull();
     expect(view.getByLabelText("Ask about this vault")).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Attach a statement" })).toBeInTheDocument();
-    expect(view.getByRole("button", { name: "Voice intake is unavailable in this runtime" })).toHaveAttribute("aria-disabled", "true");
+    expect(view.getByRole("button", { name: "Ask by voice" })).not.toHaveAttribute("aria-disabled", "true");
+    fireEvent.click(view.getByRole("button", { name: "Ask by voice" }));
+    expect(view.getByText("Voice intake is unavailable in this runtime.")).toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Accounts" })).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Transactions" })).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Statements" })).not.toBeInTheDocument();
@@ -48,6 +50,18 @@ describe("Stage 1 Desk", () => {
     fireEvent.click(covered);
     await waitFor(() => expect(view.getByRole("heading", { name: "Everyday Checking · Jun" })).toBeInTheDocument());
     expect(view.container.querySelector(".ephemeral-surface")).not.toBeNull();
+    expect(view.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
+  it("answers a Horizon question with locked vault facts above the explanation", async () => {
+    const view = await openSample();
+    horizonSubmit("What does my net worth include?");
+    await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).not.toBeNull());
+    expect(view.getByText("Locked vault facts")).toBeInTheDocument();
+    expect(view.container.querySelector(".ephemeral-surface .ephemeral-figure")?.textContent?.trim()).toBeTruthy();
+    expect(view.container.querySelector(".ephemeral-surface")?.textContent).toContain("USD 17,486.45");
+    expect(view.getByText("Explanation")).toBeInTheDocument();
+    expect(view.queryByRole("dialog")).not.toBeInTheDocument();
     expect(view.queryByRole("navigation")).not.toBeInTheDocument();
   });
 });

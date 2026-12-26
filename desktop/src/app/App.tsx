@@ -17,7 +17,7 @@ import { LivingBrief } from "../features/desk/LivingBrief";
 import { EphemeralSurface } from "../features/desk/EphemeralSurface";
 import { useDeskCoverage } from "./useDeskCoverage";
 import { useDeskEphemeral } from "./useDeskEphemeral";
-import { listenForSpeech, speechIntakeAvailable } from "./speechIntake";
+import { useHorizonVoice } from "./useHorizonVoice";
 import { Plans } from "../features/plans/Plans";
 import { Review } from "../features/review/Review";
 import { Trust } from "../features/trust/Trust";
@@ -88,7 +88,8 @@ export function App() {
   const reviewResult = surface.review ?? { state: "unavailable" as const, reason: "not_served" };
   const deskAccounts = surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input" ? surface.overview.data.accounts : [];
   const deskCoverage = useDeskCoverage(deskAccounts.map((account) => account.id), control.readAccountLedger, session.readRevision);
-  const ephemeral = useDeskEphemeral({ overview: surface.overview, activity: surface.activity, conversation: surface.conversation, ask: session.askAction, readAccountLedger: control.readAccountLedger, revision: session.readRevision });
+  const modelConnected = (session.settings.state === "ready" || session.settings.state === "partial" || session.settings.state === "needs_input") && session.settings.data.canSend;
+  const ephemeral = useDeskEphemeral({ overview: surface.overview, activity: surface.activity, conversation: surface.conversation, ask: session.askAction, readAccountLedger: control.readAccountLedger, revision: session.readRevision, modelConnected });
   const [vaultDirectory, setVaultDirectory] = useState("");
   const [passphrase, setPassphrase] = useState("");
   const passphraseRef = useRef<HTMLInputElement>(null);
@@ -116,8 +117,6 @@ export function App() {
     if (control.automaticOpenTimedOut) passphraseRef.current?.focus();
   }, [control.automaticOpenTimedOut]);
   const [pickingVaultDirectory, setPickingVaultDirectory] = useState(false);
-  const [voiceListening, setVoiceListening] = useState(false);
-  const voiceAvailable = speechIntakeAvailable();
   const [conversationPlanDraft, setConversationPlanDraft] = useState<PlanDraftResult | null>(null);
   const [planActionReceipt, setPlanActionReceipt] = useState<ActionResult | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -178,6 +177,7 @@ export function App() {
   // Authentication is exclusive. Once it succeeds, the shell remains usable
   // while each destination receives its own read state.
   const openingVault = session.phase === "opening";
+  const voice = useHorizonVoice(openingVault || session.askAction.state === "working");
   const priorityLoading = session.phase === "reading";
   const priorityHasPreviousData = surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input";
   // The capture control targets the newest capture reported by the sidecar registry.
@@ -371,12 +371,6 @@ export function App() {
     conversationContext.questionSubmitted(question, false);
     void control.askViva(question, false, false, "new_question");
     void control.ensureDestination("activity");
-  }
-  function listenFromHorizon() {
-    if (openingVault || voiceListening || !voiceAvailable) return;
-    setVoiceListening(true);
-    const stop = listenForSpeech((said) => askFromHorizon(said), () => setVoiceListening(false));
-    if (!stop) setVoiceListening(false);
   }
   function openExplainMovement(movementId: string) {
     if (openingVault || !control.askAvailable) return;
@@ -673,7 +667,7 @@ export function App() {
         </FeatureBoundary>}
         </section>
       </div>
-      <HorizonIntake askAvailable={control.askAvailable} voiceAvailable={voiceAvailable} voiceListening={voiceListening} working={session.askAction.state === "working"} attachAvailable={control.captureAvailable} onAsk={askFromHorizon} onVoice={listenFromHorizon} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} />
+      <HorizonIntake askAvailable={control.askAvailable} voiceAvailable={voice.available} voiceListening={voice.listening} voiceTranscript={voice.transcript} voiceNote={voice.note} working={session.askAction.state === "working"} attachAvailable={control.captureAvailable} onAsk={askFromHorizon} onVoice={voice.start} onVoiceStop={voice.stop} onVoiceCancel={voice.cancel} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} />
     </main>
     {conversationOpen && <ConversationDialogShell mode={conversationSelection?.mode} resetKey={`${session.requestId}-conversation-${conversationSelection?.mode}`} drawerRef={conversationDrawerRef} closeRef={conversationCloseRef} onDismiss={conversationDialog.dismissAndRestore}><ConversationDrawer onOpenTrust={() => { conversationDialog.cancelPendingRestore(); setOverlay(null); navigate("trust"); }} onOpenSourceDocument={(documentId: string, page: number) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Saved source", relation: "attests", page: String(page) }, false, page)} onContinueAllocation={conversationContext.continueAllocation} context={{ mode: conversationContext.contextMode, onNewConversation: conversationContext.startNewConversation, canContinue: conversationContext.canContinuePreviousConversation, onContinueConversation: conversationContext.continuePreviousConversation }} starterQuestions={starterQuestions} onClearAccountingContext={() => setAccountingContext(null)} accountingContext={accountingContext} onUndoCorrection={control.undoAccountingCorrection} mode={conversationSelection?.mode} result={surface.conversation} selectedQueue={session.selectedQueue} onSelectQueue={control.selectQueue} onOpenFigure={openConversationFigure} onReviewPlan={(draft: ConversationGoalDraft) => { conversationDialog.cancelPendingRestore(); setPlanActionReceipt(null); setConversationPlanDraft({ state: "settled", kind: draft.kind, message: draft.message, reason: draft.reason, draft: draft.draft }); control.navigate("plans"); setOverlay(null); requestAnimationFrame(() => (document.getElementById("plans-draft-title") ?? pageTitleRef.current)?.focus()); }} ask={control.askAvailable ? { state: session.askAction, onAsk: (question: string, mirrored: boolean, planRequest = false, contextMode = "new_question", movementIds?: readonly string[]) => { const recovery = conversationContext.consumeContinuationRecovery(contextMode, Boolean(movementIds?.length)); conversationContext.questionSubmitted(question, Boolean(movementIds?.length)); void control.askViva(question, mirrored, planRequest, contextMode, movementIds, recovery); } } : null} controls={{ state: session.questionAction, onAnswer: answerQuestion, onConfirm: confirmProposal, onDecline: declineQuestion }} />{conversationSelection?.mode === "review" && resolvedReview && nextReviewItem ? <div className="review-next-step"><span>{reviewReceipt}</span><button className="secondary-button" type="button" onClick={() => {
       if (nextReviewItem.target.kind === "transaction") { conversationDialog.cancelPendingRestore(); setOverlay(null); openReviewTransaction(nextReviewItem.target, nextReviewItem.id); }

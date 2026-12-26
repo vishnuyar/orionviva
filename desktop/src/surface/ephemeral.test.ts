@@ -70,7 +70,7 @@ describe("ephemeral evidence", () => {
     expect(evidence.entries).toEqual([]);
   });
 
-  it("shows a grounded answer and leaves a missing cited figure unreported", () => {
+  it("locks vault facts first and leaves a missing cited figure unreported", () => {
     const evidence = answerEvidence("What moved?", {
       state: "settled", question: "What moved?", authoritative: true,
       result: { state: "settled", outcome: { kind: "completed", message: "Done.", reason: "" } },
@@ -81,8 +81,41 @@ describe("ephemeral evidence", () => {
         options: [], missing: [], spoken: { maySpeak: false, withheld: "", parts: [], text: "", gradeSentence: "", citationSentence: "", localOnly: "" },
       },
     }, { state: "absent", reason: "not_read" }, { state: "ready", data: overview });
-    expect(evidence.figure).toBe("Cash moved.");
-    expect(evidence.accounts[0]?.value).toBe("Figure unavailable");
+    expect(evidence.figure).toBe("USD 10.00");
+    expect(evidence.asOf).toBe("2026-06-30");
+    expect(evidence.accounts.some((row) => row.value === "USD 10.00")).toBe(false);
+    expect(evidence.accounts.some((row) => row.value === "USD 4.00")).toBe(true);
+    expect(evidence.accounts.some((row) => row.value === "Balance unavailable")).toBe(true);
+    expect(evidence.accounts.some((row) => row.value === "Figure unavailable")).toBe(true);
+    expect(evidence.synthesis?.explanation).toBe("Cash moved.");
+    expect(evidence.synthesis?.explanationKind).toBe("deterministic");
+    expect(evidence.synthesis?.lockedLead).toBe("Locked vault facts");
     expect(evidence.placement).toBe("horizon");
+    expect(JSON.stringify(evidence)).not.toMatch(/USD 0/);
+  });
+
+  it("shows the two progress cues while a query is locking and then explaining", () => {
+    const locking = answerEvidence("What moved?", { state: "working", question: "What moved?" }, { state: "absent", reason: "not_read" }, { state: "absent", reason: "not_read" }, "locking");
+    expect(locking.synthesis?.progress).toBe("Locking vault records…");
+    expect(locking.synthesis?.explanation).toBe("");
+    const explaining = answerEvidence("What moved?", { state: "working", question: "What moved?" }, { state: "absent", reason: "not_read" }, { state: "ready", data: overview }, "explaining");
+    expect(explaining.synthesis?.progress).toBe("Explaining from locked facts…");
+    expect(explaining.figure).toBe("USD 10.00");
+    expect(explaining.accounts.some((row) => row.value === "USD 4.00")).toBe(true);
+  });
+
+  it("labels a model-explained answer separately from a deterministic one", () => {
+    const turn = {
+      question: "What moved?", text: "Cash moved.", answered: true, status: "answered" as const, outcomeTag: "", refusal: "",
+      grade: "corroborated", gradeSentence: "Stood behind.",
+      figures: [], options: [], missing: [], spoken: { maySpeak: false, withheld: "", parts: [], text: "", gradeSentence: "", citationSentence: "", localOnly: "" },
+    };
+    const ask = {
+      state: "settled" as const, question: "What moved?", authoritative: true,
+      result: { state: "settled" as const, outcome: { kind: "completed" as const, message: "Done.", reason: "" } },
+      turn,
+    };
+    expect(answerEvidence("What moved?", ask, { state: "absent", reason: "not_read" }, { state: "ready", data: overview }, "settled", true).synthesis?.explanationLabel).toBe("Model-explained from the locked facts.");
+    expect(answerEvidence("What moved?", ask, { state: "absent", reason: "not_read" }, { state: "ready", data: overview }, "settled", false).synthesis?.explanationLabel).toBe("Deterministic answer from the locked facts.");
   });
 });

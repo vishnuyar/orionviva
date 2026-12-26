@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { accountGroupLabel } from "../components/accountGroups";
-import { accountEvidence, answerEvidence, coverageEvidence, groupEvidence, netWorthEvidence, type EphemeralEvidence, type EphemeralFocus } from "../surface/ephemeral";
+import { accountEvidence, answerEvidence, coverageEvidence, groupEvidence, netWorthEvidence, type EphemeralEvidence, type EphemeralFocus, type SynthesisPhase } from "../surface/ephemeral";
 import type { AccountLedgerData, AccountView, ActivityData, AskActionState, ConversationData, FeatureResult, OverviewData } from "../surface/types";
 
 function overviewData(result: FeatureResult<OverviewData>): OverviewData | null {
@@ -14,7 +14,7 @@ function membersFor(overview: OverviewData, label: string) {
 }
 
 export function useDeskEphemeral({
-  overview, activity, conversation, ask, readAccountLedger, revision,
+  overview, activity, conversation, ask, readAccountLedger, revision, modelConnected,
 }: {
   overview: FeatureResult<OverviewData>;
   activity: FeatureResult<ActivityData>;
@@ -22,9 +22,11 @@ export function useDeskEphemeral({
   ask: AskActionState;
   readAccountLedger: (accountId: string) => Promise<FeatureResult<AccountLedgerData>>;
   revision: string;
+  modelConnected: boolean;
 }) {
   const [focus, setFocus] = useState<EphemeralFocus | null>(null);
   const [ledger, setLedger] = useState<FeatureResult<AccountLedgerData> | null>(null);
+  const [answerPhase, setAnswerPhase] = useState<SynthesisPhase>("settled");
   const readRef = useRef(readAccountLedger);
   readRef.current = readAccountLedger;
   const accountId = focus?.kind === "account" || focus?.kind === "coverage" ? focus.accountId : "";
@@ -38,6 +40,21 @@ export function useDeskEphemeral({
     void readRef.current(accountId).then((result) => { if (!cancelled) setLedger(result); });
     return () => { cancelled = true; };
   }, [accountId, revision]);
+
+  useEffect(() => {
+    if (focus?.kind !== "answer") {
+      setAnswerPhase("settled");
+      return undefined;
+    }
+    const working = ask.state === "working" && ask.question === focus.question;
+    if (!working) {
+      setAnswerPhase("settled");
+      return undefined;
+    }
+    setAnswerPhase("locking");
+    const frame = requestAnimationFrame(() => setAnswerPhase("explaining"));
+    return () => cancelAnimationFrame(frame);
+  }, [focus, ask]);
 
   useEffect(() => {
     if (!focus) return undefined;
@@ -64,7 +81,7 @@ export function useDeskEphemeral({
     else if (focus.kind === "account") evidence = accountEvidence(data, focus.accountId, ledger, activity);
     else if (focus.kind === "coverage") evidence = coverageEvidence(data, focus.accountId, focus.month, ledger, activity);
   }
-  if (focus?.kind === "answer") evidence = answerEvidence(focus.question, ask, conversation, overview);
+  if (focus?.kind === "answer") evidence = answerEvidence(focus.question, ask, conversation, overview, answerPhase, modelConnected);
 
   return {
     focus,

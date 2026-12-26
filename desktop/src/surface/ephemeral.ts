@@ -24,6 +24,18 @@ export type EphemeralInspect = "accounts" | "activity" | "documents";
 
 export type EphemeralRow = { key: string; label: string; value: string; missing: boolean };
 
+export type SynthesisPhase = "locking" | "explaining" | "settled";
+export type ExplanationKind = "deterministic" | "model" | "";
+
+export type EphemeralSynthesis = {
+  phase: SynthesisPhase;
+  progress: string;
+  lockedLead: string;
+  explanation: string;
+  explanationKind: ExplanationKind;
+  explanationLabel: string;
+};
+
 export type EphemeralEvidence = {
   title: string;
   figure: string;
@@ -38,6 +50,7 @@ export type EphemeralEvidence = {
   inspect: EphemeralInspect | null;
   inspectLabel: string;
   placement: "desk" | "horizon";
+  synthesis?: EphemeralSynthesis | null;
 };
 
 const ENTRY_LIMIT = 6;
@@ -295,48 +308,148 @@ function latestAnswer(conversation: FeatureResult<ConversationData>, question: s
   return null;
 }
 
+function citedRow(figure: TurnView["figures"][number]): EphemeralRow {
+  const shown = figureText(figure.written);
+  const dated = figure.dated?.trim() ? ` · as of ${figure.dated}` : "";
+  return {
+    key: figure.id,
+    label: `${figure.what.trim() || "Cited figure"}${dated}`,
+    value: shown.figureMissing ? "Figure unavailable" : shown.figure,
+    missing: shown.figureMissing,
+  };
+}
+
+function lockVaultFacts(overview: FeatureResult<OverviewData>, turn: TurnView | null): {
+  figure: string;
+  figureMissing: boolean;
+  asOf: string;
+  gradeLabel: string;
+  status: string;
+  accounts: EphemeralRow[];
+  sources: EvidenceLink[];
+  notes: string[];
+} {
+  const picture = readyData(overview);
+  const accounts: EphemeralRow[] = [];
+  const sources: EvidenceLink[] = [];
+  const notes: string[] = ["These figures come from this vault. They are not invented."];
+  if (!picture) {
+    notes.push("The live vault read is not ready yet.");
+    return { figure: "", figureMissing: true, asOf: "", gradeLabel: "", status: "", accounts, sources, notes };
+  }
+  const lead = picture.picture.figures[0] ?? null;
+  const shown = lead ? figureText(lead.display) : { figure: "", figureMissing: true };
+  if (lead) collectLinks(lead.evidenceLinks, sources);
+  for (const figure of picture.picture.figures) {
+    collectLinks(figure.evidenceLinks, sources);
+    if (figure === lead) continue;
+    const row = figureText(figure.display);
+    accounts.push({
+      key: `net-worth:${figure.id}`,
+      label: figure.currency.trim() ? `Net worth · ${figure.currency}` : "Net worth",
+      value: row.figureMissing ? "Net worth unavailable" : row.figure,
+      missing: row.figureMissing,
+    });
+  }
+  for (const account of picture.accounts) {
+    accounts.push(accountRow(account));
+    collectLinks(account.evidenceLinks, sources);
+    if (!account.asOf.trim()) notes.push(`${accountName(account)}: as-of date unreported.`);
+  }
+  if (turn) {
+    for (const figure of turn.figures) {
+      collectLinks(figure.evidenceLinks, sources);
+      const row = citedRow(figure);
+      let seen = false;
+      if (lead && !row.missing && (row.value === figureText(lead.display).figure || lead.display.includes(row.value) || row.value.includes(lead.display))) seen = true;
+      for (const held of accounts) if (!row.missing && (held.value === row.value || held.value.includes(row.value) || row.value.includes(held.value))) seen = true;
+      if (!seen) accounts.push(row);
+    }
+  }
+  if (!accounts.length) notes.push("No locked vault figures were in this read.");
+  const asOf = asOfText(lead?.asOf ?? "") || asOfText(picture.picture.readOn);
+  return {
+    figure: lead ? (shown.figureMissing ? "Net worth unavailable" : shown.figure) : "",
+    figureMissing: !lead || shown.figureMissing,
+    asOf,
+    gradeLabel: lead?.gradeLabel ?? "",
+    status: lead?.gradeDescription ?? "",
+    accounts, sources, notes,
+  };
+}
+
+function explanationCopy(
+  working: boolean,
+  settled: Extract<AskActionState, { state: "settled" }> | null,
+  turn: TurnView | null,
+): string {
+  if (working) return "";
+  if (turn?.text.trim()) return turn.text.trim();
+  if (settled && settled.result.state !== "settled") return "The vault did not return a settled answer.";
+  if (settled?.result.state === "settled" && settled.result.outcome.kind === "refused") {
+    return settled.result.outcome.message.trim() || turn?.refusal.trim() || "The vault refused this question.";
+  }
+  if (turn?.refusal.trim()) return turn.refusal.trim();
+  return "No grounded answer was in this vault read.";
+}
+
+function explanationKind(working: boolean, modelConnected: boolean, turn: TurnView | null): ExplanationKind {
+  if (working || !turn) return "";
+  return modelConnected ? "model" : "deterministic";
+}
+
+function explanationLabel(kind: ExplanationKind): string {
+  if (kind === "model") return "Model-explained from the locked facts.";
+  if (kind === "deterministic") return "Deterministic answer from the locked facts.";
+  return "";
+}
+
+function progressCopy(phase: SynthesisPhase): string {
+  if (phase === "locking") return "Locking vault records…";
+  if (phase === "explaining") return "Explaining from locked facts…";
+  return "";
+}
+
 export function answerEvidence(
   question: string,
   ask: AskActionState,
   conversation: FeatureResult<ConversationData>,
   overview: FeatureResult<OverviewData>,
+  phase: SynthesisPhase = "settled",
+  modelConnected = false,
 ): EphemeralEvidence {
-  const notes: string[] = [];
-  const sources: EvidenceLink[] = [];
-  const accounts: EphemeralRow[] = [];
   const working = ask.state === "working" && ask.question === question;
   const settled = ask.state === "settled" && ask.question === question ? ask : null;
   const turn = settled?.turn ?? latestAnswer(conversation, question);
-  if (working) notes.push("Reading this vault for an answer.");
-  if (settled && settled.result.state !== "settled") notes.push("The vault did not return a settled answer.");
-  if (settled?.result.state === "settled" && settled.result.outcome.kind === "refused") {
-    notes.push(settled.result.outcome.message.trim() || "The vault refused this question.");
-  }
-  if (turn?.text.trim()) {
-    for (const figure of turn.figures) {
-      const shown = figureText(figure.written);
-      accounts.push({ key: figure.id, label: figure.what.trim() || "Cited figure", value: shown.figureMissing ? "Figure unavailable" : shown.figure, missing: shown.figureMissing });
-      collectLinks(figure.evidenceLinks, sources);
-    }
-    if (turn.gradeSentence.trim()) notes.push(turn.gradeSentence);
-    if (turn.refusal.trim()) notes.push(turn.refusal);
-    for (const missing of turn.missing) if (missing.question.trim()) notes.push(missing.question);
-  } else if (!working) {
-    notes.push("No grounded answer was in this vault read.");
-  }
-  const picture = readyData(overview);
-  if (picture && turn?.figures.length) {
-    for (const account of picture.accounts) accounts.push(accountRow(account));
-  }
+  const locked = lockVaultFacts(overview, working ? null : turn);
+  const pictureReady = readyData(overview) !== null;
+  const resolved: SynthesisPhase = !working ? "settled" : (!pictureReady || phase === "locking" ? "locking" : "explaining");
+  const kind = explanationKind(working, modelConnected, turn);
+  const notes = [...locked.notes];
+  if (turn?.gradeSentence.trim()) notes.push(turn.gradeSentence);
+  if (turn) for (const missing of turn.missing) if (missing.question.trim()) notes.push(missing.question);
   return {
     title: question.trim() || "Question",
-    figure: turn?.text.trim() || (working ? "Waiting for the vault." : "Answer unavailable"),
-    figureMissing: !turn?.text.trim(),
-    asOf: "",
-    gradeLabel: turn?.grade ?? "",
-    status: turn?.gradeSentence ?? "",
-    accounts, entries: [], sources, notes,
-    inspect: "activity", inspectLabel: inspectCopy("activity"), placement: "horizon",
+    figure: locked.figure,
+    figureMissing: locked.figureMissing,
+    asOf: locked.asOf,
+    gradeLabel: locked.gradeLabel,
+    status: locked.status,
+    accounts: locked.accounts,
+    entries: [],
+    sources: locked.sources,
+    notes,
+    inspect: null,
+    inspectLabel: "",
+    placement: "horizon",
+    synthesis: {
+      phase: resolved,
+      progress: progressCopy(resolved),
+      lockedLead: "Locked vault facts",
+      explanation: explanationCopy(working, settled, turn),
+      explanationKind: kind,
+      explanationLabel: explanationLabel(kind),
+    },
   };
 }
 
