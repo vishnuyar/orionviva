@@ -56,6 +56,9 @@ def test_expanded_sample_exercises_containment_presence_and_connections(tmp_path
         assert nodes[CHECKING]["health"]["role"] == "liquidity"
         assert nodes[RETIREMENT]["health"]["role"] == "growth"
         assert nodes[HSA]["figure"]["amount"] == "1800.00"
+        ready = financial_body(vault.ledger.projection(), READ_ON, declaration())
+        assert _nodes(ready)[HSA]["figure"]["display"] == "USD 1,800.00"
+        assert _nodes(ready)[CARD]["figure"]["display"] == "USD 442.00"
         assert nodes[CARD]["figure"]["doc_id"]
         assert nodes[SAVINGS]["health"]["clarity"]["state"] == "stale"
         assert nodes["protection:hearth-cover"]["health"]["clarity"]["state"] == "inferred"
@@ -72,6 +75,7 @@ def test_missing_figures_are_omitted_rather_than_zero(tmp_path):
         ghost = _nodes(graph)["protection:hearth-cover"]
         assert ghost["figure"] is None
         assert ghost["rollup"]["net_equity"] is None
+        assert ghost["rollup"]["net_equity_display"] == ""
     finally:
         vault.close()
 
@@ -126,6 +130,26 @@ def test_sql_financial_body_matches_canonical_graph(tmp_path):
             assert sql_nodes[node_id]["presence"] == node["presence"]
             assert sql_nodes[node_id]["figure"] == node["figure"]
             assert sql_nodes[node_id]["parent_id"] == node["parent_id"]
+    finally:
+        vault.close()
+
+
+def test_body_sample_opens_with_the_declared_membranes(tmp_path, monkeypatch):
+    monkeypatch.setenv("VIVA_DEMO_HOME", str(tmp_path / "demo"))
+    from viva.desktop_bridge.body_sample import open_ready
+    from viva.sample.body_vault import VERSION
+    vault, created = open_ready()
+    try:
+        assert created is False
+        assert VERSION == "body-h1-2021-v1"
+        payload = OpenedVaultSurfaceProvider(vault).read_surface(
+            "financial_body", {"read_on": READ_ON})
+        names = {node["name"] for node in payload["nodes"]}
+        assert "Morgan household" in names
+        assert "Morgan family trust" in names
+        assert payload["nodes"]
+        home = _nodes(payload)[HOME]
+        assert home["rollup"]["net_equity_display"] == "USD 102,000.00"
     finally:
         vault.close()
 

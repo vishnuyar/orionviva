@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import type { AccountLedgerData, FeatureResult, SpendingBreakdownData, SpendingRequest } from "../surface/types";
+import type { AccountLedgerData, FeatureResult, FinancialBodyData, SpendingBreakdownData, SpendingRequest } from "../surface/types";
 import type { LazyDestination } from "./session";
 import { liveReadingSnapshot } from "./session";
 import { priorityAttemptCanPublish, destinationReadFailed } from "./sessionCoordination";
@@ -285,6 +285,20 @@ export function useSessionReads(context: Coordination) {
     // Navigation can request the selected account on demand without placing a
     // potentially large ledger in the all-surface startup snapshot. Pages are
     // returned separately; this layer never merges or de-duplicates rows.
+    async readFinancialBody(): Promise<FeatureResult<FinancialBodyData>> {
+      const reader = source?.financialBodyReader ?? null;
+      if (!reader) return { state: "unavailable", reason: "not_served" };
+      const activeRequest = requestId.current;
+      const activeRevision = surfaceRevision.current;
+      const activeSource = source;
+      const result = await reader.read();
+      if (requestId.current !== activeRequest
+          || surfaceRevision.current !== activeRevision
+          || sourceIdentity.current !== activeSource) {
+        return { state: "absent", reason: "stale_read" };
+      }
+      return result;
+    },
     async readAccountLedger(accountId: string, cursor?: string, limit?: number): Promise<FeatureResult<AccountLedgerData>> {
       if (!accountLedgerReader || !accountId.trim()) return { state: "absent", reason: "not_available" };
       const activeRequest = requestId.current;

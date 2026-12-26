@@ -27,6 +27,23 @@
   --missing: #9CA3AF;
   --missing-tint: #F3F4F6;
   --horizon: rgba(255, 255, 255, 0.92);
+  --body-liquidity: #0F766E;
+  --body-liquidity-tint: #F0FDFA;
+  --body-growth: #3F5D4E;
+  --body-growth-tint: #F3F6F4;
+  --body-secured: #A16207;
+  --body-secured-tint: #FFFBEB;
+  --body-drag: #9A3412;
+  --body-drag-tint: #FFF7ED;
+  --body-income: #1D4E4A;
+  --body-income-tint: #F0FDFA;
+  --body-protection: #57534E;
+  --body-protection-tint: #F5F5F4;
+  --body-membrane: rgba(17, 24, 39, 0.06);
+  --body-membrane-line: rgba(17, 24, 39, 0.10);
+  --body-strain: #9A3412;
+  --body-watch: #A16207;
+  --body-thread: rgba(17, 24, 39, 0.16);
 
   /* Type. Eight steps, closed: a size that is not one of these is not a size
      this product has. Only the largest step responds to viewport width. */

@@ -26,7 +26,8 @@
 }
 
 .desk-shell .page-heading { margin-bottom: var(--space-sm); }
-.desk-shell .content-wrap:has(.living-brief) .page-heading {
+.desk-shell .content-wrap:has(.living-brief) .page-heading,
+.desk-shell .content-wrap:has(.financial-body) .page-heading {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -39,6 +40,9 @@
   width: min(var(--measure-desk), 100%);
   margin: 0 auto;
   padding: var(--space-xs) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
+}
+.desk-shell .content-wrap:has(.financial-body) {
+  padding-bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-2xl));
 }
 
 .desk-shell .page-heading h1 {

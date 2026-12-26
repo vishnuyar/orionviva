@@ -1,0 +1,229 @@
+import { displayMagnitude } from "./spatial";
+import type { BodyNodeView, FinancialBodyData } from "./types";
+
+export const BODY_FIELD_WIDTH = 1104;
+export const BODY_FIELD_HEIGHT = 512;
+export const BODY_ORB_MIN = 58;
+export const BODY_ORB_MAX = 188;
+const MEMBRANE_PAD = 40;
+const ORB_GAP = 28;
+const NEST_RATIO = 0.52;
+const LABEL_BAND = 40;
+const LABEL_WIDTH = 118;
+
+export type BodyOrbPlace = { id: string; x: number; y: number; diameter: number; nested: boolean };
+export type BodyMembranePlace = { id: string; x: number; y: number; width: number; height: number; label: string };
+export type BodyLayout = { width: number; height: number; membranes: BodyMembranePlace[]; orbs: BodyOrbPlace[]; focusId: string };
+
+function packHalf(diameter: number): number {
+  if (diameter < 108) return Math.max(diameter / 2, LABEL_WIDTH / 2);
+  return diameter / 2;
+}
+
+function childrenOf(nodes: readonly BodyNodeView[], parentId: string): BodyNodeView[] {
+  return nodes.filter((node) => node.parentId === parentId);
+}
+
+function nodeById(nodes: readonly BodyNodeView[], id: string): BodyNodeView | undefined {
+  return nodes.find((node) => node.id === id);
+}
+
+function magnitudeOf(node: BodyNodeView): number | null {
+  if (node.figure?.display) return displayMagnitude(node.figure.display);
+  if (node.rollup?.grossAssetsDisplay) return displayMagnitude(node.rollup.grossAssetsDisplay);
+  if (node.rollup?.netEquityDisplay) return displayMagnitude(node.rollup.netEquityDisplay);
+  return null;
+}
+
+function largestMagnitude(nodes: readonly BodyNodeView[]): number {
+  let max = 0;
+  for (const node of nodes) {
+    const value = magnitudeOf(node);
+    if (value !== null && value > max) max = value;
+  }
+  return max;
+}
+
+export function bodyOrbDiameter(node: BodyNodeView, maxMagnitude: number): number {
+  if (node.presence === "inferred_absent" || magnitudeOf(node) === null || maxMagnitude <= 0) return BODY_ORB_MIN;
+  const magnitude = magnitudeOf(node) ?? 0;
+  const scaled = BODY_ORB_MAX * Math.sqrt(magnitude / maxMagnitude);
+  if (scaled < BODY_ORB_MIN) return BODY_ORB_MIN;
+  if (scaled > BODY_ORB_MAX) return BODY_ORB_MAX;
+  return scaled;
+}
+
+function nestDiameter(child: BodyNodeView, parentDiameter: number, maxMagnitude: number): number {
+  const sized = bodyOrbDiameter(child, maxMagnitude);
+  const cap = parentDiameter * NEST_RATIO;
+  return sized < cap ? sized : cap;
+}
+
+type Packed = { id: string; x: number; y: number; diameter: number };
+
+function packCircles(items: readonly { id: string; diameter: number }[]): Packed[] {
+  const ranked = [...items].sort((left, right) => right.diameter - left.diameter || (left.id < right.id ? -1 : 1));
+  const placed: Packed[] = [];
+  for (const item of ranked) {
+    if (!placed.length) {
+      placed.push({ id: item.id, x: 0, y: 0, diameter: item.diameter });
+      continue;
+    }
+    let best: Packed | null = null;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const host of placed) {
+      for (let step = 0; step < 16; step += 1) {
+        const angle = (Math.PI * 2 * step) / 16;
+        const radius = packHalf(host.diameter) + packHalf(item.diameter) + ORB_GAP;
+        const x = host.x + Math.cos(angle) * radius;
+        const y = host.y + Math.sin(angle) * radius;
+        if (placed.some((other) => {
+          const dx = x - other.x;
+          const dy = y - other.y;
+          const need = packHalf(other.diameter) + packHalf(item.diameter) + ORB_GAP - 0.5;
+          return dx * dx + dy * dy < need * need;
+        })) continue;
+        const score = x * x + y * y + y * 0.2;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { id: item.id, x, y, diameter: item.diameter };
+        }
+      }
+    }
+    if (!best) {
+      const last = placed[placed.length - 1];
+      best = { id: item.id, x: last.x + last.diameter / 2 + item.diameter / 2 + ORB_GAP, y: last.y, diameter: item.diameter };
+    }
+    placed.push(best);
+  }
+  return placed;
+}
+
+function boundsOf(placed: readonly Packed[]): { minX: number; minY: number; maxX: number; maxY: number } {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const orb of placed) {
+    const half = packHalf(orb.diameter);
+    const extra = orb.diameter < 108 ? LABEL_BAND : 0;
+    if (orb.x - half < minX) minX = orb.x - half;
+    if (orb.y - orb.diameter / 2 < minY) minY = orb.y - orb.diameter / 2;
+    if (orb.x + half > maxX) maxX = orb.x + half;
+    if (orb.y + orb.diameter / 2 + extra > maxY) maxY = orb.y + orb.diameter / 2 + extra;
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+function shiftPacked(placed: readonly Packed[], dx: number, dy: number): Packed[] {
+  return placed.map((orb) => ({ ...orb, x: orb.x + dx, y: orb.y + dy }));
+}
+
+function layoutMembraneContents(nodes: readonly BodyNodeView[], membrane: BodyNodeView, originX: number, originY: number, maxMagnitude: number): { membrane: BodyMembranePlace; orbs: BodyOrbPlace[] } {
+  const kids = childrenOf(nodes, membrane.id).filter((node) => node.presence !== "declared_absent");
+  const nestedIds = new Set(kids.flatMap((kid) => childrenOf(nodes, kid.id).map((child) => child.id)));
+  const top = kids.filter((kid) => !nestedIds.has(kid.id));
+  const diameters = top.map((kid) => {
+    const nested = childrenOf(nodes, kid.id);
+    const own = bodyOrbDiameter(kid, maxMagnitude);
+    if (!nested.length) return { id: kid.id, diameter: own };
+    return { id: kid.id, diameter: own < 180 ? 180 : own };
+  });
+  const packed = packCircles(diameters);
+  const box = packed.length ? boundsOf(packed) : { minX: 0, minY: 0, maxX: 80, maxY: 80 };
+  const width = Math.max(box.maxX - box.minX + MEMBRANE_PAD * 2, 220);
+  const height = Math.max(box.maxY - box.minY + MEMBRANE_PAD * 2 + 18, 180);
+  const shifted = shiftPacked(packed, originX + MEMBRANE_PAD - box.minX, originY + MEMBRANE_PAD + 10 - box.minY);
+  const orbs: BodyOrbPlace[] = [];
+  for (const item of shifted) {
+    orbs.push({ id: item.id, x: item.x, y: item.y, diameter: item.diameter, nested: false });
+    const parent = nodeById(nodes, item.id);
+    if (!parent) continue;
+    for (const child of childrenOf(nodes, parent.id)) {
+      const diameter = nestDiameter(child, item.diameter, maxMagnitude);
+      orbs.push({ id: child.id, x: item.x, y: item.y + item.diameter * 0.16, diameter, nested: true });
+    }
+  }
+  return {
+    membrane: { id: membrane.id, x: originX, y: originY, width, height, label: membrane.membrane || membrane.name },
+    orbs,
+  };
+}
+
+function fitInto(layout: BodyLayout, width: number, height: number): BodyLayout {
+  const scaleX = layout.width > 0 ? width / layout.width : 1;
+  const scaleY = layout.height > 0 ? height / layout.height : 1;
+  const scale = Math.min(scaleX, scaleY, 1);
+  if (scale === 1 && layout.width <= width && layout.height <= height) return layout;
+  return {
+    width,
+    height,
+    focusId: layout.focusId,
+    membranes: layout.membranes.map((item) => ({ ...item, x: item.x * scale, y: item.y * scale, width: item.width * scale, height: item.height * scale })),
+    orbs: layout.orbs.map((item) => ({ ...item, x: item.x * scale, y: item.y * scale, diameter: item.diameter * scale })),
+  };
+}
+
+function rootLayout(data: FinancialBodyData, width: number, height: number): BodyLayout {
+  const membranes = data.roots.map((id) => nodeById(data.nodes, id)).filter((node): node is BodyNodeView => Boolean(node));
+  const maxMagnitude = largestMagnitude(data.nodes);
+  const laid = membranes.map((membrane) => layoutMembraneContents(data.nodes, membrane, 0, 0, maxMagnitude));
+  const individual = laid.find((item) => item.membrane.label === "individual") ?? laid[0];
+  const rest = laid.filter((item) => item !== individual);
+  const membranesOut: BodyMembranePlace[] = [];
+  const orbs: BodyOrbPlace[] = [];
+  let cursorX = 0;
+  if (individual) {
+    membranesOut.push({ ...individual.membrane, x: 0, y: 0 });
+    orbs.push(...individual.orbs);
+    cursorX = individual.membrane.width + 20;
+  }
+  let cursorY = 0;
+  for (const item of rest) {
+    const dx = cursorX - item.membrane.x;
+    const dy = cursorY - item.membrane.y;
+    membranesOut.push({ ...item.membrane, x: item.membrane.x + dx, y: item.membrane.y + dy });
+    orbs.push(...item.orbs.map((orb) => ({ ...orb, x: orb.x + dx, y: orb.y + dy })));
+    cursorY += item.membrane.height + 16;
+  }
+  const right = membranesOut.reduce((max, item) => Math.max(max, item.x + item.width), 0);
+  const bottom = membranesOut.reduce((max, item) => Math.max(max, item.y + item.height), 0);
+  return fitInto({ width: Math.max(right, 1), height: Math.max(bottom, 1), membranes: membranesOut, orbs, focusId: "" }, width, height);
+}
+
+function focusLayout(data: FinancialBodyData, focusId: string, width: number, height: number): BodyLayout {
+  const focus = nodeById(data.nodes, focusId);
+  if (!focus) return rootLayout(data, width, height);
+  const maxMagnitude = largestMagnitude(data.nodes);
+  if (focus.kind === "entity") {
+    const laid = layoutMembraneContents(data.nodes, focus, 0, 0, maxMagnitude);
+    return fitInto({ width: laid.membrane.width, height: laid.membrane.height, membranes: [laid.membrane], orbs: laid.orbs, focusId }, width, height);
+  }
+  const diameter = Math.min(width, height) * 0.52;
+  const orbs: BodyOrbPlace[] = [{ id: focus.id, x: width / 2, y: height / 2, diameter, nested: false }];
+  for (const child of childrenOf(data.nodes, focus.id)) {
+    orbs.push({ id: child.id, x: width / 2 + diameter * 0.12, y: height / 2 + diameter * 0.16, diameter: diameter * NEST_RATIO, nested: true });
+  }
+  return { width, height, membranes: [], orbs, focusId };
+}
+
+export function layoutFinancialBody(data: FinancialBodyData, focusId: string, width = BODY_FIELD_WIDTH, height = BODY_FIELD_HEIGHT): BodyLayout {
+  if (focusId) return focusLayout(data, focusId, width, height);
+  return rootLayout(data, width, height);
+}
+
+export function bodyParentId(data: FinancialBodyData, id: string): string {
+  return nodeById(data.nodes, id)?.parentId ?? "";
+}
+
+export function bodyFocusPath(data: FinancialBodyData, focusId: string): BodyNodeView[] {
+  const path: BodyNodeView[] = [];
+  let current = focusId;
+  while (current) {
+    const node = nodeById(data.nodes, current);
+    if (!node) break;
+    path.unshift(node);
+    current = node.parentId;
+  }
+  return path;
+}

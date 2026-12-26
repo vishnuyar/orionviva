@@ -1,0 +1,138 @@
+/* Financial Body canvas. Hue is role, vitality is strain, clarity is data state. */
+
+.financial-body {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0 auto;
+  max-width: 100%;
+}
+.financial-body-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: baseline;
+  min-height: var(--space-xl);
+  color: var(--muted);
+  font-size: var(--text-fine);
+}
+.financial-body-stage {
+  position: relative;
+  margin: 0 auto;
+  max-width: 100%;
+}
+.body-membrane {
+  position: absolute;
+  display: block;
+  padding: var(--space-sm);
+  border: var(--stroke-width) solid var(--body-membrane-line);
+  border-radius: var(--radius-xl);
+  background: var(--body-membrane);
+  min-width: 0;
+  min-height: 0;
+  text-align: left;
+}
+.body-membrane-label {
+  color: var(--muted);
+  font-size: var(--text-fine);
+  letter-spacing: 0.04em;
+}
+.body-threads {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.body-thread {
+  fill: none;
+  stroke: var(--body-thread);
+  stroke-width: var(--stroke-width);
+}
+.body-thread-rest { opacity: 0.62; }
+.body-thread-focus { opacity: 0.9; }
+.body-thread-collateral { stroke-dasharray: 2 6; }
+.body-thread-protection { stroke-dasharray: 1 7; }
+.body-thread-reconciliation { stroke-dasharray: 8 6; }
+.body-orb {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-hair);
+  padding: var(--space-sm);
+  border: var(--stroke-width) solid var(--line);
+  border-radius: var(--radius-circle);
+  background: var(--canvas-raised);
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  text-align: center;
+}
+.body-orb-name,
+.body-orb-figure,
+.body-orb-ghost-label,
+.body-orb-age {
+  max-width: calc(100% - var(--space-sm));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: var(--leading-tight);
+}
+.body-orb-compact .body-orb-name,
+.body-orb-compact .body-orb-figure,
+.body-orb-compact .body-orb-ghost-label,
+.body-orb-compact .body-orb-age {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 7.5rem;
+  white-space: nowrap;
+}
+.body-orb-compact .body-orb-name { top: calc(100% + var(--space-xs)); }
+.body-orb-compact .body-orb-figure { top: calc(100% + var(--space-lg)); }
+.body-orb-compact .body-orb-ghost-label { top: calc(100% + var(--space-lg)); }
+.body-orb-home { justify-content: flex-start; padding-top: var(--space-md); }
+.body-orb-name { font-size: var(--text-fine); font-weight: var(--weight-medium); color: var(--ink); }
+.body-orb-figure { font-size: var(--text-fine); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+.body-orb-ghost-label,
+.body-orb-age { font-size: var(--text-fine); color: var(--muted); }
+.body-role-liquidity { border-color: var(--body-liquidity); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-liquidity-tint)); }
+.body-role-growth { border-color: var(--body-growth); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-growth-tint)); }
+.body-role-secured { border-color: var(--body-secured); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-secured-tint)); }
+.body-role-drag { border-color: var(--body-drag); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-drag-tint)); }
+.body-role-income { border-color: var(--body-income); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-income-tint)); }
+.body-role-protection { border-color: var(--body-protection); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-protection-tint)); }
+.body-vitality-watch { box-shadow: 0 0 0 var(--space-xs) var(--body-secured-tint); }
+.body-vitality-strain { box-shadow: 0 0 0 var(--space-xs) var(--body-drag-tint), 0 0 0 var(--space-sm) var(--body-membrane); }
+.body-clarity-stale { border-style: dashed; }
+.body-clarity-stale::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-xs) * -1);
+  border: var(--stroke-width) dashed var(--body-membrane-line);
+  border-radius: var(--radius-circle);
+  pointer-events: none;
+}
+.body-clarity-ghost {
+  border-style: dashed;
+  opacity: 0.72;
+  background: var(--canvas);
+}
+.body-orb-nested { z-index: 2; padding: var(--space-xs); }
+.body-orb-nested .body-orb-name { max-width: 100%; }
+.financial-body-whisper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  color: var(--muted);
+  font-size: var(--text-fine);
+  max-width: 100%;
+}
+.financial-body-whisper p { margin: 0; }
+.financial-body-absent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-fine);
+}
