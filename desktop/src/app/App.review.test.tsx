@@ -129,6 +129,8 @@ describe("Review and Ask Viva separation", () => {
     expect(accountCard).toBeDefined();
     await user.click(accountCard!);
     await view.findByRole("heading", { name: "Everyday Checking" });
+    await user.click(view.getByRole("button", { name: "Accounts" }));
+    await view.findByRole("heading", { name: "Everyday Checking" });
     await user.click(view.getByRole("button", { name: /Possible transfer to savings/i }));
     const drawer = await view.findByRole("dialog", { name: /possible transfer to savings/i });
     const transfer = within(drawer).getByRole("region", { name: "Possible transfer" });

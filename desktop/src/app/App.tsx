@@ -14,7 +14,9 @@ import { Documents } from "../features/documents/Documents";
 import { HorizonIntake } from "../features/desk/HorizonIntake";
 import { DropOverlay } from "../features/desk/DropOverlay";
 import { LivingBrief } from "../features/desk/LivingBrief";
+import { EphemeralSurface } from "../features/desk/EphemeralSurface";
 import { useDeskCoverage } from "./useDeskCoverage";
+import { useDeskEphemeral } from "./useDeskEphemeral";
 import { listenForSpeech, speechIntakeAvailable } from "./speechIntake";
 import { Plans } from "../features/plans/Plans";
 import { Review } from "../features/review/Review";
@@ -86,6 +88,7 @@ export function App() {
   const reviewResult = surface.review ?? { state: "unavailable" as const, reason: "not_served" };
   const deskAccounts = surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input" ? surface.overview.data.accounts : [];
   const deskCoverage = useDeskCoverage(deskAccounts.map((account) => account.id), control.readAccountLedger, session.readRevision);
+  const ephemeral = useDeskEphemeral({ overview: surface.overview, activity: surface.activity, conversation: surface.conversation, ask: session.askAction, readAccountLedger: control.readAccountLedger, revision: session.readRevision });
   const [vaultDirectory, setVaultDirectory] = useState("");
   const [passphrase, setPassphrase] = useState("");
   const passphraseRef = useRef<HTMLInputElement>(null);
@@ -323,7 +326,7 @@ export function App() {
 
   function closeNavigation(restoreFocus = true) { setOverlay(null); if (restoreFocus) requestAnimationFrame(() => navigationTriggerRef.current?.focus()); }
   function openNavigation() { if (openingVault || !isNarrow) return; setOverlay({ kind: "navigation" }); }
-  function navigate(destination: Destination) { if (openingVault) return; const retryFocus = destinationRetryFocus.current; if (retryFocus && document.activeElement === retryFocus.button) retryFocus.navigationDestination = destination; if (destination === "accounts") { setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); } control.navigate(destination); if (overlay) setOverlay(null); }
+  function navigate(destination: Destination) { if (openingVault) return; const retryFocus = destinationRetryFocus.current; if (retryFocus && document.activeElement === retryFocus.button) retryFocus.navigationDestination = destination; if (destination === "accounts") { setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); } ephemeral.dismiss(); control.navigate(destination); if (overlay) setOverlay(null); }
   async function retryPriorityRead() {
     const retryDestination = session.destination;
     const moveFocusOnSuccess = document.activeElement === priorityRetryRef.current;
@@ -338,7 +341,7 @@ export function App() {
   // Leaving a vault is one action, and it takes everything with it: the
   // overlays go, the session is rebuilt from nothing, and no row from the
   // vault that was open survives into the one that is not.
-  async function leaveVault() { if (openingVault) return; if (control.hostCloseAvailable && !(await control.closeVault())) return; evidenceDialog.cancelPendingRestore(); conversationDialog.cancelPendingRestore(); setConversationPlanDraft(null); setPlanActionReceipt(null); control.resetDemo(); setVaultSetup(false); setPassphrase(""); setOverlay(null); requestAnimationFrame(() => pageTitleRef.current?.focus()); }
+  async function leaveVault() { if (openingVault) return; if (control.hostCloseAvailable && !(await control.closeVault())) return; evidenceDialog.cancelPendingRestore(); conversationDialog.cancelPendingRestore(); ephemeral.dismiss(); setConversationPlanDraft(null); setPlanActionReceipt(null); control.resetDemo(); setVaultSetup(false); setPassphrase(""); setOverlay(null); requestAnimationFrame(() => pageTitleRef.current?.focus()); }
   async function openSampleVault(sampleVersion: "starter-h1-2021-v1" | "five-year-life-v1" = "starter-h1-2021-v1") {
     if (anyVaultOpen.current || openingVault || !control.hostAvailable) return;
     if (sampleVersion === "five-year-life-v1" && !control.fiveYearSampleAvailable) return;
@@ -364,9 +367,10 @@ export function App() {
     if (command === "documents") { navigate("documents"); return; }
     if (command) { navigate(command); return; }
     if (!control.askAvailable) return;
-    openAskViva();
+    ephemeral.open({ kind: "answer", question });
     conversationContext.questionSubmitted(question, false);
-    void control.askViva(question, true, false, "new_question");
+    void control.askViva(question, false, false, "new_question");
+    void control.ensureDestination("activity");
   }
   function listenFromHorizon() {
     if (openingVault || voiceListening || !voiceAvailable) return;
@@ -424,12 +428,23 @@ export function App() {
     setPendingDocumentFocus({ target: "document", documentId, requestId: session.requestId, nonce: ++pendingFocusNonce.current });
   }
   async function inspectOverviewAccount(accountId: string) {
+    control.selectAccount(accountId);
+    ephemeral.open({ kind: "account", accountId });
+    void control.ensureDestination("activity");
+  }
+  async function openAccountLedger(accountId: string) {
+    ephemeral.dismiss();
     await Promise.all([control.ensureDestination("review"), control.ensureDestination("activity")]);
     control.selectAccount(accountId);
     setAccountOrigin({ kind: "overview", accountId });
     setOpenedAccount(accountId);
     control.navigate("accounts");
     requestAnimationFrame(() => pageTitleRef.current?.focus());
+  }
+  function inspectEphemeral(destination: "accounts" | "activity" | "documents") {
+    const accountId = ephemeral.focus?.kind === "account" || ephemeral.focus?.kind === "coverage" ? ephemeral.focus.accountId : "";
+    if (destination === "accounts" && accountId) { void openAccountLedger(accountId); return; }
+    navigate(destination);
   }
   function declineQuestion(questionId: string, reason: DeclineReason) { void control.declineQuestion(questionId, reason); }
   function answerQuestion(questionId: string, said: string) { void control.answerQuestion(questionId, said); }
@@ -647,7 +662,7 @@ export function App() {
             : session.priorityRetryOutcome === "succeeded" ? <span role="status" aria-live="polite">Your financial picture is up to date.</span> : null}
         </div> : null}
         {priorityLoading && (session.destination === "overview" || session.destination === "accounts") ? null : <FeatureBoundary key={`destination-${session.requestId}-${session.destination}`} resetKey={`${session.requestId}-${session.destination}`}>
-          {session.destination === "overview" && <LivingBrief result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} selectedAccount={session.selectedAccount} showVerificationDetails={proofPreference.showVerificationDetails} coverageByAccount={deskCoverage} onOpenFigure={openFigure} onOpenEvidence={openEvidenceDocument} onInspectAccount={inspectOverviewAccount} onNavigate={navigate} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} />}
+          {session.destination === "overview" && <LivingBrief result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} selectedAccount={session.selectedAccount} showVerificationDetails={proofPreference.showVerificationDetails} coverageByAccount={deskCoverage} onOpenEvidence={openEvidenceDocument} onInspectAccount={inspectOverviewAccount} onOpenNetWorth={(figureId) => ephemeral.open({ kind: "net_worth", figureId })} onOpenGroup={(label) => ephemeral.open({ kind: "group", label })} onOpenCoverage={(accountId, month) => { ephemeral.open({ kind: "coverage", accountId, month }); void control.ensureDestination("activity"); }} onNavigate={navigate} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} />}
           {session.destination === "review" && resolvedReview ? <p className="review-next-step" role="status">{reviewReceipt} {nextReviewItem ? "The next available item is marked below." : reviewData && reviewData.remainingCount === 0 && reviewData.actionableCount === 0 ? "Nothing else needs your review." : "Check the review list for remaining items."}</p> : null}
           {session.destination === "review" && <Review onOpenSourceDocument={(documentId, page) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Source section needing review", relation: "attests", page: String(page ?? 1) }, false, page)} nextItemId={nextReviewItem?.id} result={reviewResult} onOpenQuestion={openReviewQuestion} onOpenTransaction={openReviewTransaction} />}
           {session.destination === "accounts" && openedAccount && (surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input") ? <AccountLedger accountId={openedAccount} loadingAccountName={surface.overview.data.accounts.find((account) => account.id === openedAccount)?.name} requestedReviewTarget={reviewTransaction?.target} backLabel={reviewTransaction ? "Back to Review" : accountOrigin?.kind === "overview" ? "Back to Overview" : undefined} read={control.readAccountLedger} activityResult={surface.activity} conversationResult={surface.conversation} correction={control.activityCorrectionAvailable ? { state: session.activityAction, onAssignClassification: async (movementIds, categoryId, subcategoryId) => await control.assignActivityClassification(movementIds, categoryId, subcategoryId) ?? null, onAddTags: async (movementIds, tagIds) => await control.addActivityTags(movementIds, tagIds) ?? null, onRemoveTags: async (movementIds, tagIds) => await control.removeActivityTags(movementIds, tagIds) ?? null } : null} onBack={reviewTransaction ? returnToReview : returnFromAccount} onOpenEvidence={openEvidenceDocument} onOpenQuestion={(questionId, movementId) => openReviewQuestion(questionId, reviewTransaction?.itemId ?? "", movementId)} onReviewTransfer={reviewMovement} onDrawerOpenChange={setAccountTransactionOverlay} drawerActive={accountTransactionOpen} renderOverlay={(content) => createPortal(content, document.body)} pageTitleRef={pageTitleRef} /> : session.destination === "accounts" ? <Accounts result={surface.overview} selectedAccount={session.selectedAccount} onOpenAccount={(accountId) => { setAccountOrigin({ kind: "accounts", accountId }); setOpenedAccount(accountId); }} showVerificationDetails={proofPreference.showVerificationDetails} onSelectAccount={control.selectAccount} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onExploreSample={openSampleVault} openingSample={openingVault} /> : null}
@@ -665,5 +680,6 @@ export function App() {
       else openReviewQuestion(nextReviewItem.target.questionId, nextReviewItem.id);
     }}>Next item</button></div> : null}</ConversationDialogShell>}
     {evidenceSelection && <EvidenceDrawer documentDetail={documentPages.detail} snapshot={surface} selection={evidenceSelection} drawerRef={evidenceDrawerRef} closeRef={evidenceCloseRef} onDismiss={evidenceDialog.dismissAndRestore} onOpenDocument={(link) => openEvidenceDocument(link, true)} renderEvidenceBadge={(grade) => <EvidenceBadge grade={grade.grade} label={grade.label} description={grade.description} />} />}
+    {ephemeral.evidence && session.destination === "overview" ? <EphemeralSurface evidence={ephemeral.evidence} onDismiss={() => ephemeral.dismiss()} onInspect={inspectEphemeral} onOpenSource={(link) => { ephemeral.dismiss(); void openEvidenceDocument(link); }} /> : null}
   </div>;
 }

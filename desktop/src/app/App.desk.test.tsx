@@ -1,4 +1,4 @@
-import { waitFor } from "@testing-library/react";
+import { fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, horizonSubmit, installResponsiveMatchMedia, openSample } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
@@ -25,5 +25,29 @@ describe("Stage 1 Desk", () => {
     horizonSubmit("accounts");
     await waitFor(() => expect(view.getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument());
     expect(view.getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
+  });
+
+  it("opens generative evidence on The Desk from net worth, an account, and a covered month", async () => {
+    const view = await openSample();
+    fireEvent.click(view.getByRole("button", { description: "View the evidence for net worth in USD." }));
+    expect(view.container.querySelector(".ephemeral-surface")).not.toBeNull();
+    expect(view.container.querySelector("#ephemeral-surface-title")).toHaveTextContent("Net worth");
+    expect(view.getByText("USD 17,486.45", { selector: ".ephemeral-figure" })).toBeInTheDocument();
+    expect(view.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(view.getByRole("button", { name: "Close" }));
+    expect(view.container.querySelector(".ephemeral-surface")).toBeNull();
+
+    const checking = [...view.container.querySelectorAll<HTMLElement>(".account-card-button")].find((button) => button.textContent?.includes("Everyday Checking"));
+    fireEvent.click(checking!);
+    await waitFor(() => expect(view.getByRole("heading", { name: "Everyday Checking" })).toBeInTheDocument());
+    expect(view.getByText("USD 3,081.45", { selector: ".ephemeral-figure" })).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(view.container.querySelector(".ephemeral-surface")).toBeNull();
+
+    const covered = await view.findByRole("gridcell", { name: "Everyday Checking · Jun" });
+    fireEvent.click(covered);
+    await waitFor(() => expect(view.getByRole("heading", { name: "Everyday Checking · Jun" })).toBeInTheDocument());
+    expect(view.container.querySelector(".ephemeral-surface")).not.toBeNull();
+    expect(view.queryByRole("navigation")).not.toBeInTheDocument();
   });
 });

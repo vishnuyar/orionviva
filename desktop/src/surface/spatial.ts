@@ -216,3 +216,11 @@ export function coverageCellState(month: string, coverage: AccountLedgerData["co
   }
   return "fog";
 }
+
+export function dateInMonth(date: string, month: string): boolean {
+  return isoMonth(month) && date.length >= 7 && date.slice(0, 7) === month;
+}
+
+export function periodOverlapsMonth(from: string, to: string, month: string): boolean {
+  return overlaps(from, to, month);
+}

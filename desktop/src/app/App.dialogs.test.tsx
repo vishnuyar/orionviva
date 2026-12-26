@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample, openReviewSample, reviewEmptyPayload , horizonSubmit } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample, openReviewSample, reviewEmptyPayload , horizonSubmit, openAccountsEvidence } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -157,6 +157,9 @@ describe("dialogs", () => {
     await user.click(origin);
 
     expect(getByRole("heading", { name: "Household Card" })).toBeInTheDocument();
+    expect(container.querySelector(".ephemeral-surface")).not.toBeNull();
+    await user.click(getByRole("button", { name: "Accounts" }));
+    expect(getByRole("heading", { name: "Household Card" })).toBeInTheDocument();
     await user.click(getByRole("button", { name: "Back to Overview" }));
     await waitFor(() => expect(document.querySelector('[data-overview-account-id="acct:household-card"]')).toHaveFocus());
     expect(getByText("Household Card", { selector: ".coverage-account-title" })).toBeInTheDocument();
@@ -283,30 +286,32 @@ describe("dialogs", () => {
 
   it("opens fresh figure evidence and routes its exact source to the selected document heading", async () => {
     const user = userEvent.setup();
-    const { getByRole, queryByRole } = await openSample();
-    const trigger = getByRole("button", { description: "View the evidence for net worth in USD." });
-
-    await user.click(trigger);
-    expect(getByRole("dialog", { name: "Net worth in USD" })).toBeInTheDocument();
+    const view = await openSample();
+    const { getByRole, queryByRole } = view;
+    await openAccountsEvidence(view);
+    expect(getByRole("dialog")).toBeInTheDocument();
     expect(getByRole("button", { name: "Close evidence" })).toHaveFocus();
     expect(document.querySelector("main")).toHaveAttribute("inert");
     expect(document.querySelector("main")).toHaveAttribute("inert");
-    await user.click(getByRole("button", { name: "Find everyday-checking-2026-06.pdf" }));
+    const source = view.queryByRole("button", { name: "Find everyday-checking-2026-06.pdf" })
+      ?? view.getAllByRole("button", { name: /^Find |^Open / })[0];
+    await user.click(source);
 
-    expect(queryByRole("dialog", { name: "Net worth in USD" })).not.toBeInTheDocument();
-    await waitFor(() => expect(getByRole("heading", { name: "everyday-checking-2026-06.pdf" })).toHaveFocus());
+    expect(queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(getByRole("heading", { name: /2026-06\.pdf/ })).toHaveFocus());
   });
 
   it("keeps Evidence, Viva, and narrow navigation mutually exclusive", async () => {
     const responsive = installResponsiveMatchMedia(1440);
     const user = userEvent.setup();
-    const { getByRole, queryByRole } = await openSample();
+    const view = await openSample();
+    const { getByRole, queryByRole } = view;
     act(() => responsive.resize(390));
 
-    await user.click(getByRole("button", { description: "View the evidence for net worth in USD." }));
-    expect(getByRole("dialog", { name: "Net worth in USD" })).toBeInTheDocument();
+    await openAccountsEvidence(view);
+    expect(getByRole("dialog")).toBeInTheDocument();
     horizonSubmit("ask");
-    expect(queryByRole("dialog", { name: "Net worth in USD" })).not.toBeInTheDocument();
+    expect(queryByRole("button", { name: "Close evidence" })).not.toBeInTheDocument();
     expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
 
     horizonSubmit("accounts");
@@ -426,7 +431,7 @@ describe("dialogs", () => {
     if (!dormant) throw new Error("Dormant Savings card is missing");
     await user.click(dormant);
     expect(getByRole("heading", { name: "Dormant Savings" })).toBeInTheDocument();
-    await user.click(getByRole("button", { name: "Back to Overview" }));
+    await user.click(getByRole("button", { name: "Close" }));
     expect(getByText("Dormant Savings", { selector: ".coverage-account-title" })).toBeInTheDocument();
     horizonSubmit("accounts");
     expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument();

@@ -185,8 +185,17 @@ async function openAsk(view: { getByRole: Function }) {
   return view;
 }
 
+async function openAccountsEvidence(view: { getByRole: Function; getAllByRole: Function }) {
+  horizonSubmit("accounts");
+  await waitFor(() => expect(view.getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+  const trigger = view.getAllByRole("button", { description: /View evidence for/ })[0] as HTMLElement;
+  fireEvent.click(trigger);
+  await waitFor(() => expect(view.getByRole("button", { name: "Close evidence" })).toBeInTheDocument());
+  return trigger;
+}
+
 export { act, fireEvent, render, waitFor, createRef, userEvent, afterEach,
   beforeEach, describe, expect, it, vi, App, ConversationDialogShell, moments,
   sampleVault, SAVED_NO_READER, queryByRoleIn, ThrowingConversationBody,
   installResponsiveMatchMedia, installCapturedAnimationFrames, activityPayload,
-  reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads, sampleFrame, installSampleBridge, openSample, openReviewSample, isolatedReviewReads, horizonSubmit, deskCommandFor, openAsk };
+  reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads, sampleFrame, installSampleBridge, openSample, openReviewSample, isolatedReviewReads, horizonSubmit, deskCommandFor, openAsk, openAccountsEvidence };

@@ -17,16 +17,18 @@ function missingDisplay(account: AccountView) {
   return !account.display.trim();
 }
 
-export function LivingBrief({ result, reviewResult, activityResult, selectedAccount, showVerificationDetails, coverageByAccount, onOpenFigure, onOpenEvidence, onInspectAccount, onNavigate, onAttach }: {
+export function LivingBrief({ result, reviewResult, activityResult, selectedAccount, showVerificationDetails, coverageByAccount, onOpenEvidence, onInspectAccount, onOpenNetWorth, onOpenGroup, onOpenCoverage, onNavigate, onAttach }: {
   result: FeatureResult<OverviewData>;
   reviewResult: FeatureResult<ReviewData>;
   activityResult: FeatureResult<ActivityData>;
   selectedAccount: string;
   showVerificationDetails: boolean;
   coverageByAccount: Readonly<Record<string, AccountLedgerData["coverage"] | null>>;
-  onOpenFigure: (figureId: string) => void;
   onOpenEvidence: (link: EvidenceLink) => void;
   onInspectAccount: (accountId: string) => void;
+  onOpenNetWorth: (figureId: string) => void;
+  onOpenGroup: (label: string) => void;
+  onOpenCoverage: (accountId: string, month: string) => void;
   onNavigate: (destination: "review" | "documents" | "activity" | "accounts") => void;
   onAttach: () => void;
 }) {
@@ -57,7 +59,7 @@ export function LivingBrief({ result, reviewResult, activityResult, selectedAcco
         <div className="card-topline"><h2>Net worth</h2></div>
         {pictureBlocks.length ? <div className="picture-figures">{pictureBlocks.map((block) => (block.figure
           ? <div className="picture-figure" key={block.currency}>
-            <Figure figure={netWorthEvidenceFigure(block.figure)} onOpenEvidence={onOpenFigure} className="hero-amount" />
+            <Figure figure={netWorthEvidenceFigure(block.figure)} onOpenEvidence={onOpenNetWorth} className="hero-amount" />
             {block.figure.asOf ? <p className="picture-status">As of {block.figure.asOf}</p> : null}
             {showCompactProof(block.figure.proofPresentation, showVerificationDetails) ? <EvidenceBadge grade={block.figure.grade} label={block.figure.gradeLabel} description={block.figure.gradeDescription} /> : null}
           </div>
@@ -65,13 +67,13 @@ export function LivingBrief({ result, reviewResult, activityResult, selectedAcco
           : <div className="picture-empty"><p className="picture-standing">{data.picture.coverage}</p></div>}
       </div> : null}
     </div>
-    <BriefAccounts accounts={data.accounts} selectedAccount={selectedAccount} onOpenFigure={onOpenFigure} onOpenEvidence={onOpenEvidence} onInspectAccount={onInspectAccount} onNavigate={onNavigate} />
-    <CoverageGrid accounts={data.accounts} coverageByAccount={coverageByAccount} readOn={data.picture.readOn} onAttach={onAttach} />
+    <BriefAccounts accounts={data.accounts} selectedAccount={selectedAccount} onOpenEvidence={onOpenEvidence} onInspectAccount={onInspectAccount} onNavigate={onNavigate} />
+    <CoverageGrid accounts={data.accounts} coverageByAccount={coverageByAccount} readOn={data.picture.readOn} onAttach={onAttach} onOpenCovered={onOpenCoverage} />
     {groups.length ? <div className="account-type-strip" aria-label="Balances by account type">{groups.map((group) => {
       const missing = group.items.some(({ account }) => !account.display.trim() || account.grade === "unavailable");
       const hue = missing ? "missing" : accountHue(group.items[0]?.account.kind ?? "", group.items[0]?.account.display ?? "", group.items[0]?.account.grade ?? "");
       const older = group.items.filter(({ account }) => account.asOf.trim() && data.picture.readOn.trim() && account.asOf !== data.picture.readOn);
-      return <div className="account-type-group" key={group.label}>
+      return <button type="button" className="account-type-group account-type-group-button" key={group.label} onClick={() => onOpenGroup(group.label)}>
         <p className={`account-type-label ${hueClass(hue)}`}>{group.label}</p>
         {group.items.map(({ account }) => <div className="account-type-row" key={account.id}>
           <span className="account-type-name">{accountName(account)}</span>
@@ -80,7 +82,7 @@ export function LivingBrief({ result, reviewResult, activityResult, selectedAcco
             : <span className={`account-type-figure ${hueClass("missing")}`}>Balance unavailable</span>}
         </div>)}
         {older.length ? <p className="picture-status">Some balances in this group are as of an earlier date.</p> : null}
-      </div>;
+      </button>;
     })}</div> : null}
     {attention.length ? <div className="brief-attention">
       <h2>Needs attention</h2>
