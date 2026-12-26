@@ -303,8 +303,7 @@ export function useDocumentIntake(context: Coordination, { refreshAfterAction }:
     const current = () => !gone && requestId.current === subscribedRequest && sourceIdentity.current === source;
     void hostBridge.subscribeToDroppedPaths((paths) => {
       if (!paths.length || !current()) return;
-      dropped.current?.(paths.length > 1000 ? "over_limit" : paths.length === 1 ? "one" : documentActions.uploadMany ? "bulk" : "several");
-      if (current()) void captureGesture(documentActions, paths);
+      dropped.current?.(paths.length > 1000 ? "over_limit" : paths.length === 1 ? "one" : documentActions.uploadMany ? "bulk" : "several", paths);
     })
       .then((unlisten) => { if (gone) unlisten(); else stop = unlisten; })
       .catch(() => undefined);
@@ -319,6 +318,39 @@ export function useDocumentIntake(context: Coordination, { refreshAfterAction }:
       .catch(() => undefined);
     return () => { gone = true; stop?.(); setDragHovering(false); };
   }, [hostBridge]);
+
+  async function pickDocuments(): Promise<readonly string[] | "unopened" | "none"> {
+    if (!documentActions || !hostBridge?.pickDocumentPaths || session.jobStatus === "unavailable" || capturing.current || choosing.current) return "none";
+    choosing.current = true;
+    const activeRequest = requestId.current;
+    const activeSource = source;
+    let paths: readonly string[] = [];
+    try { paths = await hostBridge.pickDocumentPaths(); }
+    catch { choosing.current = false; return requestId.current === activeRequest && sourceIdentity.current === activeSource ? "unopened" : "none"; }
+    choosing.current = false;
+    if (requestId.current !== activeRequest || sourceIdentity.current !== activeSource) return "none";
+    return paths;
+  }
+  async function capturePaths(paths: readonly string[]): Promise<CaptureGesture> {
+    if (!documentActions || !paths.length || capturing.current) return "none";
+    return captureGesture(documentActions, paths);
+  }
+  async function pickBulkDocuments(): Promise<readonly string[] | "unopened" | "none" | "over_limit"> {
+    if (!documentActions?.uploadMany || !hostBridge?.pickMultipleDocumentPaths || session.jobStatus === "unavailable" || capturing.current || choosing.current) return "none";
+    choosing.current = true;
+    const activeRequest = requestId.current;
+    const activeSource = source;
+    let paths: readonly string[];
+    try { paths = await hostBridge.pickMultipleDocumentPaths(); }
+    catch (failure) {
+      choosing.current = false;
+      if (requestId.current !== activeRequest || sourceIdentity.current !== activeSource) return "none";
+      return failure instanceof Error && failure.message === "selection_over_limit" ? "over_limit" : "unopened";
+    }
+    choosing.current = false;
+    if (requestId.current !== activeRequest || sourceIdentity.current !== activeSource) return "none";
+    return paths;
+  }
 
   return {
     bulkSession,
@@ -377,19 +409,11 @@ export function useDocumentIntake(context: Coordination, { refreshAfterAction }:
       setBulkSession((state) => state && state.state === "running" ? { ...state, state: "stopping" } : state);
       void cancelActiveBulk();
     },
+    pickBulkDocuments,
     async chooseBulkDocuments(): Promise<CaptureGesture | "unopened"> {
-      if (!documentActions?.uploadMany || !hostBridge?.pickMultipleDocumentPaths || session.jobStatus === "unavailable" || capturing.current || choosing.current) return "none";
-      choosing.current = true;
-      const activeRequest = requestId.current;
-      const activeSource = source;
-      let paths: readonly string[];
-      try { paths = await hostBridge.pickMultipleDocumentPaths(); }
-      catch (failure) {
-        if (requestId.current !== activeRequest || sourceIdentity.current !== activeSource) return "none";
-        return failure instanceof Error && failure.message === "selection_over_limit" ? "over_limit" : "unopened";
-      }
-      finally { choosing.current = false; }
-      if (requestId.current !== activeRequest || sourceIdentity.current !== activeSource) return "none";
+      const paths = await pickBulkDocuments();
+      if (paths === "unopened" || paths === "none" || paths === "over_limit") return paths === "over_limit" ? "over_limit" : paths;
+      if (!documentActions) return "none";
       return captureMany(documentActions, paths);
     },
     recoveryAvailable: Boolean(documentActions?.recover),
@@ -424,18 +448,13 @@ export function useDocumentIntake(context: Coordination, { refreshAfterAction }:
     // opened are answered differently: the first is a person changing their
     // mind, the second is a control that did not work, and only the second is
     // reported back.
+    pickDocuments,
+    capturePaths,
     async chooseDocuments(): Promise<CaptureGesture | "unopened"> {
-    if (!documentActions || !hostBridge?.pickDocumentPaths || session.jobStatus === "unavailable" || capturing.current || choosing.current) return "none";
-      choosing.current = true;
-      const activeRequest = requestId.current;
-      const activeSource = source;
-      let paths: readonly string[] = [];
-      try { paths = await hostBridge.pickDocumentPaths(); }
-      catch { choosing.current = false; return requestId.current === activeRequest && sourceIdentity.current === activeSource ? "unopened" : "none"; }
-      choosing.current = false;
-      if (requestId.current !== activeRequest || sourceIdentity.current !== activeSource) return "none";
+      const paths = await pickDocuments();
+      if (paths === "unopened" || paths === "none") return paths;
       if (paths.length > 1) return "several";
-      return captureGesture(documentActions, paths);
+      return capturePaths(paths);
     },
     // One stop at a time, and the registry read back afterwards. What the stop
     // reached is the sidecar's answer; which jobs are left is the registry's,

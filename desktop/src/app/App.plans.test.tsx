@@ -1,5 +1,5 @@
 import { within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, waitFor, userEvent, moments, openSample, installResponsiveMatchMedia, reviewEmptyPayload , horizonSubmit } from "./App.testSupport";
+import { afterEach, beforeEach, describe, expect, it, waitFor, userEvent, moments, openSample, installResponsiveMatchMedia, reviewEmptyPayload , horizonSubmit, approveConsent } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -46,6 +46,7 @@ describe("live Plans handoffs", () => {
       expect(view.getAllByLabelText("Plan name")[0]).toHaveValue("Trip");
 
       await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+      approveConsent();
       await user.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
       await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
       horizonSubmit("plans");

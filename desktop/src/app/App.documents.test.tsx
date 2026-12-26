@@ -4,7 +4,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, reviewEmptyPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample , horizonSubmit } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit, approveConsent } from "./App.testSupport";
 
 function documentQueueFixture(onSettled: () => void = () => undefined) {
   let selection = 0;
@@ -79,6 +79,7 @@ describe("documents", () => {
 
       operations.length = 0;
       await user.click(getByRole("button", { name: "Choose statement file" }));
+      approveConsent();
 
       // The exact single selection is sealed, settled, then reread coherently.
       await waitFor(() => expect(container.querySelector(".document-library")).toHaveTextContent("quarter-close.pdf"));
@@ -97,12 +98,14 @@ describe("documents", () => {
       operations.length = 0;
       expect(listen).not.toBeNull();
       await act(async () => { listen?.(["/dropped/second.pdf"]); });
+      approveConsent();
       await waitFor(() => expect(operations.map((frame) => frame.operation)).toEqual(["viva.documents.upload_many", "viva.documents.upload_many", ...Array(9).fill("viva.surface.read")]));
       expect(operations[0].payload).toEqual({ queue_paths: ["/dropped/second.pdf"] });
       expect(operations[1].payload).toEqual({ session_id: "2".padStart(32, "0"), resume: true });
 
       operations.length = 0;
       await act(async () => { listen?.(["/dropped/third.pdf", "/dropped/fourth.pdf"]); });
+      approveConsent();
       await waitFor(() => expect(getByText("Held: awaiting counterpart")).toBeInTheDocument());
       expect(operations.filter((frame) => frame.operation === "viva.documents.upload_many")).toEqual([
         { operation: "viva.documents.upload_many", payload: { queue_paths: ["/dropped/third.pdf", "/dropped/fourth.pdf"] } },
@@ -201,6 +204,7 @@ describe("documents", () => {
       // The drop lands while another screen is open. Something durable happens,
       // so the screen that can say what became of it is what the person sees.
       await act(async () => { listen?.(["/dropped/first.pdf"]); });
+      approveConsent();
       await waitFor(() => expect(getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument());
       await waitFor(() => expect(getAllByText(/No document reader configured/, { selector: "p" })).toHaveLength(1));
 
@@ -318,6 +322,7 @@ describe("documents", () => {
       expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
 
       await act(async () => { listen?.(["/dropped/first.pdf"]); });
+      approveConsent();
 
       await waitFor(() => expect(container.querySelector("main")).not.toHaveAttribute("inert"));
       expect(queryByRoleIn(container, "dialog")).toBeNull();

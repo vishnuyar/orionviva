@@ -1,0 +1,100 @@
+/* Consent cards sit on the Desk canvas. They use a raised sheet and a
+   hairline, never a dimmed backdrop or a boxed header bar. */
+
+.consent-card {
+  position: fixed;
+  z-index: 16;
+  right: var(--space-xl);
+  bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-lg));
+  display: grid;
+  gap: var(--space-sm);
+  width: min(var(--measure-readable), calc(100% - var(--space-3xl)));
+  max-height: calc(100vh - var(--space-3xl) - var(--space-3xl) - var(--space-3xl));
+  overflow: auto;
+  padding: var(--space-lg);
+  border: var(--stroke-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-raised);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.app-shell-sample .consent-card {
+  bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
+}
+
+.consent-card h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: var(--weight-medium);
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+.consent-lead,
+.consent-settled {
+  margin: 0;
+}
+
+.consent-kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-fine);
+}
+
+.consent-facts {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.consent-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  align-items: baseline;
+}
+
+.consent-facts dt { color: var(--muted); }
+.consent-facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+
+.consent-scope { display: grid; gap: var(--space-xs); }
+.consent-scope ul {
+  display: grid;
+  gap: var(--space-hair);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.consent-approve,
+.consent-keep,
+.consent-decline {
+  min-height: var(--control-min-height);
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--stroke-width) solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+}
+
+.consent-approve {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--canvas-raised);
+}
+
+@media (max-width: 760px) {
+  .consent-card {
+    right: var(--space-lg);
+    left: var(--space-lg);
+    width: auto;
+  }
+}

@@ -15,7 +15,10 @@ import { HorizonIntake } from "../features/desk/HorizonIntake";
 import { DropOverlay } from "../features/desk/DropOverlay";
 import { LivingBrief } from "../features/desk/LivingBrief";
 import { EphemeralSurface } from "../features/desk/EphemeralSurface";
+import { ConsentCard } from "../features/desk/ConsentCard";
+import { importConsent, modelConsent, vaultConsent } from "../surface/consent";
 import { useDeskCoverage } from "./useDeskCoverage";
+import { useDeskConsent } from "./useDeskConsent";
 import { useDeskEphemeral } from "./useDeskEphemeral";
 import { useHorizonVoice } from "./useHorizonVoice";
 import { Plans } from "../features/plans/Plans";
@@ -25,7 +28,6 @@ import { resolveEvidenceTarget } from "../surface/evidence";
 import type { ActionResult, ConversationData, ConversationGoalDraft, DeclineReason, Destination, EvidenceLink, FeatureResult, NoticeKind, PlanDraftResult, PlanPayload, QuestionActionState, ReviewTransactionTarget } from "../surface/types";
 import { deskCommand } from "./deskRouting";
 import type { LazyDestination } from "./session";
-import { useResponsiveNavigation } from "./useResponsiveNavigation";
 import { useEvidenceDialog } from "./useEvidenceDialog";
 import { useProofPreference } from "./useProofPreference";
 import { useConversationContext } from "./useConversationContext";
@@ -51,7 +53,7 @@ function leadSentence(detail: string): string {
 }
 // Notice kinds select their marks. Success uses a tick; refusal uses only its border.
 const noticeIcons: Record<NoticeKind, ReactNode> = { acknowledged: <Check />, refused: null };
-type Overlay = null | { kind: "navigation" } | { kind: "conversation"; requestId: number; mode: "ask" | "review" } | { kind: "evidence"; selection: { figureId: string; requestId: number } } | { kind: "account_transaction"; requestId: number; accountId: string };
+type Overlay = null | { kind: "conversation"; requestId: number; mode: "ask" | "review" } | { kind: "evidence"; selection: { figureId: string; requestId: number } } | { kind: "account_transaction"; requestId: number; accountId: string };
 type AccountOrigin = { kind: "overview" | "accounts"; accountId: string };
 type ConversationReturn = { kind: "review"; itemId: string } | { kind: "ledger"; accountId: string; movementId: string; reviewItemId: string };
 type PendingDocumentFocus =
@@ -79,7 +81,7 @@ export function ConversationDialogShell({ resetKey, drawerRef, closeRef, onDismi
 }
 
 export function App() {
-  const control = useSurfaceSession((gesture) => documentDropped(gesture));
+  const control = useSurfaceSession((gesture, paths) => documentDropped(gesture, paths));
   const proofPreference = useProofPreference();
   const { session } = control;
   const documentPages = useDocumentsPage(session.snapshot.documents, session.source?.documentsPageReader, session.source, session.selectedDocument, `${session.requestId}:${session.destination}`);
@@ -142,11 +144,7 @@ export function App() {
   const activeReviewFocusNonce = useRef<number | null>(null);
   const settledReviewAction = useRef<QuestionActionState | null>(null);
   const conversationReturn = useRef<ConversationReturn | null>(null);
-  const mobileNav = overlay?.kind === "navigation";
-  const isNarrow = useResponsiveNavigation();
-  const navigationTriggerRef = useRef<HTMLButtonElement>(null);
-  const navigationDrawerRef = useRef<HTMLElement>(null);
-  const navigationCloseRef = useRef<HTMLButtonElement>(null);
+  const consent = useDeskConsent();
   const pageTitleRef = useRef<HTMLHeadingElement>(null);
   const priorityRetryRef = useRef<HTMLButtonElement>(null);
   // Focus ownership is recorded while Retry exists and ends when focus or context moves.
@@ -275,57 +273,6 @@ export function App() {
     return () => cancelAnimationFrame(frame);
   }, [conversationOpen, session.questionAction, surface.conversation]);
 
-  useEffect(() => {
-    if (!isNarrow && mobileNav) {
-      setOverlay(null);
-      requestAnimationFrame(() => {
-        const currentDestination = navigationDrawerRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
-        (currentDestination ?? pageTitleRef.current)?.focus();
-      });
-    }
-  }, [isNarrow, mobileNav]);
-
-  useEffect(() => {
-    if (!isNarrow || !mobileNav) return undefined;
-    const priorRootOverflow = document.documentElement.style.overflow;
-    const priorBodyOverflow = document.body.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    navigationCloseRef.current?.focus();
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setOverlay(null);
-        requestAnimationFrame(() => navigationTriggerRef.current?.focus());
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const focusable = Array.from(navigationDrawerRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), a[href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? []).filter((element) => !element.hasAttribute("hidden") && !element.closest("[hidden], [inert], [aria-hidden=\"true\"]"));
-      if (focusable.length === 0) {
-        event.preventDefault();
-        navigationDrawerRef.current?.focus();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (!focusable.includes(document.activeElement as HTMLElement)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-        return;
-      }
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.documentElement.style.overflow = priorRootOverflow;
-      document.body.style.overflow = priorBodyOverflow;
-    };
-  }, [isNarrow, mobileNav]);
-
-  function closeNavigation(restoreFocus = true) { setOverlay(null); if (restoreFocus) requestAnimationFrame(() => navigationTriggerRef.current?.focus()); }
-  function openNavigation() { if (openingVault || !isNarrow) return; setOverlay({ kind: "navigation" }); }
   function navigate(destination: Destination) { if (openingVault) return; const retryFocus = destinationRetryFocus.current; if (retryFocus && document.activeElement === retryFocus.button) retryFocus.navigationDestination = destination; if (destination === "accounts") { setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); } ephemeral.dismiss(); control.navigate(destination); if (overlay) setOverlay(null); }
   async function retryPriorityRead() {
     const retryDestination = session.destination;
@@ -341,7 +288,8 @@ export function App() {
   // Leaving a vault is one action, and it takes everything with it: the
   // overlays go, the session is rebuilt from nothing, and no row from the
   // vault that was open survives into the one that is not.
-  async function leaveVault() { if (openingVault) return; if (control.hostCloseAvailable && !(await control.closeVault())) return; evidenceDialog.cancelPendingRestore(); conversationDialog.cancelPendingRestore(); ephemeral.dismiss(); setConversationPlanDraft(null); setPlanActionReceipt(null); control.resetDemo(); setVaultSetup(false); setPassphrase(""); setOverlay(null); requestAnimationFrame(() => pageTitleRef.current?.focus()); }
+  async function leaveVault() { if (openingVault) return; if (control.hostCloseAvailable && !(await control.closeVault())) return; evidenceDialog.cancelPendingRestore(); conversationDialog.cancelPendingRestore(); ephemeral.dismiss(); consent.clear(); setConversationPlanDraft(null); setPlanActionReceipt(null); control.resetDemo(); setVaultSetup(false); setPassphrase(""); setOverlay(null); requestAnimationFrame(() => pageTitleRef.current?.focus()); }
+  function requestLeave() { if (openingVault || control.closingVault) return; consent.ask(vaultConsent(frame ? "leave_sample" : "close"), () => { void leaveVault(); }); }
   async function openSampleVault(sampleVersion: "starter-h1-2021-v1" | "five-year-life-v1" = "starter-h1-2021-v1") {
     if (anyVaultOpen.current || openingVault || !control.hostAvailable) return;
     if (sampleVersion === "five-year-life-v1" && !control.fiveYearSampleAvailable) return;
@@ -362,15 +310,29 @@ export function App() {
   function askFromHorizon(question: string) {
     if (openingVault) return;
     const command = deskCommand(question);
-    if (command === "close") { void leaveVault(); return; }
+    if (command === "close") { requestLeave(); return; }
     if (command === "ask") { openAskViva(); return; }
     if (command === "documents") { navigate("documents"); return; }
     if (command) { navigate(command); return; }
     if (!control.askAvailable) return;
-    ephemeral.open({ kind: "answer", question });
-    conversationContext.questionSubmitted(question, false);
-    void control.askViva(question, false, false, "new_question");
-    void control.ensureDestination("activity");
+    const send = () => {
+      ephemeral.open({ kind: "answer", question });
+      conversationContext.questionSubmitted(question, false);
+      void control.askViva(question, false, false, "new_question");
+      void control.ensureDestination("activity");
+    };
+    if (!modelConnected) { send(); return; }
+    const overview = surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input" ? surface.overview.data : null;
+    const netWorth = overview?.picture.figures.find((figure) => figure.measure === "net_worth") ?? overview?.picture.figures[0];
+    const facts = overview ? [
+      { label: "Net worth", value: netWorth?.display || "Locked vault picture" },
+      { label: "As of", value: netWorth?.asOf || overview.picture.readOn || "Unreported" },
+      { label: "Accounts", value: String(overview.accounts.length) },
+    ] : [{ label: "Locked facts", value: "The current vault picture" }];
+    const modelName = session.settings.state === "ready" || session.settings.state === "partial" || session.settings.state === "needs_input" ? session.settings.data.model : "";
+    consent.ask(modelConsent(question, facts, modelName), send, () => {
+      ephemeral.open({ kind: "answer", question });
+    });
   }
   function openExplainMovement(movementId: string) {
     if (openingVault || !control.askAvailable) return;
@@ -482,25 +444,36 @@ export function App() {
   }
   // File drops use destination navigation, dismiss open drawers and focus the heading.
   function refuseSeveral() { control.setNotice({ kind: "refused", text: "This takes one document at a time. Nothing was added." }); }
-  function documentDropped(gesture: CaptureGesture) {
+  function admitImport(paths: readonly string[]) {
+    if (!paths.length) return;
+    consent.ask(importConsent(paths), () => {
+      navigate("documents");
+      void control.capturePaths(paths);
+      requestAnimationFrame(() => pageTitleRef.current?.focus());
+    });
+  }
+  function documentDropped(gesture: CaptureGesture, paths: readonly string[] = []) {
     if (gesture === "none") return;
     evidenceDialog.cancelPendingRestore();
     conversationDialog.cancelPendingRestore();
     setOverlay(null);
     if (gesture === "several") { refuseSeveral(); return; }
     if (gesture === "over_limit") { control.setNotice({ kind: "refused", text: bulkCopy.overLimit }); return; }
-    navigate("documents");
-    requestAnimationFrame(() => pageTitleRef.current?.focus());
+    admitImport(paths);
   }
   async function chooseDocuments() {
-    const gesture = await control.chooseDocuments();
-    if (gesture === "unopened") control.setNotice({ kind: "refused", text: "The file picker could not be opened, so nothing was chosen and nothing was added to this vault." });
-    if (gesture === "several") refuseSeveral();
+    const paths = await control.pickDocuments();
+    if (paths === "unopened") { control.setNotice({ kind: "refused", text: "The file picker could not be opened, so nothing was chosen and nothing was added to this vault." }); return; }
+    if (paths === "none" || !paths.length) return;
+    if (paths.length > 1) { refuseSeveral(); return; }
+    admitImport(paths);
   }
   async function chooseBulkDocuments() {
-    const gesture = await control.chooseBulkDocuments();
-    if (gesture === "unopened") control.setNotice({ kind: "refused", text: bulkCopy.pickerFailed });
-    if (gesture === "over_limit") control.setNotice({ kind: "refused", text: bulkCopy.overLimit });
+    const paths = await control.pickBulkDocuments();
+    if (paths === "unopened") { control.setNotice({ kind: "refused", text: bulkCopy.pickerFailed }); return; }
+    if (paths === "over_limit") { control.setNotice({ kind: "refused", text: bulkCopy.overLimit }); return; }
+    if (paths === "none" || !paths.length) return;
+    admitImport(paths);
   }
   function openFigure(figureId: string) { setOverlay({ kind: "evidence", selection: { figureId, requestId: session.requestId } }); void control.ensureDestination("documents"); }
   function openConversationFigure(figureId: string) { conversationDialog.cancelPendingRestore(); setOverlay({ kind: "evidence", selection: { figureId, requestId: session.requestId } }); void control.ensureDestination("documents"); }
@@ -634,13 +607,13 @@ export function App() {
     {openingVault ? samplePreparationStatus || <div className="action-explanation" id="vault-application-waiting" role="status">The vault is opening and its first authoritative read is still pending. Other actions are unavailable until it answers.</div> : null}
     {openingVault && control.hostAvailable ? vaultForm : null}
     {control.closingVault && <div className="action-explanation" id="vault-close-waiting" role="status">Closing vault… Wait for OrionViva to end access.</div>}
-    {frame ? <div className="sample-frame" role="note" aria-label={frame.title}><div className="sample-frame-copy"><strong>{frame.title}</strong><span>{leadSentence(frame.detail)}</span><span className="sample-frame-rest">{frame.detail}</span></div><button className="secondary-button sample-frame-leave" type="button" aria-disabled={openingVault || control.closingVault} aria-describedby={control.closingVault ? "vault-close-waiting" : openingVault ? "vault-application-waiting" : undefined} onClick={leaveVault}>{control.closingVault ? "Closing vault…" : frame.leave}</button></div> : null}
+    {frame ? <div className="sample-frame" role="note" aria-label={frame.title}><div className="sample-frame-copy"><strong>{frame.title}</strong><span>{leadSentence(frame.detail)}</span><span className="sample-frame-rest">{frame.detail}</span></div><button className="secondary-button sample-frame-leave" type="button" aria-disabled={openingVault || control.closingVault} aria-describedby={control.closingVault ? "vault-close-waiting" : openingVault ? "vault-application-waiting" : undefined} onClick={requestLeave}>{control.closingVault ? "Closing vault…" : frame.leave}</button></div> : null}
     <span className="visually-hidden">{surface.disclosure.title}</span>
     <span className="visually-hidden">{surface.disclosure.subtitle}</span>
     <span className="visually-hidden">{surface.disclosure.detail}</span>
     <main className="main-content" aria-hidden={accountTransactionOpen ? true : undefined} inert={openingVault || Boolean(evidenceSelection) || conversationOpen || accountTransactionOpen ? true : undefined}>
       {session.destination !== "overview" ? <button className="text-button desk-back" type="button" onClick={() => navigate("overview")}>← Back to Desk</button> : null}
-      {!frame && session.source ? <button className="text-button desk-close-vault" type="button" aria-disabled={control.closingVault} onClick={leaveVault}>{control.closingVault ? "Closing vault…" : "Close this vault"}</button> : null}
+      {!frame && session.source ? <button className="text-button desk-close-vault" type="button" aria-disabled={control.closingVault} onClick={requestLeave}>{control.closingVault ? "Closing vault…" : "Close this vault"}</button> : null}
       {session.destination === "trust" && control.hostAvailable ? vaultForm : null}
       <StatusNotice notice={session.notice} onDismiss={() => control.setNotice(null)} icons={noticeIcons} dismissIcon={<X size={15} />} />
       {documentPages.detail.state === "pending" && !evidenceSelection ? <p className="action-explanation" role="status">Finding the source document in the active vault…</p> : null}
@@ -660,10 +633,10 @@ export function App() {
           {session.destination === "review" && resolvedReview ? <p className="review-next-step" role="status">{reviewReceipt} {nextReviewItem ? "The next available item is marked below." : reviewData && reviewData.remainingCount === 0 && reviewData.actionableCount === 0 ? "Nothing else needs your review." : "Check the review list for remaining items."}</p> : null}
           {session.destination === "review" && <Review onOpenSourceDocument={(documentId, page) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Source section needing review", relation: "attests", page: String(page ?? 1) }, false, page)} nextItemId={nextReviewItem?.id} result={reviewResult} onOpenQuestion={openReviewQuestion} onOpenTransaction={openReviewTransaction} />}
           {session.destination === "accounts" && openedAccount && (surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input") ? <AccountLedger accountId={openedAccount} loadingAccountName={surface.overview.data.accounts.find((account) => account.id === openedAccount)?.name} requestedReviewTarget={reviewTransaction?.target} backLabel={reviewTransaction ? "Back to Review" : accountOrigin?.kind === "overview" ? "Back to Overview" : undefined} read={control.readAccountLedger} activityResult={surface.activity} conversationResult={surface.conversation} correction={control.activityCorrectionAvailable ? { state: session.activityAction, onAssignClassification: async (movementIds, categoryId, subcategoryId) => await control.assignActivityClassification(movementIds, categoryId, subcategoryId) ?? null, onAddTags: async (movementIds, tagIds) => await control.addActivityTags(movementIds, tagIds) ?? null, onRemoveTags: async (movementIds, tagIds) => await control.removeActivityTags(movementIds, tagIds) ?? null } : null} onBack={reviewTransaction ? returnToReview : returnFromAccount} onOpenEvidence={openEvidenceDocument} onOpenQuestion={(questionId, movementId) => openReviewQuestion(questionId, reviewTransaction?.itemId ?? "", movementId)} onReviewTransfer={reviewMovement} onDrawerOpenChange={setAccountTransactionOverlay} drawerActive={accountTransactionOpen} renderOverlay={(content) => createPortal(content, document.body)} pageTitleRef={pageTitleRef} /> : session.destination === "accounts" ? <Accounts result={surface.overview} selectedAccount={session.selectedAccount} onOpenAccount={(accountId) => { setAccountOrigin({ kind: "accounts", accountId }); setOpenedAccount(accountId); }} showVerificationDetails={proofPreference.showVerificationDetails} onSelectAccount={control.selectAccount} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onExploreSample={openSampleVault} openingSample={openingVault} /> : null}
-          {session.destination === "documents" && <Documents importQueue={{ sessions: control.pendingImports, unavailable: control.importsUnavailable, onResume: control.resumeImportSession, inspected: control.inspectedImport, onInspect: control.inspectImportSession }} retained={control.retainedAvailable ? { selection: control.retainedSelection, blocked: control.retainedBlocked, canSelect: control.canSelectRetained, onAdd: control.addRetainedReading, onRemove: control.removeRetainedReading, onConfirm: control.confirmRetainedReadings } : undefined} bulk={control.bulkPickerAvailable || control.bulkSession ? { session: control.bulkSession, working: session.captureAction.state === "working", onChoose: control.bulkPickerAvailable ? () => void chooseBulkDocuments() : null, onStop: control.stopBulkDocuments } : undefined} onSourcePageConsumed={(nonce) => setSourcePageRequest((request) => request?.nonce === nonce ? undefined : request)} sourcePageRequest={sourcePageRequest?.requestId === session.requestId && sourcePageRequest.source === session.source && readySourcePageNonce === sourcePageRequest?.nonce && session.destinationReads.documents === "ready" && documentPages.detail.state === "ready" ? sourcePageRequest : undefined} key={session.requestId} paging={documentPages} previewReader={session.source?.documentPreviewReader} subscribePreviewEnd={session.source?.subscribePreviewEnd} recoveryJobs={session.jobs} onOpenReview={() => navigate("review")} onRecoverDocument={control.recoveryAvailable ? (jobId) => void control.recoverDocument(jobId) : undefined} onOpenSettings={control.settingsAvailable ? () => { navigate("trust"); requestAnimationFrame(() => pageTitleRef.current?.focus()); } : undefined} result={surface.documents} selectedDocument={session.selectedDocument} capture={control.captureAvailable ? { state: session.captureAction, onChoose: control.filePickerAvailable ? () => void chooseDocuments() : null, job: capturedJob, cancel: session.cancelAction, onStop: (jobId: string) => { if (capturedJob?.operation === "viva.documents.upload_many") control.stopBulkDocuments(); else void control.cancelJob(jobId); } } : null} rescan={control.captureAvailable ? { state: session.rescanAction, onRescan: () => void control.rescanDocuments(), onReviewMovement: reviewMovement } : null} jobStatus={control.jobStatus} jobCheck={control.jobCheck} onRecheckJobs={() => void control.recheckJobs()} onSelectDocument={control.selectDocument} onOpenEvidence={openEvidenceDocument} onExploreSample={openSampleVault} openingSample={openingVault} />}
+          {session.destination === "documents" && <Documents importQueue={{ sessions: control.pendingImports, unavailable: control.importsUnavailable, onResume: control.resumeImportSession, inspected: control.inspectedImport, onInspect: control.inspectImportSession }} retained={control.retainedAvailable ? { selection: control.retainedSelection, blocked: control.retainedBlocked, canSelect: control.canSelectRetained, onAdd: control.addRetainedReading, onRemove: control.removeRetainedReading, onConfirm: control.confirmRetainedReadings } : undefined} bulk={control.bulkPickerAvailable || control.bulkSession ? { session: control.bulkSession, working: session.captureAction.state === "working", onChoose: control.bulkPickerAvailable ? () => void chooseBulkDocuments() : null, onStop: control.stopBulkDocuments } : undefined} onSourcePageConsumed={(nonce) => setSourcePageRequest((request) => request?.nonce === nonce ? undefined : request)} sourcePageRequest={sourcePageRequest?.requestId === session.requestId && sourcePageRequest.source === session.source && readySourcePageNonce === sourcePageRequest?.nonce && session.destinationReads.documents === "ready" && documentPages.detail.state === "ready" ? sourcePageRequest : undefined} key={session.requestId} paging={documentPages} previewReader={session.source?.documentPreviewReader} subscribePreviewEnd={session.source?.subscribePreviewEnd} recoveryJobs={session.jobs} onOpenReview={() => navigate("review")} onRecoverDocument={control.recoveryAvailable ? (jobId) => consent.ask(modelConsent("Read this saved original again", [{ label: "Saved original", value: "The selected statement in this vault" }], session.settings.state === "ready" || session.settings.state === "partial" || session.settings.state === "needs_input" ? session.settings.data.model : ""), () => { void control.recoverDocument(jobId); }, () => undefined) : undefined} onOpenSettings={control.settingsAvailable ? () => { navigate("trust"); requestAnimationFrame(() => pageTitleRef.current?.focus()); } : undefined} result={surface.documents} selectedDocument={session.selectedDocument} capture={control.captureAvailable ? { state: session.captureAction, onChoose: control.filePickerAvailable ? () => void chooseDocuments() : null, job: capturedJob, cancel: session.cancelAction, onStop: (jobId: string) => { if (capturedJob?.operation === "viva.documents.upload_many") control.stopBulkDocuments(); else void control.cancelJob(jobId); } } : null} rescan={control.captureAvailable ? { state: session.rescanAction, onRescan: () => void control.rescanDocuments(), onReviewMovement: reviewMovement } : null} jobStatus={control.jobStatus} jobCheck={control.jobCheck} onRecheckJobs={() => void control.recheckJobs()} onSelectDocument={control.selectDocument} onOpenEvidence={openEvidenceDocument} onExploreSample={openSampleVault} openingSample={openingVault} />}
           {session.destination === "activity" && <Activity initialQuery={activityQuery} onExplainMovement={control.askAvailable ? openExplainMovement : undefined} result={surface.activity} selectedMovement={selectedMovement} correction={control.activityCorrectionAvailable ? { state: session.activityAction, onAssignCategory: (movementId, categoryId) => void control.assignActivityCategory(movementId, categoryId), onAssignMeaning: (movementId, meaning, counterparty) => void control.assignActivityMeaning(movementId, meaning, counterparty), onReplaceTags: (movementId, tagIds) => void control.replaceActivityTags(movementId, tagIds), onConfirmTransfer: (movementId, counterpartId) => void control.confirmActivityTransfer(movementId, counterpartId), onRejectTransfer: (movementId) => void control.rejectActivityTransfer(movementId), onUnlinkTransfer: (movementId, counterpartId) => void control.unlinkActivityTransfer(movementId, counterpartId) } : null} onOpenEvidence={openEvidenceDocument} onLoadMore={() => void control.loadMoreActivity()} />}
           {session.destination === "plans" && <Plans result={plansResult} controls={planControls} initialDraft={conversationPlanDraft} receipt={planActionReceipt} onOpenEvidence={openEvidenceDocument} />}
-          {session.destination === "trust" && <Trust result={surface.trust} identity={session.description.identity} lifecycle={session.description.lifecycle} displayPreference={{ showVerificationDetails: proofPreference.showVerificationDetails, onChange: proofPreference.setShowVerificationDetails }} transfer={control.transferAvailable ? { state: session.transferAction, onPickExport: control.backupSavePickerAvailable ? control.pickBackupSavePath : undefined, onPickArchive: control.backupPickerAvailable ? control.pickBackupArchive : undefined, onPickDirectory: control.pickerAvailable ? control.pickVaultDirectory : undefined, onExport: (archive: string) => void control.exportVault(archive), onRestore: (archive: string, directory: string, passphrase: string) => void control.restoreVault(archive, directory, passphrase) } : null} settings={control.settingsAvailable ? { settings: session.settings, state: session.settingsAction, onPropose: (kind, fields) => void control.proposeSettings(kind, fields), onConfirm: (kind, fields, digest, key) => void control.confirmSettings(kind, fields, digest, key) } : null} maintenance={control.trustAvailable ? { state: session.trustAction, job: maintenanceJob, jobStatus: control.jobStatus, jobCheck: control.jobCheck, cancel: session.cancelAction, onRun: (spend: boolean) => void control.runMaintenance(spend), onDiagnose: (file: string) => void control.writeDiagnostic(file), onStop: (jobId: string) => void control.cancelJob(jobId), onRecheck: () => void control.recheckJobs() } : null} />}
+          {session.destination === "trust" && <Trust result={surface.trust} identity={session.description.identity} lifecycle={session.description.lifecycle} displayPreference={{ showVerificationDetails: proofPreference.showVerificationDetails, onChange: proofPreference.setShowVerificationDetails }} transfer={control.transferAvailable ? { state: session.transferAction, onPickExport: control.backupSavePickerAvailable ? control.pickBackupSavePath : undefined, onPickArchive: control.backupPickerAvailable ? control.pickBackupArchive : undefined, onPickDirectory: control.pickerAvailable ? control.pickVaultDirectory : undefined, onExport: (archive: string) => void control.exportVault(archive), onRestore: (archive: string, directory: string, passphrase: string) => consent.ask(vaultConsent("restore", archive), () => { void control.restoreVault(archive, directory, passphrase); }) } : null} settings={control.settingsAvailable ? { settings: session.settings, state: session.settingsAction, onPropose: (kind, fields) => void control.proposeSettings(kind, fields), onConfirm: (kind, fields, digest, key) => { if (kind === "model") consent.ask(modelConsent("Change the model connection", [{ label: "Model", value: fields.model || "No model" }, { label: "Where", value: fields.base_url || "The selected service" }], fields.model || ""), () => { void control.confirmSettings(kind, fields, digest, key); }, () => undefined); else void control.confirmSettings(kind, fields, digest, key); } } : null} maintenance={control.trustAvailable ? { state: session.trustAction, job: maintenanceJob, jobStatus: control.jobStatus, jobCheck: control.jobCheck, cancel: session.cancelAction, onRun: (spend: boolean) => { if (spend) consent.ask(modelConsent("Run maintenance and spend", [{ label: "Work", value: "Maintenance model calls recorded by this vault" }], session.settings.state === "ready" || session.settings.state === "partial" || session.settings.state === "needs_input" ? session.settings.data.model : ""), () => { void control.runMaintenance(true); }, () => undefined); else void control.runMaintenance(false); }, onDiagnose: (file: string) => void control.writeDiagnostic(file), onStop: (jobId: string) => void control.cancelJob(jobId), onRecheck: () => void control.recheckJobs() } : null} />}
         </FeatureBoundary>}
         </section>
       </div>
@@ -674,6 +647,7 @@ export function App() {
       else openReviewQuestion(nextReviewItem.target.questionId, nextReviewItem.id);
     }}>Next item</button></div> : null}</ConversationDialogShell>}
     {evidenceSelection && <EvidenceDrawer documentDetail={documentPages.detail} snapshot={surface} selection={evidenceSelection} drawerRef={evidenceDrawerRef} closeRef={evidenceCloseRef} onDismiss={evidenceDialog.dismissAndRestore} onOpenDocument={(link) => openEvidenceDocument(link, true)} renderEvidenceBadge={(grade) => <EvidenceBadge grade={grade.grade} label={grade.label} description={grade.description} />} />}
-    {ephemeral.evidence && session.destination === "overview" ? <EphemeralSurface evidence={ephemeral.evidence} onDismiss={() => ephemeral.dismiss()} onInspect={inspectEphemeral} onOpenSource={(link) => { ephemeral.dismiss(); void openEvidenceDocument(link); }} /> : null}
+    {ephemeral.evidence && session.destination === "overview" && !consent.open ? <EphemeralSurface evidence={ephemeral.evidence} onDismiss={() => ephemeral.dismiss()} onInspect={inspectEphemeral} onOpenSource={(link) => { ephemeral.dismiss(); void openEvidenceDocument(link); }} /> : null}
+    {consent.request ? <ConsentCard request={consent.request} settlement={consent.settlement} onDecide={consent.decide} /> : null}
   </div>;
 }

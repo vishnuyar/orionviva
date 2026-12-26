@@ -116,7 +116,7 @@ function installSampleBridge(overrides: Record<string, unknown> = {}) {
       if (operation === "bridge.open_vault") return { protocol: "1.0", request_id: "open", ok: true, result: { state: "opened", sample: false, priority_reads: ["overview_accounts"] } as T };
       if (operation === "bridge.handshake") return { protocol: "1.0", request_id: "hand", ok: true, result: { protocol: "2.0", transport: "json-lines", revision: "sample-build" } as T };
       if (operation === "viva.surface.capabilities") return { protocol: "1.0", request_id: "caps", ok: true, result: { protocol: "2.0", capabilities: [], destinations: { overview: true, accounts: true, activity: true, documents: true, plans: true, review: true, viva: true, trust: true } } as T };
-      if (operation === "viva.settings.read") return { protocol: "1.0", request_id: "set", ok: true, result: { state: "ready", locale: "en-US", currency: "USD", adapter: "", model: "", base_url: "", key_set: false, can_send: false } as T };
+      if (operation === "viva.settings.read") return { protocol: "1.0", request_id: "set", ok: true, result: { state: "ready", locale: "en-US", currency: "USD", adapter: "", model: "", base_url: "", key_set: false, can_send: false, ...(overrides.settings as Record<string, unknown> | undefined) } as T };
       if (operation !== "viva.surface.read") return { protocol: "1.0", request_id: "act", ok: true, result: { kind: "completed", message: "Done.", state: null, reason: null } as T };
       const surface = String(payload.surface);
       const data = surface === "overview_accounts"
@@ -153,6 +153,12 @@ const DESK_COMMANDS: Record<string, string> = {
   Plans: "plans",
   "Trust & settings": "settings",
 };
+
+function approveConsent() {
+  const button = document.querySelector(".consent-approve") as HTMLButtonElement | null;
+  if (!button) throw new Error("Consent card is not on this screen");
+  fireEvent.click(button);
+}
 
 function horizonSubmit(command: string) {
   const input = document.getElementById("horizon-question") as HTMLInputElement | null;
@@ -198,4 +204,4 @@ export { act, fireEvent, render, waitFor, createRef, userEvent, afterEach,
   beforeEach, describe, expect, it, vi, App, ConversationDialogShell, moments,
   sampleVault, SAVED_NO_READER, queryByRoleIn, ThrowingConversationBody,
   installResponsiveMatchMedia, installCapturedAnimationFrames, activityPayload,
-  reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads, sampleFrame, installSampleBridge, openSample, openReviewSample, isolatedReviewReads, horizonSubmit, deskCommandFor, openAsk, openAccountsEvidence };
+  reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads, sampleFrame, installSampleBridge, openSample, openReviewSample, isolatedReviewReads, horizonSubmit, approveConsent, deskCommandFor, openAsk, openAccountsEvidence };

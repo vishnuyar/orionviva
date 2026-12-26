@@ -4,7 +4,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, reviewEmptyPayload, reviewBoundQuestion, reviewQuestionPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample , horizonSubmit } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit, approveConsent } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -73,6 +73,7 @@ describe("vault", () => {
     await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    approveConsent();
     const closing = view.getAllByRole("button", { name: "Closing vault…" })[0];
     expect(closing).toHaveAttribute("aria-disabled", "true");
     expect(closing).toHaveAccessibleDescription("Closing vault… Wait for OrionViva to end access.");
@@ -365,6 +366,7 @@ describe("vault", () => {
       horizonSubmit("desk");
       await waitFor(() => expect(getAllByText("Late private account").length).toBeGreaterThan(0));
       await user.click(getAllByRole("button", { name: "Close this vault" })[0]);
+      approveConsent();
       expect(getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument();
       expect(queryByRole("button", { name: "Overview" })).not.toBeInTheDocument();
       expect(queryByText("late-private-document")).not.toBeInTheDocument();
@@ -456,6 +458,7 @@ describe("vault", () => {
       await user.click(getByRole("button", { name: /close review question/i }));
 
       await user.click(getAllByRole("button", { name: "Close this vault" })[0]);
+      approveConsent();
       expect(getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument();
       expect(queryByRole("button", { name: "Overview" })).not.toBeInTheDocument();
       expect(queryByText("Private checking")).not.toBeInTheDocument();
@@ -570,6 +573,7 @@ describe("vault", () => {
       expect(pickVaultDirectory).toHaveBeenCalledTimes(1);
       horizonSubmit("accounts");
       await user.click(getAllByRole("button", { name: "Close this vault" })[0]);
+      approveConsent();
       expect(getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument();
       expect(queryByRole("button", { name: "Overview" })).not.toBeInTheDocument();
     } finally {
@@ -1001,6 +1005,7 @@ describe("guarded destination recovery focus", () => {
         await openNavigation();
         if (scenario === "close") {
           await act(async () => { fireEvent.click(view.getByRole("button", { name: "Close this vault" })); });
+          approveConsent();
         } else {
           await act(async () => { horizonSubmit("settings"); });
           fireEvent.change(view.getByLabelText("Vault directory"), { target: { value: "/replacement" } });
@@ -1088,7 +1093,7 @@ describe("five-year sample preparation entry",()=>{
    await waitFor(()=>expect(releaseStatus).toBeTypeOf("function"),{timeout:2500});prepared=true;await act(async()=>releaseStatus!(complete));
    await waitFor(()=>expect(view.getAllByRole("button",{name:sampleFrame.leave})[0]).toBeInTheDocument());
    expect(operations.indexOf("bridge.open_demo_vault")).toBeGreaterThan(operations.indexOf("bridge.sample.status"));
-   fireEvent.click(view.getAllByRole("button",{name:sampleFrame.leave})[0]);await waitFor(()=>expect(view.getByRole("button",{name:"Try sample data"})).toBeInTheDocument());
+   fireEvent.click(view.getAllByRole("button",{name:sampleFrame.leave})[0]);approveConsent();await waitFor(()=>expect(view.getByRole("button",{name:"Try sample data"})).toBeInTheDocument());
    fireEvent.click(view.getByRole("button",{name:"Try sample data"}));await waitFor(()=>expect(view.getAllByRole("button",{name:sampleFrame.leave})[0]).toBeInTheDocument());
    expect(operations.filter((operation)=>operation==="bridge.sample.prepare")).toHaveLength(2);expect(operations.filter((operation)=>operation==="bridge.sample.status")).toHaveLength(1);expect(operations.filter((operation)=>operation==="bridge.open_demo_vault")).toHaveLength(2);
   }finally{restore();}

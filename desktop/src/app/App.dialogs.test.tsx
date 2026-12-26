@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample, openReviewSample, reviewEmptyPayload , horizonSubmit, openAccountsEvidence } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample, openReviewSample, reviewEmptyPayload , horizonSubmit, approveConsent, openAccountsEvidence } from "./App.testSupport";
 
 beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
@@ -121,6 +121,7 @@ describe("dialogs", () => {
     const opener = getByRole("textbox", { name: "Ask about this vault" });
     horizonSubmit("ask");
     fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave, hidden: true })[0]);
+    approveConsent();
     expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     expect(opener).not.toHaveFocus();
     expect(document.querySelector("main")).not.toHaveAttribute("inert");
@@ -215,6 +216,7 @@ describe("dialogs", () => {
       if (pendingTitle) expect(pendingTitle).not.toHaveFocus();
 
       fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+      approveConsent();
       // The destination read had not completed, so no focus request was
       // scheduled for the source that has just been replaced.
       expect(cancelAnimationFrame).not.toHaveBeenCalled();
@@ -242,6 +244,7 @@ describe("dialogs", () => {
       horizonSubmit("statements");
       expect(document.getElementById("document-capture-status")).not.toHaveFocus();
       fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+      approveConsent();
       pendingFrames.forEach((callback) => callback(performance.now()));
       pendingFrames.clear();
       expect(queryByRole("button", { name: "Statements" })).not.toBeInTheDocument();
@@ -398,6 +401,7 @@ describe("dialogs", () => {
       fireEvent.click(getAllByRole("button", { name: "Answer question" })[0]);
       fireEvent.click(getByRole("button", { name: "Close Review question" }));
       await user.click(getAllByRole("button", { name: "Close this vault" })[0]);
+      approveConsent();
       frames.runCaptured();
       expect(document.querySelector("#selected-question-title")).toBeNull();
       expect(getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
@@ -473,6 +477,7 @@ describe("dialogs", () => {
     const { getAllByRole, getByRole, queryByRole } = await openSample();
 
     fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    approveConsent();
     expect(getAllByRole("status")[0]).toHaveTextContent("Closed. Nothing from that vault is on this screen.");
 
     fireEvent.click(getByRole("button", { name: /dismiss notice/i }));

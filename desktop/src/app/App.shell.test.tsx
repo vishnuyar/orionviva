@@ -3,7 +3,7 @@ import { act, fireEvent, render, waitFor, createRef, userEvent,
   ConversationDialogShell, moments, sampleVault, SAVED_NO_READER,
   queryByRoleIn, ThrowingConversationBody, installResponsiveMatchMedia,
   installCapturedAnimationFrames, activityPayload, trustPayload, sampleReads,
-  sampleFrame, installSampleBridge, openSample , horizonSubmit, openAccountsEvidence } from "./App.testSupport";
+  sampleFrame, installSampleBridge, openSample , horizonSubmit, approveConsent, openAccountsEvidence } from "./App.testSupport";
 import { restoreAccountIndexFocus } from "./App";
 import type { BridgeRequest } from "../bridge/contracts";
 
@@ -500,6 +500,7 @@ describe("shell", () => {
     expect(getByText(moments.sample_frame_detail)).toBeInTheDocument();
 
     await user.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    approveConsent();
     expect(getAllByRole("status")[0]).toHaveTextContent("Closed. Nothing from that vault is on this screen.");
     expect(queryByText(moments.sample_frame)).not.toBeInTheDocument();
   });
@@ -527,6 +528,7 @@ describe("shell", () => {
     if (destination === "Statements") { await waitFor(() => expect(view.container.querySelectorAll(".document-list .detail-row-button").length).toBeGreaterThan(1)); fireEvent.click(view.container.querySelectorAll(".document-list .detail-row-button")[1]); }
 
     await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    approveConsent();
 
     expect(view.queryByText(moments.sample_frame)).not.toBeInTheDocument();
     expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
@@ -555,6 +557,7 @@ describe("shell", () => {
     }
     await waitFor(() => expect(view.queryByRole("dialog")).not.toBeInTheDocument());
     await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    approveConsent();
     await waitFor(() => expect(view.queryByRole("dialog")).not.toBeInTheDocument());
     expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
     expect(view.getAllByRole("status")[0]).toHaveTextContent("Closed. Nothing from that vault is on this screen.");
@@ -582,6 +585,7 @@ describe("shell", () => {
       const reset = view.getAllByRole("button", { name: moments.sample_frame_leave })[0];
       reset.focus();
       fireEvent.click(reset);
+      approveConsent();
       frames.runCaptured();
       expect(view.queryByRole("dialog")).not.toBeInTheDocument();
       expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
