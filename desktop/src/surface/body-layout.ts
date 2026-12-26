@@ -233,6 +233,22 @@ function focusLayout(data: FinancialBodyData, focusId: string, width: number, he
   return { width, height, membranes: [], orbs, focusId };
 }
 
+export function layoutSilhouettes(width = BODY_FIELD_WIDTH, height = BODY_FIELD_HEIGHT): BodyLayout {
+  const names = ["silhouette:income", "silhouette:cash", "silhouette:investments", "silhouette:debt"];
+  const diameter = 92;
+  const gap = 56;
+  const total = names.length * diameter + (names.length - 1) * gap;
+  const start = (width - total) / 2 + diameter / 2;
+  const y = height / 2;
+  return {
+    width,
+    height,
+    focusId: "",
+    membranes: [],
+    orbs: names.map((id, index) => ({ id, x: start + index * (diameter + gap), y, diameter, nested: false })),
+  };
+}
+
 export function layoutFinancialBody(data: FinancialBodyData, focusId: string, width = BODY_FIELD_WIDTH, height = BODY_FIELD_HEIGHT): BodyLayout {
   if (focusId) return focusLayout(data, focusId, width, height);
   return rootLayout(data, width, height);

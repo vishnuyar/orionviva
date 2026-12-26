@@ -23,6 +23,12 @@
   color: var(--muted);
   padding: 0 var(--space-xs);
 }
+.financial-body-anatomy {
+  margin-left: var(--space-md);
+  color: var(--muted);
+  font-size: var(--text-fine);
+}
+.financial-body-anatomy[aria-pressed="true"] { color: var(--ink); }
 .financial-body-stage {
   position: relative;
   margin: 0 auto;
@@ -140,6 +146,11 @@
   border-style: dashed;
   opacity: 0.72;
   background: var(--canvas);
+}
+.body-orb-template {
+  border-style: dashed;
+  opacity: 0.38;
+  background: transparent;
 }
 .body-orb-nested { z-index: 2; padding: var(--space-xs); }
 .body-orb-nested .body-orb-name,

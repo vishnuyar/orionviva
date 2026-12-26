@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { bodyFocusPath, bodyOrbIsCompact, bodyParentId, layoutFinancialBody, BODY_FIELD_HEIGHT, BODY_FIELD_WIDTH } from "../../surface/body-layout";
+import { anatomyBody, bodyHasLiveNodes, bodyNodeSlot, emptySilhouetteBody } from "../../surface/body-anatomy";
+import { bodyFocusPath, bodyOrbIsCompact, bodyParentId, layoutFinancialBody, layoutSilhouettes, BODY_FIELD_HEIGHT, BODY_FIELD_WIDTH } from "../../surface/body-layout";
 import type { BodyNodeView, FeatureResult, FinancialBodyData } from "../../surface/types";
 import { BodyThreads } from "./BodyThreads";
 
@@ -85,17 +86,21 @@ function membraneTitle(label: string): string {
 export function FinancialBody({ result }: { result: FeatureResult<FinancialBodyData> }) {
   const [focusId, setFocusId] = useState("");
   const [hoverId, setHoverId] = useState("");
+  const [anatomy, setAnatomy] = useState(false);
   if (result.state !== "ready" && result.state !== "partial" && result.state !== "needs_input") return null;
-  const data = visibleBody(result.data);
-  const layout = layoutFinancialBody(data, focusId, BODY_FIELD_WIDTH, focusId ? 420 : BODY_FIELD_HEIGHT);
+  const live = visibleBody(result.data);
+  const empty = !bodyHasLiveNodes(live);
+  const data = empty ? emptySilhouetteBody() : anatomy ? anatomyBody(live) : live;
+  const layout = empty ? layoutSilhouettes(BODY_FIELD_WIDTH, BODY_FIELD_HEIGHT) : layoutFinancialBody(data, focusId, BODY_FIELD_WIDTH, focusId ? 420 : BODY_FIELD_HEIGHT);
   const byId = new Map(data.nodes.map((node) => [node.id, node]));
   const focused = focusId ? byId.get(focusId) ?? null : null;
-  const path = bodyFocusPath(data, focusId);
+  const path = empty ? [] : bodyFocusPath(data, focusId);
   const declared = focusId ? data.declaredAbsent.filter((node) => node.parentId === focusId) : [];
   return <section className="financial-body" aria-label="Financial Body">
     <div className="financial-body-crumb">
       {path.length ? <button type="button" className="text-button" onClick={() => setFocusId(bodyParentId(data, focusId))}>The Body</button> : <span>The Body</span>}
       {path.map((node) => <span key={node.id}><span className="financial-body-crumb-sep">›</span><button type="button" className="text-button" onClick={() => setFocusId(node.id)}>{node.name}</button></span>)}
+      {empty ? null : <button type="button" className="text-button financial-body-anatomy" aria-pressed={anatomy} onClick={() => { setAnatomy((value) => !value); setFocusId(""); }}>Full anatomy</button>}
     </div>
     <div className="financial-body-stage" style={{ width: `${layout.width}px`, height: `${layout.height}px` }} onClick={() => setFocusId("")}>
       {layout.membranes.map((membrane) => <button type="button" key={membrane.id} className={`body-membrane body-membrane-${membrane.label}`} style={{ left: `${membrane.x}px`, top: `${membrane.y}px`, width: `${membrane.width}px`, height: `${membrane.height}px` }} aria-label={membraneTitle(membrane.label)} onClick={(event) => { event.stopPropagation(); setFocusId(membrane.id); }}>
@@ -106,10 +111,12 @@ export function FinancialBody({ result }: { result: FeatureResult<FinancialBodyD
         const node = byId.get(orb.id);
         if (!node || node.kind === "entity") return null;
         const compact = bodyOrbIsCompact(orb.diameter) && !orb.nested;
-        return <button type="button" key={node.id} className={`body-orb ${roleClass(node.role)} ${vitalityClass(node.vitality)} ${clarityClass(node)} ${orb.nested ? "body-orb-nested" : ""} ${compact ? "body-orb-compact" : ""} ${node.kind === "real_asset" ? "body-orb-home" : ""}`} style={{ left: `${orb.x - orb.diameter / 2}px`, top: `${orb.y - orb.diameter / 2}px`, width: `${orb.diameter}px`, height: `${orb.diameter}px` }} aria-label={nodeLabel(node)} onMouseEnter={() => setHoverId(node.id)} onMouseLeave={() => setHoverId("")} onClick={(event) => { event.stopPropagation(); setFocusId(node.id); }}>
-          <span className="body-orb-name">{shortName(node.name)}</span>
+        const slot = bodyNodeSlot(node);
+        return <button type="button" key={node.id} className={`body-orb ${roleClass(node.role)} ${vitalityClass(node.vitality)} ${clarityClass(node)} ${orb.nested ? "body-orb-nested" : ""} ${compact ? "body-orb-compact" : ""} ${node.kind === "real_asset" ? "body-orb-home" : ""} ${slot !== "live" ? "body-orb-template" : ""}`} style={{ left: `${orb.x - orb.diameter / 2}px`, top: `${orb.y - orb.diameter / 2}px`, width: `${orb.diameter}px`, height: `${orb.diameter}px` }} aria-label={slot === "live" ? nodeLabel(node) : node.name} onMouseEnter={() => setHoverId(node.id)} onMouseLeave={() => setHoverId("")} onClick={(event) => { event.stopPropagation(); if (!empty && slot === "live") setFocusId(node.id); }}>
+          <span className="body-orb-name">{slot === "live" ? shortName(node.name) : node.name}</span>
           {node.figure?.display && !(orb.nested && orb.diameter < 110 && !focusId) ? <span className="body-orb-figure">{node.figure.display}</span> : null}
-          {!node.figure?.display ? <span className="body-orb-ghost-label">{compact ? "No statement" : (node.inferredFrom || "Statement not in this vault")}</span> : null}
+          {!node.figure?.display && slot === "live" ? <span className="body-orb-ghost-label">{compact ? "No statement" : (node.inferredFrom || "Statement not in this vault")}</span> : null}
+          {slot === "template" ? <span className="body-orb-ghost-label">Slot</span> : null}
           {node.ageCue ? <span className="body-orb-age">{node.ageCue}</span> : null}
         </button>;
       })}
