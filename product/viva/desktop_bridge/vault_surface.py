@@ -31,7 +31,7 @@ class OpenedVaultSurfaceProvider:
 
     _SURFACES = frozenset(("overview", "spending", "documents", "conversation", "review", "jobs", "trust",
                            "activity", "account_ledger", "plans"))
-    _READS = _SURFACES | {"overview_accounts", "accounting"}
+    _READS = _SURFACES | {"overview_accounts", "accounting", "financial_body"}
 
     def __init__(self, vault: Vault, jobs: Any = None, *,
                  cursor_secret: bytes | None = None) -> None:
@@ -53,12 +53,14 @@ class OpenedVaultSurfaceProvider:
         params = _parameters(surface, parameters)
         if getattr(self._vault,'_sample_reference_day',''):
             from ..sample.activation import reference_day
-            if surface in {'overview','overview_accounts','accounting','spending','plans'}:
+            if surface in {'overview','overview_accounts','accounting','spending','plans','financial_body'}:
                 params.setdefault('read_on',reference_day(self._vault))
         if surface == "overview":
             return self._overview(params)
         if surface == "accounting":
             return self._accounting(params)
+        if surface == "financial_body":
+            return self._financial_body(params)
         if surface == "overview_accounts":
             return self._overview_accounts(params)
         if surface == "spending":
@@ -143,6 +145,26 @@ class OpenedVaultSurfaceProvider:
                                   end=parameters.get("end", ""))
         except Exception:
             raise BridgeRequestError("current read store could not answer accounting") from None
+
+    def _financial_body(self, parameters: Mapping[str, Any]) -> dict[str, Any]:
+        """Compose the Financial Body graph from one held SQL revision."""
+        from ..surface.financial_body import financial_body
+
+        self._vault.poll_read_store_worker()
+        store = self._vault.read_store
+        if (store is None or self._vault.read_store_lifecycle
+                not in {"equal", "rebuilt", "caught_up"}):
+            raise BridgeRequestError("current read store is not caught up")
+        read_on = parameters.get("read_on") or _now()
+        declaration = getattr(self._vault, "_financial_body_declaration", None)
+        try:
+            with store.open_reader() as revision:
+                return financial_body(
+                    revision.overview_projection(today=read_on), read_on,
+                    declaration)
+        except Exception:
+            raise BridgeRequestError(
+                "current read store could not answer Financial Body") from None
 
     def _overview(self, parameters: Mapping[str, Any]) -> dict[str, Any]:
         """Compose current or value-time Overview from one held SQL revision."""
@@ -379,6 +401,7 @@ def _parameters(surface: str, parameters: Mapping[str, Any]) -> dict[str, Any]:
     allowed_by_surface = {
         "overview": {"as_of", "read_on"},
         "accounting": {"start", "end", "read_on"},
+        "financial_body": {"read_on"},
         "overview_accounts": {"read_on", "refresh"},
         "spending": {"period", "granularity", "currency", "account_id",
                      "start_date", "end_date", "read_on"},

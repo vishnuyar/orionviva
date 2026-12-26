@@ -20,6 +20,8 @@ from product.tests.test_read_store_coverage_register import BODY_FIELDS, FAMILIE
 ROUTES = {
     "accounting": ("_accounting", ("overview_projection",), "Overview",
         "test_automatic_accounting_bridge:test_selected_correction_report_reload_and_undo_are_sql_canonical_identical"),
+    "financial_body": ("_financial_body", ("overview_projection",), "Overview",
+        "test_financial_body:test_sql_financial_body_matches_canonical_graph"),
     "overview": ("_overview", ("overview_projection", "historical_overview_projection"),
                  "Overview", "test_read_store_temporal_overview:test_composition_corpus_historical_overview_full_payload_parity"),
     "overview_accounts": ("_overview_accounts", ("overview_projection",),
@@ -44,6 +46,7 @@ ROUTES = {
 
 OPTIONAL_SOURCE_FIELDS = {
     "accounting": {"RulingRecorded": "grounds", "TransactionRecorded": "matched_movement_key"},
+    "financial_body": {"RulingRecorded": "legs", "GoalCreated": "monthly_contribution"},
     "overview": {"RulingRecorded": "legs", "GoalCreated": "monthly_contribution"},
     "overview_accounts": {"AccountOpened": "account_number",
                           "AccountIdentityObserved": "account_names"},
@@ -65,6 +68,10 @@ READ_TIME_EVIDENCE = {
     "accounting": (
         "test_read_store_overview:test_overview_refuses_every_input_family_whole",
         "test_read_store_overview_byte_bounds:test_overview_refuses_oversized_ruling_legs_before_decoding",
+        "test_read_store_overview:test_overview_queries_are_bounded_indexed_and_offset_free"),
+    "financial_body": (
+        "test_financial_body:test_sql_financial_body_matches_canonical_graph",
+        "test_financial_body:test_financial_body_omits_missing_figures_rather_than_zero",
         "test_read_store_overview:test_overview_queries_are_bounded_indexed_and_offset_free"),
     "overview": (
         "test_read_store_overview:test_overview_refuses_every_input_family_whole",
@@ -186,6 +193,7 @@ def test_all_desktop_routes_trace_only_capped_or_identity_scoped_sql_reads(
     provider = OpenedVaultSurfaceProvider(vault)
     routes = [
         ("accounting", {"start": "2026-01-01", "end": "2026-08-29"}),
+        ("financial_body", {"read_on": "2026-08-29"}),
         ("overview", {"read_on": "2026-08-29"}),
         ("overview", {"as_of": "2026-01-31", "read_on": "2026-08-29"}),
         ("overview_accounts", {"read_on": "2026-08-29"}),

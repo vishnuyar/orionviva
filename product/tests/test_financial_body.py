@@ -1,0 +1,146 @@
+"""Financial Body graph: containment, presence, connections, health, rollups."""
+from __future__ import annotations
+
+from decimal import Decimal
+
+from viva.desktop_bridge.vault_surface import OpenedVaultSurfaceProvider
+from viva.ledger.financial_body import build_graph
+from viva.sample.body_vault import (CARD, CHECKING, HSA, HOME, JOINT, LOAN,
+                                    MORTGAGE, PASSPHRASE as BODY_PASSPHRASE,
+                                    READ_ON, RETIREMENT, SAVINGS, TRUST,
+                                    declaration, fill_body_vault)
+from viva.sample.instances import PASSPHRASE
+from viva.sample.starter import ingest, load_pack
+from viva.surface.financial_body import financial_body
+from viva.vault import Vault
+
+
+def _nodes(graph):
+    return {node["id"]: node for node in graph["nodes"]}
+
+
+def _body_vault(path):
+    vault = Vault.open(path, BODY_PASSPHRASE)
+    fill_body_vault(vault.ledger)
+    return vault
+
+
+def test_expanded_sample_exercises_containment_presence_and_connections(tmp_path):
+    vault = _body_vault(tmp_path / "vault")
+    try:
+        graph = build_graph(vault.ledger.projection(), READ_ON, declaration())
+        nodes = _nodes(graph)
+        assert nodes[MORTGAGE]["parent_id"] == HOME
+        assert nodes[HOME]["kind"] == "real_asset"
+        assert nodes[JOINT]["parent_id"] == "entity:joint"
+        assert nodes["entity:joint"]["ownership"]["form"] == "joint"
+        assert nodes["entity:trust"]["ownership"]["trustee"] == "Alex Morgan"
+        assert nodes[TRUST]["parent_id"] == "entity:trust"
+        assert nodes[SAVINGS]["presence"] == "present_stale"
+        assert nodes[CHECKING]["presence"] == "present_current"
+        assert nodes["protection:hearth-cover"]["presence"] == "inferred_absent"
+        assert nodes["protection:hearth-cover"]["figure"] is None
+        absent = {node["id"] for node in graph["declared_absent"]}
+        assert "acct:former-brokerage" in absent
+        assert "acct:former-brokerage" not in nodes
+        types = {row["type"] for row in graph["connections"]}
+        assert types == {"flow", "collateral", "protection", "reconciliation"}
+        home = nodes[HOME]["rollup"]
+        assert home["gross_assets"] == "720000.00"
+        assert home["gross_liabilities"] == "618000.00"
+        assert home["net_equity"] == "102000.00"
+        individual = nodes["entity:individual"]["rollup"]
+        assert Decimal(individual["gross_liabilities"]) >= Decimal("618000.00")
+        assert nodes[LOAN]["health"]["role"] == "high_friction_drag"
+        assert nodes[MORTGAGE]["health"]["role"] == "secured_obligation"
+        assert nodes[CHECKING]["health"]["role"] == "liquidity"
+        assert nodes[RETIREMENT]["health"]["role"] == "growth"
+        assert nodes[HSA]["figure"]["amount"] == "1800.00"
+        assert nodes[CARD]["figure"]["doc_id"]
+        assert nodes[SAVINGS]["health"]["clarity"]["state"] == "stale"
+        assert nodes["protection:hearth-cover"]["health"]["clarity"]["state"] == "inferred"
+        roles = {node["health"]["role"] for node in graph["nodes"]}
+        assert "legal_membrane" in roles and "income_source" in roles
+    finally:
+        vault.close()
+
+
+def test_missing_figures_are_omitted_rather_than_zero(tmp_path):
+    vault = _body_vault(tmp_path / "vault")
+    try:
+        graph = financial_body(vault.ledger.projection(), READ_ON, declaration())
+        ghost = _nodes(graph)["protection:hearth-cover"]
+        assert ghost["figure"] is None
+        assert ghost["rollup"]["net_equity"] is None
+    finally:
+        vault.close()
+
+
+def test_financial_body_omits_missing_figures_rather_than_zero(tmp_path):
+    test_missing_figures_are_omitted_rather_than_zero(tmp_path)
+
+
+def test_starter_sample_keeps_known_figures_and_infers_the_mortgage_ghost(tmp_path):
+    pack = load_pack()
+    vault = Vault.open(tmp_path / "vault", PASSPHRASE)
+    try:
+        ingest(vault, pack)
+        graph = build_graph(vault.ledger.projection(), "2021-06-30")
+        nodes = _nodes(graph)
+        names = {node["name"]: node for node in graph["nodes"]
+                 if node["kind"] != "entity"}
+        assert names["Harborline Checking"]["figure"]["amount"] == "115501.70"
+        assert names["Harborline Card"]["figure"]["amount"] == "-442.00"
+        assert names["Fieldstone Savings"]["presence"] == "present_stale"
+        ghosts = [node for node in graph["nodes"]
+                  if node["presence"] == "inferred_absent"]
+        assert any("LOAN-A" in (node["name"] or "") or
+                   (node.get("inferred_from") or {}).get("description", "").find("LOAN-A") >= 0
+                   for node in ghosts)
+        vault.synchronize_read_store()
+        payload = OpenedVaultSurfaceProvider(vault).read_surface(
+            "financial_body", {"read_on": "2021-06-30"})
+        assert payload["contract"] == "FinancialBody.v1"
+        overview = OpenedVaultSurfaceProvider(vault).read_surface(
+            "overview", {"read_on": "2021-06-30"})
+        assert overview["state"] == "ready"
+    finally:
+        vault.close()
+
+
+def test_sql_financial_body_matches_canonical_graph(tmp_path):
+    vault = _body_vault(tmp_path / "vault")
+    try:
+        vault._financial_body_declaration = declaration()
+        vault.synchronize_read_store()
+        canonical = financial_body(
+            vault.ledger.projection(), READ_ON, declaration())
+        provider = OpenedVaultSurfaceProvider(vault)
+        wired = provider.read_surface("financial_body", {"read_on": READ_ON})
+        assert wired["contract"] == canonical["contract"]
+        assert {node["id"] for node in wired["nodes"]} == {
+            node["id"] for node in canonical["nodes"]}
+        sql_nodes = _nodes(wired)
+        can_nodes = _nodes(canonical)
+        for node_id, node in can_nodes.items():
+            assert sql_nodes[node_id]["presence"] == node["presence"]
+            assert sql_nodes[node_id]["figure"] == node["figure"]
+            assert sql_nodes[node_id]["parent_id"] == node["parent_id"]
+    finally:
+        vault.close()
+
+
+def test_nested_liability_is_counted_once_in_the_parent_membrane(tmp_path):
+    vault = _body_vault(tmp_path / "vault")
+    try:
+        graph = build_graph(vault.ledger.projection(), READ_ON, declaration())
+        nodes = _nodes(graph)
+        home_debt = Decimal(nodes[HOME]["rollup"]["gross_liabilities"])
+        mortgage = Decimal(nodes[MORTGAGE]["rollup"]["gross_liabilities"])
+        assert home_debt == mortgage == Decimal("618000.00")
+        individual = Decimal(nodes["entity:individual"]["rollup"]["gross_liabilities"])
+        card = Decimal("442.00")
+        loan = Decimal("8400.00")
+        assert individual == home_debt + card + loan
+    finally:
+        vault.close()
