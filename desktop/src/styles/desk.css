@@ -295,7 +295,8 @@
   left: 0;
   z-index: 15;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   padding: var(--space-md) var(--space-xl) var(--space-lg);
   background: linear-gradient(180deg, transparent, var(--canvas) 40%);
 }
@@ -308,6 +309,15 @@
   border: var(--stroke-width) solid var(--line);
   border-radius: var(--radius-pill);
   background: var(--horizon);
+}
+.horizon-intake-form-listening {
+  border-color: var(--cashflow);
+  background: var(--cashflow-tint);
+  animation: horizon-listen var(--duration-drift) var(--ease-standard) infinite;
+}
+@keyframes horizon-listen {
+  0%, 100% { border-color: var(--cashflow); }
+  50% { border-color: var(--line); }
 }
 .horizon-intake-form input {
   flex: 1;
@@ -331,6 +341,11 @@
 .horizon-voice[aria-disabled="true"],
 .horizon-ask[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .horizon-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+.horizon-voice-note {
+  margin: var(--space-xs) 0 0;
+  color: var(--muted);
+  font-size: var(--text-fine);
+}
 
 .desk-drop-overlay {
   position: fixed;

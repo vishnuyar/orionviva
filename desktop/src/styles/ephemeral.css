@@ -4,7 +4,7 @@
 .ephemeral-surface {
   position: fixed;
   z-index: 14;
-  top: calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
+  top: calc(var(--space-3xl) + var(--space-3xl) + var(--space-2xl));
   right: var(--space-xl);
   display: grid;
   gap: var(--space-sm);
@@ -22,10 +22,23 @@
 .ephemeral-surface-horizon {
   top: auto;
   right: auto;
-  bottom: calc(var(--space-3xl) + var(--space-3xl));
+  bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-lg));
   left: 50%;
   transform: translateX(-50%);
   width: min(var(--measure-horizon), calc(100% - var(--space-xl)));
+  max-height: calc(100vh - var(--space-3xl) - var(--space-3xl) - var(--space-3xl) - var(--space-3xl) - var(--space-2xl));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.app-shell-sample .ephemeral-surface {
+  top: calc(var(--space-3xl) + var(--space-3xl) + var(--space-3xl) + var(--space-3xl));
+}
+
+.app-shell-sample .ephemeral-surface-horizon {
+  top: calc(var(--space-3xl) + var(--space-3xl) + var(--space-3xl) + var(--space-2xl) + var(--space-md));
+  bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
+  max-height: none;
 }
 
 .ephemeral-topline {
@@ -81,9 +94,21 @@
 .ephemeral-row-label { min-width: 0; overflow-wrap: anywhere; }
 .ephemeral-row-value { font-variant-numeric: tabular-nums lining-nums; }
 .ephemeral-notes { color: var(--muted); font-size: var(--text-fine); }
+.ephemeral-progress,
+.ephemeral-explanation { margin: 0; }
+.ephemeral-locked {
+  display: grid;
+  gap: var(--space-xs);
+  min-height: 0;
+  overflow: auto;
+}
+.ephemeral-explain {
+  display: grid;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: var(--stroke-width) solid var(--line);
+}
 .ephemeral-footer {
-  position: sticky;
-  bottom: 0;
   padding-top: var(--space-sm);
   background: var(--canvas-raised);
 }
