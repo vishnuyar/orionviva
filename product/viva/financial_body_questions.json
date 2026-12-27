@@ -1,0 +1,23 @@
+{
+  "version": "financial-body-questions-v1",
+  "forms": [
+    {"question": "What is missing or stale?", "viewpoint": "absence"},
+    {"question": "What is missing?", "viewpoint": "absence"},
+    {"question": "What is stale?", "viewpoint": "absence"},
+    {"question": "Which statements are missing or stale?", "viewpoint": "absence"},
+    {"question": "What is my real equity in the home?", "viewpoint": "equity", "node": "home"},
+    {"question": "What is my real equity in {node}?", "viewpoint": "equity"},
+    {"question": "What liabilities are nested inside assets?", "viewpoint": "equity"},
+    {"question": "What is nested inside my home?", "viewpoint": "equity", "node": "home"},
+    {"question": "What sits in joint or trust accounts?", "viewpoint": "membrane", "forms": ["joint", "trust"]},
+    {"question": "What sits in joint accounts?", "viewpoint": "membrane", "forms": ["joint"]},
+    {"question": "What sits in trust accounts?", "viewpoint": "membrane", "forms": ["trust"]},
+    {"question": "What is exposed individually?", "viewpoint": "membrane", "forms": ["individual"]},
+    {"question": "What breaks if my paycheck stops?", "viewpoint": "dependency", "start": "inflow"},
+    {"question": "What depends on Checking?", "viewpoint": "dependency", "node": "checking"},
+    {"question": "What depends on {node}?", "viewpoint": "dependency"},
+    {"question": "Where is there strain or high utilization?", "viewpoint": "strain"},
+    {"question": "Where is there strain?", "viewpoint": "strain"},
+    {"question": "Which nodes show strain?", "viewpoint": "strain"}
+  ]
+}
