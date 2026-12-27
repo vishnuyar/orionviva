@@ -1,0 +1,3841 @@
+{
+  "frame": {
+    "title": "Alex Morgan \u00b7 Financial Body sample",
+    "detail": "Alex Morgan and these January\u2013June 2021 records are fictional. Institution and employer names are invented. This picture includes checking, savings, a card, a 401(k), an HSA, a home and mortgage, a personal loan, a joint account, and a trust. The June savings statement is left out on purpose, so savings stays at its May 31, 2021 balance. This picture is read as of June 30, 2021. Your own vault is separate.",
+    "leave": "Leave the sample vault"
+  },
+  "overview": {
+    "state": "ready",
+    "issues": [],
+    "caveats": [
+      "This rests on records of more than one date: each part is only as current as the record behind it."
+    ],
+    "as_of": null,
+    "accounts": [
+      {
+        "account": "acct:fieldstone-savings",
+        "kind": "depository",
+        "name": "Fieldstone Savings",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:fieldstone-savings",
+          "exact_value": "132750.00",
+          "display": "USD 132,750.00",
+          "currency": "USD",
+          "measure": "balance",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-05-31",
+          "coverage": "This figure is over Fieldstone Savings alone. It is good as of 2021-05-31.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Fieldstone Savings alone. It is good as of 2021-05-31."
+            ]
+          },
+          "record_ids": [
+            "acct:fieldstone-savings",
+            "sav-2021-05"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "sav-2021-05",
+              "page": "",
+              "label": "savings-2021-05.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:harborline-card",
+        "kind": "liability",
+        "name": "Harborline Card",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:harborline-card",
+          "exact_value": "442.00",
+          "display": "USD 442.00",
+          "currency": "USD",
+          "measure": "owed",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Harborline Card alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Harborline Card alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:harborline-card",
+            "card-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "card-2021-06",
+              "page": "",
+              "label": "card-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:harborline-checking",
+        "kind": "depository",
+        "name": "Harborline Checking",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:harborline-checking",
+          "exact_value": "118875.88",
+          "display": "USD 118,875.88",
+          "currency": "USD",
+          "measure": "balance",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Harborline Checking alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Harborline Checking alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:harborline-checking",
+            "chk-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "chk-2021-06",
+              "page": "",
+              "label": "checking-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:household-joint",
+        "kind": "depository",
+        "name": "Household joint checking",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:household-joint",
+          "exact_value": "12400.00",
+          "display": "USD 12,400.00",
+          "currency": "USD",
+          "measure": "balance",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Household joint checking alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Household joint checking alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:household-joint",
+            "joint-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "joint-2021-06",
+              "page": "",
+              "label": "joint-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:lumenfield-401k",
+        "kind": "investment",
+        "name": "Lumenfield 401(k)",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:lumenfield-401k",
+          "exact_value": "156000.00",
+          "display": "USD 156,000.00",
+          "currency": "USD",
+          "measure": "balance",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Lumenfield 401(k) alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Lumenfield 401(k) alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:lumenfield-401k",
+            "401k-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "401k-2021-06",
+              "page": "",
+              "label": "retirement-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:morgan-trust-reserve",
+        "kind": "depository",
+        "name": "Trust reserve",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:morgan-trust-reserve",
+          "exact_value": "50000.00",
+          "display": "USD 50,000.00",
+          "currency": "USD",
+          "measure": "balance",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Trust reserve alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Trust reserve alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:morgan-trust-reserve",
+            "trust-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "trust-2021-06",
+              "page": "",
+              "label": "trust-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:northline-hsa",
+        "kind": "depository",
+        "name": "Northline HSA",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:northline-hsa",
+          "exact_value": "1800.00",
+          "display": "USD 1,800.00",
+          "currency": "USD",
+          "measure": "balance",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Northline HSA alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Northline HSA alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:northline-hsa",
+            "hsa-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "hsa-2021-06",
+              "page": "",
+              "label": "hsa-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:primary-residence",
+        "kind": "depository",
+        "name": "Primary residence",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:primary-residence",
+          "exact_value": "720000.00",
+          "display": "USD 720,000.00",
+          "currency": "USD",
+          "measure": "balance",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-01",
+          "coverage": "This figure is over Primary residence alone. It is good as of 2021-06-01.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Primary residence alone. It is good as of 2021-06-01."
+            ]
+          },
+          "record_ids": [
+            "acct:primary-residence",
+            "home-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "home-2021-06",
+              "page": "",
+              "label": "appraisal-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:ridgeline-personal-loan",
+        "kind": "liability",
+        "name": "Ridgeline personal loan",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:ridgeline-personal-loan",
+          "exact_value": "8400.00",
+          "display": "USD 8,400.00",
+          "currency": "USD",
+          "measure": "owed",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Ridgeline personal loan alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Ridgeline personal loan alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:ridgeline-personal-loan",
+            "loan-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "loan-2021-06",
+              "page": "",
+              "label": "personal-loan-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      },
+      {
+        "account": "acct:stonepath-mortgage",
+        "kind": "liability",
+        "name": "Stonepath mortgage",
+        "currency": "USD",
+        "number": "",
+        "balance": {
+          "id": "acct:stonepath-mortgage",
+          "exact_value": "618000.00",
+          "display": "USD 618,000.00",
+          "currency": "USD",
+          "measure": "owed",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": "This figure is over Stonepath mortgage alone. It is good as of 2021-06-30.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "incomplete_coverage"
+            ],
+            "qualifications": [
+              "This figure is over Stonepath mortgage alone. It is good as of 2021-06-30."
+            ]
+          },
+          "record_ids": [
+            "acct:stonepath-mortgage",
+            "mortgage-2021-06"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "mortgage-2021-06",
+              "page": "",
+              "label": "mortgage-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": []
+        }
+      }
+    ],
+    "accounting": {
+      "basis": "personal_finance",
+      "balance_sheet": {
+        "as_of": "2021-06-30",
+        "complete": true,
+        "oldest_input": "2021-05-31",
+        "by_currency": {
+          "USD": {
+            "assets": "1191825.88",
+            "liabilities": "626842.00",
+            "net": "564983.88",
+            "provable": "564983.88"
+          }
+        },
+        "lines": [
+          {
+            "account": "acct:fieldstone-savings",
+            "amount": "132750.00",
+            "currency": "USD",
+            "as_of": "2021-05-31",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "depository",
+            "provable": true,
+            "proves": "sav-2021-05",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "sav-2021-05"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "USD 132,750.00",
+            "document_ids": [
+              "sav-2021-05"
+            ]
+          },
+          {
+            "account": "acct:harborline-card",
+            "amount": "-442.00",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "liability",
+            "provable": true,
+            "proves": "card-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "card-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "-USD 442.00",
+            "document_ids": [
+              "card-2021-06"
+            ]
+          },
+          {
+            "account": "acct:harborline-checking",
+            "amount": "118875.88",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "depository",
+            "provable": true,
+            "proves": "chk-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "chk-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "USD 118,875.88",
+            "document_ids": [
+              "chk-2021-06"
+            ]
+          },
+          {
+            "account": "acct:household-joint",
+            "amount": "12400.00",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "depository",
+            "provable": true,
+            "proves": "joint-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "joint-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "USD 12,400.00",
+            "document_ids": [
+              "joint-2021-06"
+            ]
+          },
+          {
+            "account": "acct:lumenfield-401k",
+            "amount": "156000.00",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "investment",
+            "provable": true,
+            "proves": "401k-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "401k-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "USD 156,000.00",
+            "document_ids": [
+              "401k-2021-06"
+            ]
+          },
+          {
+            "account": "acct:morgan-trust-reserve",
+            "amount": "50000.00",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "depository",
+            "provable": true,
+            "proves": "trust-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "trust-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "USD 50,000.00",
+            "document_ids": [
+              "trust-2021-06"
+            ]
+          },
+          {
+            "account": "acct:northline-hsa",
+            "amount": "1800.00",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "depository",
+            "provable": true,
+            "proves": "hsa-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "hsa-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "USD 1,800.00",
+            "document_ids": [
+              "hsa-2021-06"
+            ]
+          },
+          {
+            "account": "acct:primary-residence",
+            "amount": "720000.00",
+            "currency": "USD",
+            "as_of": "2021-06-01",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "depository",
+            "provable": true,
+            "proves": "home-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "home-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "USD 720,000.00",
+            "document_ids": [
+              "home-2021-06"
+            ]
+          },
+          {
+            "account": "acct:ridgeline-personal-loan",
+            "amount": "-8400.00",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "liability",
+            "provable": true,
+            "proves": "loan-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "loan-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "-USD 8,400.00",
+            "document_ids": [
+              "loan-2021-06"
+            ]
+          },
+          {
+            "account": "acct:stonepath-mortgage",
+            "amount": "-618000.00",
+            "currency": "USD",
+            "as_of": "2021-06-30",
+            "grade": "corroborated",
+            "origin": "issued",
+            "kind": "liability",
+            "provable": true,
+            "proves": "mortgage-2021-06",
+            "mixed_vintage": false,
+            "amount_evidence": {
+              "grade": "corroborated",
+              "source_refs": [
+                "mortgage-2021-06"
+              ]
+            },
+            "classification_evidence": {
+              "reason": "recorded_balance",
+              "provisional": false
+            },
+            "display": "-USD 618,000.00",
+            "document_ids": [
+              "mortgage-2021-06"
+            ]
+          }
+        ],
+        "missing": [],
+        "skipped": [],
+        "held": [],
+        "display_by_currency": {
+          "USD": {
+            "assets": "USD 1,191,825.88",
+            "liabilities": "USD 626,842.00",
+            "net": "USD 564,983.88",
+            "provable": "USD 564,983.88"
+          }
+        }
+      },
+      "profit_loss": {
+        "start": "",
+        "end": "2021-06-30",
+        "by_currency": {
+          "USD": {
+            "income": "13750.00",
+            "expenses": "372.40",
+            "net": "13377.60",
+            "provisional_income": "13750.00",
+            "provisional_expenses": "372.40"
+          }
+        },
+        "lines": [
+          {
+            "movement_key": "chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
+            "date": "2021-06-12",
+            "account": "acct:harborline-checking",
+            "currency": "USD",
+            "root": "expenses",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "hearth cover ho policy a premium",
+            "amount": "86.00",
+            "provisional": true,
+            "amount_evidence": {
+              "grade": "verified",
+              "provenance": {
+                "doc_id": "chk-2021-06",
+                "page": 4,
+                "region": "",
+                "note": ""
+              }
+            },
+            "classification_evidence": {
+              "reason": "default",
+              "by": "default",
+              "category_by": "",
+              "explanation": "",
+              "source_refs": [],
+              "provisional": true
+            },
+            "display": "USD 86.00",
+            "document_ids": [
+              "chk-2021-06"
+            ]
+          },
+          {
+            "movement_key": "joint-2021-06|acct:household-joint|2021-06-15|-286.40|Ridgeline personal loan payment|0",
+            "date": "2021-06-15",
+            "account": "acct:household-joint",
+            "currency": "USD",
+            "root": "expenses",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "ridgeline personal loan payment",
+            "amount": "286.40",
+            "provisional": true,
+            "amount_evidence": {
+              "grade": "verified",
+              "provenance": {
+                "doc_id": "joint-2021-06",
+                "page": 2,
+                "region": "",
+                "note": ""
+              }
+            },
+            "classification_evidence": {
+              "reason": "default",
+              "by": "default",
+              "category_by": "",
+              "explanation": "",
+              "source_refs": [],
+              "provisional": true
+            },
+            "display": "USD 286.40",
+            "document_ids": [
+              "joint-2021-06"
+            ]
+          },
+          {
+            "movement_key": "401k-2021-06|acct:lumenfield-401k|2021-06-25|1000.00|Employee 401(k) contribution|0",
+            "date": "2021-06-25",
+            "account": "acct:lumenfield-401k",
+            "currency": "USD",
+            "root": "income",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "employee k contribution",
+            "amount": "1000.00",
+            "provisional": true,
+            "amount_evidence": {
+              "grade": "verified",
+              "provenance": {
+                "doc_id": "401k-2021-06",
+                "page": 2,
+                "region": "",
+                "note": ""
+              }
+            },
+            "classification_evidence": {
+              "reason": "default",
+              "by": "default",
+              "category_by": "",
+              "explanation": "",
+              "source_refs": [],
+              "provisional": true
+            },
+            "display": "USD 1,000.00",
+            "document_ids": [
+              "401k-2021-06"
+            ]
+          },
+          {
+            "movement_key": "chk-2021-06|acct:harborline-checking|2021-06-25|12450.00|Lumenfield payroll direct deposit|0",
+            "date": "2021-06-25",
+            "account": "acct:harborline-checking",
+            "currency": "USD",
+            "root": "income",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "lumenfield payroll direct deposit",
+            "amount": "12450.00",
+            "provisional": true,
+            "amount_evidence": {
+              "grade": "verified",
+              "provenance": {
+                "doc_id": "chk-2021-06",
+                "page": 2,
+                "region": "",
+                "note": ""
+              }
+            },
+            "classification_evidence": {
+              "reason": "default",
+              "by": "default",
+              "category_by": "",
+              "explanation": "",
+              "source_refs": [],
+              "provisional": true
+            },
+            "display": "USD 12,450.00",
+            "document_ids": [
+              "chk-2021-06"
+            ]
+          },
+          {
+            "movement_key": "hsa-2021-06|acct:northline-hsa|2021-06-25|300.00|Lumenfield HSA contribution|0",
+            "date": "2021-06-25",
+            "account": "acct:northline-hsa",
+            "currency": "USD",
+            "root": "income",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "lumenfield hsa contribution",
+            "amount": "300.00",
+            "provisional": true,
+            "amount_evidence": {
+              "grade": "verified",
+              "provenance": {
+                "doc_id": "hsa-2021-06",
+                "page": 2,
+                "region": "",
+                "note": ""
+              }
+            },
+            "classification_evidence": {
+              "reason": "default",
+              "by": "default",
+              "category_by": "",
+              "explanation": "",
+              "source_refs": [],
+              "provisional": true
+            },
+            "display": "USD 300.00",
+            "document_ids": [
+              "hsa-2021-06"
+            ]
+          }
+        ],
+        "hierarchy": [
+          {
+            "currency": "USD",
+            "root": "expenses",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "hearth cover ho policy a premium",
+            "amount": "86.00",
+            "count": 1,
+            "display": "USD 86.00"
+          },
+          {
+            "currency": "USD",
+            "root": "expenses",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "ridgeline personal loan payment",
+            "amount": "286.40",
+            "count": 1,
+            "display": "USD 286.40"
+          },
+          {
+            "currency": "USD",
+            "root": "income",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "employee k contribution",
+            "amount": "1000.00",
+            "count": 1,
+            "display": "USD 1,000.00"
+          },
+          {
+            "currency": "USD",
+            "root": "income",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "lumenfield hsa contribution",
+            "amount": "300.00",
+            "count": 1,
+            "display": "USD 300.00"
+          },
+          {
+            "currency": "USD",
+            "root": "income",
+            "category": "Uncategorized",
+            "subcategory": "Uncategorized",
+            "merchant": "lumenfield payroll direct deposit",
+            "amount": "12450.00",
+            "count": 1,
+            "display": "USD 12,450.00"
+          }
+        ],
+        "hierarchy_tree": [
+          {
+            "currency": "USD",
+            "roots": [
+              {
+                "label": "expenses",
+                "amount": "372.40",
+                "children": [
+                  {
+                    "label": "Uncategorized",
+                    "amount": "372.40",
+                    "children": [
+                      {
+                        "label": "Uncategorized",
+                        "amount": "372.40",
+                        "children": [
+                          {
+                            "label": "hearth cover ho policy a premium",
+                            "amount": "86.00",
+                            "children": [],
+                            "display": "USD 86.00"
+                          },
+                          {
+                            "label": "ridgeline personal loan payment",
+                            "amount": "286.40",
+                            "children": [],
+                            "display": "USD 286.40"
+                          }
+                        ],
+                        "display": "USD 372.40"
+                      }
+                    ],
+                    "display": "USD 372.40"
+                  }
+                ],
+                "display": "USD 372.40"
+              },
+              {
+                "label": "income",
+                "amount": "13750.00",
+                "children": [
+                  {
+                    "label": "Uncategorized",
+                    "amount": "13750.00",
+                    "children": [
+                      {
+                        "label": "Uncategorized",
+                        "amount": "13750.00",
+                        "children": [
+                          {
+                            "label": "employee k contribution",
+                            "amount": "1000.00",
+                            "children": [],
+                            "display": "USD 1,000.00"
+                          },
+                          {
+                            "label": "lumenfield hsa contribution",
+                            "amount": "300.00",
+                            "children": [],
+                            "display": "USD 300.00"
+                          },
+                          {
+                            "label": "lumenfield payroll direct deposit",
+                            "amount": "12450.00",
+                            "children": [],
+                            "display": "USD 12,450.00"
+                          }
+                        ],
+                        "display": "USD 13,750.00"
+                      }
+                    ],
+                    "display": "USD 13,750.00"
+                  }
+                ],
+                "display": "USD 13,750.00"
+              }
+            ]
+          }
+        ],
+        "unresolved_components": [],
+        "component_allocations": [],
+        "complete": true,
+        "display_by_currency": {
+          "USD": {
+            "income": "USD 13,750.00",
+            "expenses": "USD 372.40",
+            "net": "USD 13,377.60",
+            "provisional_income": "USD 13,750.00",
+            "provisional_expenses": "USD 372.40"
+          }
+        }
+      }
+    },
+    "account_count": 10,
+    "spending_by_currency": {
+      "USD": "372.40"
+    },
+    "utility": {
+      "state": "absent",
+      "obligations": [],
+      "findings": [],
+      "finding_count": 0
+    },
+    "current_period": {
+      "title": "Next 30 days",
+      "kicker": "Projected from this vault",
+      "exclusions": [
+        {
+          "kind": "account",
+          "identity": "acct:harborline-card",
+          "reason": "account_not_depository",
+          "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+          "currency": "USD",
+          "evidence_dates": [],
+          "record_ids": [],
+          "evidence_ids": [],
+          "account_ids": [
+            "acct:harborline-card"
+          ]
+        },
+        {
+          "kind": "account",
+          "identity": "acct:lumenfield-401k",
+          "reason": "account_not_depository",
+          "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+          "currency": "USD",
+          "evidence_dates": [],
+          "record_ids": [],
+          "evidence_ids": [],
+          "account_ids": [
+            "acct:lumenfield-401k"
+          ]
+        },
+        {
+          "kind": "account",
+          "identity": "acct:ridgeline-personal-loan",
+          "reason": "account_not_depository",
+          "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+          "currency": "USD",
+          "evidence_dates": [],
+          "record_ids": [],
+          "evidence_ids": [],
+          "account_ids": [
+            "acct:ridgeline-personal-loan"
+          ]
+        },
+        {
+          "kind": "account",
+          "identity": "acct:stonepath-mortgage",
+          "reason": "account_not_depository",
+          "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+          "currency": "USD",
+          "evidence_dates": [],
+          "record_ids": [],
+          "evidence_ids": [],
+          "account_ids": [
+            "acct:stonepath-mortgage"
+          ]
+        }
+      ],
+      "state": "limited",
+      "horizon_start": "2021-06-30",
+      "horizon_end": "2021-07-30",
+      "slices": [
+        {
+          "id": "current-period:USD",
+          "currency": "USD",
+          "horizon_start": "2021-06-30",
+          "horizon_end": "2021-07-30",
+          "headline": "The known remainder through 2021-07-30 is USD 1,035,825.88 to USD 1,035,825.88.",
+          "explanation": "This starts with issuer-backed depository balances after local goal reservations, subtracts qualified obligations and recorded goal contributions, and treats expected income as money that may not arrive.",
+          "amount_display": "USD 1,035,825.88 \u2013 USD 1,035,825.88",
+          "liquid_balance": "1035825.88",
+          "expected_income_min": "0",
+          "expected_income_max": "0",
+          "obligations_min": "0",
+          "obligations_max": "0",
+          "reserved_for_goals": "0",
+          "goal_contributions": "0",
+          "remainder_min": "1035825.88",
+          "remainder_max": "1035825.88",
+          "coverage": "This currency slice starts from 6 liquid accounts and applies 0 qualified future items.",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "inexact",
+              "caveat",
+              "incomplete_coverage",
+              "mixed_vintage"
+            ],
+            "qualifications": [
+              "This is a bounded range rather than one exact amount.",
+              "At least one starting balance predates this read. No expiry was guessed; its date remains part of the evidence.",
+              "Planned discretionary spending is not represented, so this figure is not permission to spend.",
+              "Liability and investment accounts are outside liquid funds for this view.",
+              "This figure rests on records from more than one date; each part is only as current as the record behind it."
+            ]
+          },
+          "evidence_label": "View the evidence for the USD known remainder.",
+          "evidence_heading": "Evidence for the USD known remainder",
+          "assumptions": [
+            "The horizon is the read day through 30 calendar days later.",
+            "Expected income contributes nothing to the lower bound until it arrives.",
+            "Only confirmed or strongly measured recurring money enters this projection."
+          ],
+          "caveats": [
+            "At least one starting balance predates this read. No expiry was guessed; its date remains part of the evidence.",
+            "Planned discretionary spending is not represented, so this figure is not permission to spend.",
+            "Liability and investment accounts are outside liquid funds for this view."
+          ],
+          "missing_inputs": [
+            "planned_spending"
+          ],
+          "completeness": {
+            "balances": false,
+            "income": true,
+            "obligations": true,
+            "planned_spending": false,
+            "goals": true
+          },
+          "exclusions": [
+            {
+              "kind": "account",
+              "identity": "acct:harborline-card",
+              "reason": "account_not_depository",
+              "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+              "currency": "USD",
+              "evidence_dates": [],
+              "record_ids": [],
+              "evidence_ids": [],
+              "account_ids": [
+                "acct:harborline-card"
+              ]
+            },
+            {
+              "kind": "account",
+              "identity": "acct:lumenfield-401k",
+              "reason": "account_not_depository",
+              "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+              "currency": "USD",
+              "evidence_dates": [],
+              "record_ids": [],
+              "evidence_ids": [],
+              "account_ids": [
+                "acct:lumenfield-401k"
+              ]
+            },
+            {
+              "kind": "account",
+              "identity": "acct:ridgeline-personal-loan",
+              "reason": "account_not_depository",
+              "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+              "currency": "USD",
+              "evidence_dates": [],
+              "record_ids": [],
+              "evidence_ids": [],
+              "account_ids": [
+                "acct:ridgeline-personal-loan"
+              ]
+            },
+            {
+              "kind": "account",
+              "identity": "acct:stonepath-mortgage",
+              "reason": "account_not_depository",
+              "sentence": "Liability and investment accounts are outside liquid funds for this view.",
+              "currency": "USD",
+              "evidence_dates": [],
+              "record_ids": [],
+              "evidence_ids": [],
+              "account_ids": [
+                "acct:stonepath-mortgage"
+              ]
+            }
+          ],
+          "evidence_dates": [
+            "2021-05-31",
+            "2021-06-01",
+            "2021-06-30"
+          ],
+          "record_ids": [
+            "chk-2021-06",
+            "home-2021-06",
+            "hsa-2021-06",
+            "joint-2021-06",
+            "sav-2021-05",
+            "trust-2021-06"
+          ],
+          "citations": [
+            {
+              "document_id": "chk-2021-06",
+              "page": "",
+              "label": "checking-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "home-2021-06",
+              "page": "",
+              "label": "appraisal-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "hsa-2021-06",
+              "page": "",
+              "label": "hsa-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "joint-2021-06",
+              "page": "",
+              "label": "joint-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "sav-2021-05",
+              "page": "",
+              "label": "savings-2021-05.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "trust-2021-06",
+              "page": "",
+              "label": "trust-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "evidence_ids": [
+            "chk-2021-06",
+            "home-2021-06",
+            "hsa-2021-06",
+            "joint-2021-06",
+            "sav-2021-05",
+            "trust-2021-06"
+          ],
+          "account_ids": [
+            "acct:fieldstone-savings",
+            "acct:harborline-checking",
+            "acct:household-joint",
+            "acct:morgan-trust-reserve",
+            "acct:northline-hsa",
+            "acct:primary-residence"
+          ],
+          "series": [
+            {
+              "date": "2021-06-30",
+              "kind": "balance",
+              "subject": "liquid balance",
+              "amount_display": "USD 1,035,825.88 \u2013 USD 1,035,825.88",
+              "amount_min": "1035825.88",
+              "amount_max": "1035825.88",
+              "balance_display": "USD 1,035,825.88 \u2013 USD 1,035,825.88",
+              "balance_min": "1035825.88",
+              "balance_max": "1035825.88",
+              "tooltip": "Starting liquid balance on 2021-06-30: USD 1,035,825.88 \u2013 USD 1,035,825.88.",
+              "evidence_dates": [
+                "2021-05-31",
+                "2021-06-01",
+                "2021-06-30"
+              ],
+              "record_ids": [
+                "chk-2021-06",
+                "home-2021-06",
+                "hsa-2021-06",
+                "joint-2021-06",
+                "sav-2021-05",
+                "trust-2021-06"
+              ],
+              "evidence_ids": [
+                "chk-2021-06",
+                "home-2021-06",
+                "hsa-2021-06",
+                "joint-2021-06",
+                "sav-2021-05",
+                "trust-2021-06"
+              ],
+              "account_ids": [
+                "acct:fieldstone-savings",
+                "acct:harborline-checking",
+                "acct:household-joint",
+                "acct:morgan-trust-reserve",
+                "acct:northline-hsa",
+                "acct:primary-residence"
+              ]
+            }
+          ],
+          "required_visibility": true
+        }
+      ],
+      "refusal": ""
+    },
+    "picture": {
+      "coverage": "Every account recorded in this vault is counted here.",
+      "read_on": "2021-06-30",
+      "figures": [
+        {
+          "id": "USD",
+          "exact_value": "564983.88",
+          "display": "USD 564,983.88",
+          "currency": "USD",
+          "measure": "net_worth",
+          "grade": "corroborated",
+          "grade_label": "corroborated",
+          "grade_description": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "exactness": "exact",
+          "as_of": "2021-06-30",
+          "coverage": [
+            "It is good as of 2021-06-30.",
+            "The oldest measurement behind it is from 2021-05-31."
+          ],
+          "proof_presentation": {
+            "emphasis": "required",
+            "reasons": [
+              "caveat",
+              "mixed_vintage"
+            ],
+            "qualifications": [
+              "This rests on records of more than one date: each part is only as current as the record behind it.",
+              "This figure rests on records from more than one date; each part is only as current as the record behind it."
+            ]
+          },
+          "record_ids": [
+            "acct:fieldstone-savings",
+            "acct:harborline-card",
+            "acct:harborline-checking",
+            "acct:household-joint",
+            "acct:lumenfield-401k",
+            "acct:morgan-trust-reserve",
+            "acct:northline-hsa",
+            "acct:primary-residence",
+            "acct:ridgeline-personal-loan",
+            "acct:stonepath-mortgage"
+          ],
+          "provenance": "",
+          "citations": [
+            {
+              "document_id": "401k-2021-06",
+              "page": "",
+              "label": "retirement-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "card-2021-06",
+              "page": "",
+              "label": "card-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "chk-2021-06",
+              "page": "",
+              "label": "checking-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "home-2021-06",
+              "page": "",
+              "label": "appraisal-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "hsa-2021-06",
+              "page": "",
+              "label": "hsa-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "joint-2021-06",
+              "page": "",
+              "label": "joint-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "loan-2021-06",
+              "page": "",
+              "label": "personal-loan-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "mortgage-2021-06",
+              "page": "",
+              "label": "mortgage-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "sav-2021-05",
+              "page": "",
+              "label": "savings-2021-05.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "trust-2021-06",
+              "page": "",
+              "label": "trust-2021-06.pdf",
+              "relation": "attests"
+            }
+          ],
+          "caveats": [],
+          "boundary": {
+            "whole": true,
+            "cut": [
+              {
+                "kind": "currency",
+                "value": "USD"
+              }
+            ]
+          },
+          "unmeasured": [],
+          "evidence_label": "View the evidence for net worth in USD.",
+          "evidence_heading": "Net worth in USD"
+        }
+      ],
+      "withheld": [],
+      "unplaced": []
+    }
+  },
+  "financial_body": {
+    "contract": "FinancialBody.v1",
+    "read_on": "2021-06-30",
+    "nodes": [
+      {
+        "id": "entity:individual",
+        "kind": "entity",
+        "parent_id": null,
+        "name": "Alex Morgan",
+        "presence": "present_current",
+        "membrane": "individual",
+        "ownership": {
+          "form": "individual",
+          "holder": "Alex Morgan"
+        },
+        "figure": null,
+        "health": {
+          "role": "legal_membrane",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "1129425.88",
+          "gross_liabilities": "626842.00",
+          "net_equity": "502583.88",
+          "liquidity": "253425.88",
+          "complete": false,
+          "missing": [
+            "ghost:HO-POLICY",
+            "ghost:LOAN-A",
+            "protection:hearth-cover"
+          ],
+          "gross_assets_display": "USD 1,129,425.88",
+          "gross_liabilities_display": "USD 626,842.00",
+          "net_equity_display": "USD 502,583.88",
+          "liquidity_display": "USD 253,425.88"
+        }
+      },
+      {
+        "id": "acct:fieldstone-savings",
+        "kind": "liquidity",
+        "parent_id": "entity:individual",
+        "name": "Fieldstone Savings",
+        "presence": "present_stale",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "132750.00",
+          "currency": "USD",
+          "as_of": "2021-05-31",
+          "grade": "corroborated",
+          "doc_id": "sav-2021-05",
+          "display": "USD 132,750.00"
+        },
+        "health": {
+          "role": "liquidity",
+          "vitality": {
+            "state": "calm",
+            "metrics": [
+              {
+                "name": "reserve_runway_months",
+                "value": "31.61",
+                "evidence": {
+                  "account": "acct:fieldstone-savings",
+                  "as_of": "2021-05-31",
+                  "grade": "corroborated",
+                  "doc_id": "sav-2021-05"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "stale",
+            "as_of": "2021-05-31",
+            "age_days": 30,
+            "read_on": "2021-06-30"
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "132750.00",
+          "gross_liabilities": "0",
+          "net_equity": "132750.00",
+          "liquidity": "132750.00",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 132,750.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 132,750.00",
+          "liquidity_display": "USD 132,750.00"
+        }
+      },
+      {
+        "id": "acct:harborline-card",
+        "kind": "obligation",
+        "parent_id": "entity:individual",
+        "name": "Harborline Card",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "-442.00",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "card-2021-06",
+          "display": "USD 442.00"
+        },
+        "health": {
+          "role": "high_friction_drag",
+          "vitality": {
+            "state": "strain",
+            "metrics": [
+              {
+                "name": "utilization",
+                "value": "0.0884",
+                "evidence": {
+                  "account": "acct:harborline-card",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "card-2021-06"
+                }
+              },
+              {
+                "name": "apr_drag",
+                "value": "18.99",
+                "evidence": {
+                  "account": "acct:harborline-card",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "card-2021-06"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "0",
+          "gross_liabilities": "442.00",
+          "net_equity": "-442.00",
+          "liquidity": "0",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 0.00",
+          "gross_liabilities_display": "USD 442.00",
+          "net_equity_display": "-USD 442.00",
+          "liquidity_display": "USD 0.00"
+        }
+      },
+      {
+        "id": "acct:harborline-checking",
+        "kind": "liquidity",
+        "parent_id": "entity:individual",
+        "name": "Harborline Checking",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "118875.88",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "chk-2021-06",
+          "display": "USD 118,875.88"
+        },
+        "health": {
+          "role": "liquidity",
+          "vitality": {
+            "state": "calm",
+            "metrics": [
+              {
+                "name": "reserve_runway_months",
+                "value": "28.30",
+                "evidence": {
+                  "account": "acct:harborline-checking",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "chk-2021-06"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "118875.88",
+          "gross_liabilities": "0",
+          "net_equity": "118875.88",
+          "liquidity": "118875.88",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 118,875.88",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 118,875.88",
+          "liquidity_display": "USD 118,875.88"
+        }
+      },
+      {
+        "id": "acct:household-joint",
+        "kind": "liquidity",
+        "parent_id": "entity:joint",
+        "name": "Household joint checking",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "12400.00",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "joint-2021-06",
+          "display": "USD 12,400.00"
+        },
+        "health": {
+          "role": "liquidity",
+          "vitality": {
+            "state": "watch",
+            "metrics": [
+              {
+                "name": "reserve_runway_months",
+                "value": "2.95",
+                "evidence": {
+                  "account": "acct:household-joint",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "joint-2021-06"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "12400.00",
+          "gross_liabilities": "0",
+          "net_equity": "12400.00",
+          "liquidity": "12400.00",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 12,400.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 12,400.00",
+          "liquidity_display": "USD 12,400.00"
+        }
+      },
+      {
+        "id": "acct:lumenfield-401k",
+        "kind": "growth",
+        "parent_id": "entity:individual",
+        "name": "Lumenfield 401(k)",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "156000.00",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "401k-2021-06",
+          "display": "USD 156,000.00"
+        },
+        "health": {
+          "role": "growth",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "156000.00",
+          "gross_liabilities": "0",
+          "net_equity": "156000.00",
+          "liquidity": "0",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 156,000.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 156,000.00",
+          "liquidity_display": "USD 0.00"
+        }
+      },
+      {
+        "id": "acct:morgan-trust-reserve",
+        "kind": "liquidity",
+        "parent_id": "entity:trust",
+        "name": "Trust reserve",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "50000.00",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "trust-2021-06",
+          "display": "USD 50,000.00"
+        },
+        "health": {
+          "role": "liquidity",
+          "vitality": {
+            "state": "calm",
+            "metrics": [
+              {
+                "name": "reserve_runway_months",
+                "value": "11.90",
+                "evidence": {
+                  "account": "acct:morgan-trust-reserve",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "trust-2021-06"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "50000.00",
+          "gross_liabilities": "0",
+          "net_equity": "50000.00",
+          "liquidity": "50000.00",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 50,000.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 50,000.00",
+          "liquidity_display": "USD 50,000.00"
+        }
+      },
+      {
+        "id": "acct:northline-hsa",
+        "kind": "liquidity",
+        "parent_id": "entity:individual",
+        "name": "Northline HSA",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "1800.00",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "hsa-2021-06",
+          "display": "USD 1,800.00"
+        },
+        "health": {
+          "role": "liquidity",
+          "vitality": {
+            "state": "strain",
+            "metrics": [
+              {
+                "name": "reserve_runway_months",
+                "value": "0.43",
+                "evidence": {
+                  "account": "acct:northline-hsa",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "hsa-2021-06"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "1800.00",
+          "gross_liabilities": "0",
+          "net_equity": "1800.00",
+          "liquidity": "1800.00",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 1,800.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 1,800.00",
+          "liquidity_display": "USD 1,800.00"
+        }
+      },
+      {
+        "id": "acct:primary-residence",
+        "kind": "real_asset",
+        "parent_id": "entity:individual",
+        "name": "Primary residence",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "720000.00",
+          "currency": "USD",
+          "as_of": "2021-06-01",
+          "grade": "corroborated",
+          "doc_id": "home-2021-06",
+          "display": "USD 720,000.00"
+        },
+        "health": {
+          "role": "real_asset",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-01",
+            "age_days": 29
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "720000.00",
+          "gross_liabilities": "618000.00",
+          "net_equity": "102000.00",
+          "liquidity": "0",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 720,000.00",
+          "gross_liabilities_display": "USD 618,000.00",
+          "net_equity_display": "USD 102,000.00",
+          "liquidity_display": "USD 0.00"
+        }
+      },
+      {
+        "id": "acct:ridgeline-personal-loan",
+        "kind": "obligation",
+        "parent_id": "entity:individual",
+        "name": "Ridgeline personal loan",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "-8400.00",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "loan-2021-06",
+          "display": "USD 8,400.00"
+        },
+        "health": {
+          "role": "high_friction_drag",
+          "vitality": {
+            "state": "strain",
+            "metrics": [
+              {
+                "name": "apr_drag",
+                "value": "11.90",
+                "evidence": {
+                  "account": "acct:ridgeline-personal-loan",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "loan-2021-06"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "0",
+          "gross_liabilities": "8400.00",
+          "net_equity": "-8400.00",
+          "liquidity": "0",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 0.00",
+          "gross_liabilities_display": "USD 8,400.00",
+          "net_equity_display": "-USD 8,400.00",
+          "liquidity_display": "USD 0.00"
+        }
+      },
+      {
+        "id": "acct:stonepath-mortgage",
+        "kind": "obligation",
+        "parent_id": "acct:primary-residence",
+        "name": "Stonepath mortgage",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "-618000.00",
+          "currency": "USD",
+          "as_of": "2021-06-30",
+          "grade": "corroborated",
+          "doc_id": "mortgage-2021-06",
+          "display": "USD 618,000.00"
+        },
+        "health": {
+          "role": "secured_obligation",
+          "vitality": {
+            "state": "calm",
+            "metrics": [
+              {
+                "name": "apr_drag",
+                "value": "5.25",
+                "evidence": {
+                  "account": "acct:stonepath-mortgage",
+                  "as_of": "2021-06-30",
+                  "grade": "corroborated",
+                  "doc_id": "mortgage-2021-06"
+                }
+              },
+              {
+                "name": "debt_service_ratio",
+                "value": "0.1903",
+                "evidence": {
+                  "doc_id": "mortgage-2021-06",
+                  "account": "acct:stonepath-mortgage"
+                }
+              }
+            ]
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-30",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "0",
+          "gross_liabilities": "618000.00",
+          "net_equity": "-618000.00",
+          "liquidity": "0",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 0.00",
+          "gross_liabilities_display": "USD 618,000.00",
+          "net_equity_display": "-USD 618,000.00",
+          "liquidity_display": "USD 0.00"
+        }
+      },
+      {
+        "id": "entity:joint",
+        "kind": "entity",
+        "parent_id": null,
+        "name": "Morgan household",
+        "presence": "present_current",
+        "membrane": "joint",
+        "ownership": {
+          "form": "joint",
+          "holders": [
+            {
+              "name": "Alex Morgan",
+              "share": "0.50"
+            },
+            {
+              "name": "Riley Morgan",
+              "share": "0.50"
+            }
+          ]
+        },
+        "figure": null,
+        "health": {
+          "role": "legal_membrane",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "12400.00",
+          "gross_liabilities": "0",
+          "net_equity": "12400.00",
+          "liquidity": "12400.00",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 12,400.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 12,400.00",
+          "liquidity_display": "USD 12,400.00"
+        }
+      },
+      {
+        "id": "entity:trust",
+        "kind": "entity",
+        "parent_id": null,
+        "name": "Morgan family trust",
+        "presence": "present_current",
+        "membrane": "trust",
+        "ownership": {
+          "form": "trust",
+          "trustee": "Alex Morgan",
+          "beneficiary": "Riley Morgan"
+        },
+        "figure": null,
+        "health": {
+          "role": "legal_membrane",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "",
+            "age_days": 0
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "50000.00",
+          "gross_liabilities": "0",
+          "net_equity": "50000.00",
+          "liquidity": "50000.00",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 50,000.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 50,000.00",
+          "liquidity_display": "USD 50,000.00"
+        }
+      },
+      {
+        "id": "inflow:lumenfield",
+        "kind": "inflow",
+        "parent_id": "entity:individual",
+        "name": "Lumenfield wages",
+        "presence": "present_current",
+        "membrane": null,
+        "ownership": null,
+        "figure": {
+          "amount": "109999.98",
+          "currency": "USD",
+          "as_of": "2021-06-25",
+          "grade": "corroborated",
+          "doc_id": "w2-2021-h1",
+          "display": "USD 109,999.98"
+        },
+        "health": {
+          "role": "income_source",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "fresh",
+            "as_of": "2021-06-25",
+            "age_days": 5
+          }
+        },
+        "inferred_from": null,
+        "rollup": {
+          "gross_assets": "0",
+          "gross_liabilities": "0",
+          "net_equity": "0",
+          "liquidity": "0",
+          "complete": true,
+          "missing": [],
+          "gross_assets_display": "USD 0.00",
+          "gross_liabilities_display": "USD 0.00",
+          "net_equity_display": "USD 0.00",
+          "liquidity_display": "USD 0.00"
+        }
+      },
+      {
+        "id": "protection:hearth-cover",
+        "kind": "protection",
+        "parent_id": "entity:individual",
+        "name": "Hearth Cover HO-POLICY-A",
+        "presence": "inferred_absent",
+        "membrane": null,
+        "ownership": null,
+        "figure": null,
+        "health": {
+          "role": "protection",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "inferred",
+            "as_of": "",
+            "age_days": null
+          }
+        },
+        "inferred_from": {
+          "description": "Hearth Cover HO-POLICY-A premium",
+          "account": "acct:harborline-checking"
+        },
+        "rollup": {
+          "gross_assets": null,
+          "gross_liabilities": null,
+          "net_equity": null,
+          "liquidity": null,
+          "complete": false,
+          "missing": [
+            "protection:hearth-cover"
+          ],
+          "gross_assets_display": "",
+          "gross_liabilities_display": "",
+          "net_equity_display": "",
+          "liquidity_display": ""
+        }
+      },
+      {
+        "id": "ghost:LOAN-A",
+        "kind": "obligation",
+        "parent_id": "entity:individual",
+        "name": "LOAN-A",
+        "presence": "inferred_absent",
+        "membrane": null,
+        "ownership": null,
+        "figure": null,
+        "health": {
+          "role": "high_friction_drag",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "inferred",
+            "as_of": "",
+            "age_days": null
+          }
+        },
+        "inferred_from": {
+          "movement": "chk-2021-06|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0",
+          "account": "acct:harborline-checking",
+          "date": "2021-06-28",
+          "description": "Stonepath Lending LOAN-A mortgage installment",
+          "doc_id": "chk-2021-06",
+          "amount": "-3488.12"
+        },
+        "rollup": {
+          "gross_assets": null,
+          "gross_liabilities": null,
+          "net_equity": null,
+          "liquidity": null,
+          "complete": false,
+          "missing": [
+            "ghost:LOAN-A"
+          ],
+          "gross_assets_display": "",
+          "gross_liabilities_display": "",
+          "net_equity_display": "",
+          "liquidity_display": ""
+        }
+      },
+      {
+        "id": "ghost:HO-POLICY",
+        "kind": "protection",
+        "parent_id": "entity:individual",
+        "name": "HO-POLICY",
+        "presence": "inferred_absent",
+        "membrane": null,
+        "ownership": null,
+        "figure": null,
+        "health": {
+          "role": "protection",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "inferred",
+            "as_of": "",
+            "age_days": null
+          }
+        },
+        "inferred_from": {
+          "movement": "chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
+          "account": "acct:harborline-checking",
+          "date": "2021-06-12",
+          "description": "Hearth Cover HO-POLICY-A premium",
+          "doc_id": "chk-2021-06",
+          "amount": "-86.00"
+        },
+        "rollup": {
+          "gross_assets": null,
+          "gross_liabilities": null,
+          "net_equity": null,
+          "liquidity": null,
+          "complete": false,
+          "missing": [
+            "ghost:HO-POLICY"
+          ],
+          "gross_assets_display": "",
+          "gross_liabilities_display": "",
+          "net_equity_display": "",
+          "liquidity_display": ""
+        }
+      }
+    ],
+    "declared_absent": [
+      {
+        "id": "acct:former-brokerage",
+        "kind": "growth",
+        "parent_id": "entity:individual",
+        "name": "Former brokerage",
+        "presence": "declared_absent",
+        "membrane": null,
+        "ownership": null,
+        "figure": null,
+        "health": {
+          "role": "growth",
+          "vitality": {
+            "state": "calm",
+            "metrics": []
+          },
+          "clarity": {
+            "state": "declared_absent",
+            "as_of": "",
+            "age_days": null
+          }
+        },
+        "inferred_from": null,
+        "rollup": null
+      }
+    ],
+    "connections": [
+      {
+        "id": "flow:pay-checking",
+        "type": "flow",
+        "from_id": "inflow:lumenfield",
+        "to_id": "acct:harborline-checking",
+        "evidence": {
+          "doc_id": "stub-2021-06",
+          "amount": "12450.00"
+        }
+      },
+      {
+        "id": "flow:pay-401k",
+        "type": "flow",
+        "from_id": "inflow:lumenfield",
+        "to_id": "acct:lumenfield-401k",
+        "evidence": {
+          "doc_id": "stub-2021-06",
+          "amount": "1000.00"
+        }
+      },
+      {
+        "id": "flow:pay-hsa",
+        "type": "flow",
+        "from_id": "inflow:lumenfield",
+        "to_id": "acct:northline-hsa",
+        "evidence": {
+          "doc_id": "stub-2021-06",
+          "amount": "300.00"
+        }
+      },
+      {
+        "id": "flow:checking-mortgage",
+        "type": "flow",
+        "from_id": "acct:harborline-checking",
+        "to_id": "acct:stonepath-mortgage",
+        "evidence": {
+          "doc_id": "chk-2021-06",
+          "amount": "3488.12"
+        }
+      },
+      {
+        "id": "flow:joint-loan",
+        "type": "flow",
+        "from_id": "acct:household-joint",
+        "to_id": "acct:ridgeline-personal-loan",
+        "evidence": {
+          "doc_id": "joint-2021-06",
+          "amount": "286.40"
+        }
+      },
+      {
+        "id": "collateral:home-mortgage",
+        "type": "collateral",
+        "from_id": "acct:stonepath-mortgage",
+        "to_id": "acct:primary-residence",
+        "evidence": {
+          "doc_id": "mortgage-2021-06"
+        }
+      },
+      {
+        "id": "protection:trust-reserve",
+        "type": "protection",
+        "from_id": "entity:trust",
+        "to_id": "acct:morgan-trust-reserve",
+        "evidence": {
+          "doc_id": "trust-2021-06"
+        }
+      },
+      {
+        "id": "protection:savings-reserve",
+        "type": "protection",
+        "from_id": "acct:fieldstone-savings",
+        "to_id": "entity:individual",
+        "evidence": {
+          "doc_id": "sav-2021-05"
+        }
+      },
+      {
+        "id": "recon:w2-stubs",
+        "type": "reconciliation",
+        "from_id": "inflow:lumenfield",
+        "to_id": "acct:harborline-checking",
+        "evidence": {
+          "doc_id": "w2-2021-h1",
+          "gross": "109999.98",
+          "stubs": 6
+        }
+      },
+      {
+        "id": "flow:chk-2021-06|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0:ghost:LOAN-A",
+        "type": "flow",
+        "from_id": "acct:harborline-checking",
+        "to_id": "ghost:LOAN-A",
+        "evidence": {
+          "movement": "chk-2021-06|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0",
+          "date": "2021-06-28",
+          "amount": "-3488.12",
+          "doc_id": "chk-2021-06",
+          "description": "Stonepath Lending LOAN-A mortgage installment"
+        }
+      },
+      {
+        "id": "flow:chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0:ghost:HO-POLICY",
+        "type": "flow",
+        "from_id": "acct:harborline-checking",
+        "to_id": "ghost:HO-POLICY",
+        "evidence": {
+          "movement": "chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
+          "date": "2021-06-12",
+          "amount": "-86.00",
+          "doc_id": "chk-2021-06",
+          "description": "Hearth Cover HO-POLICY-A premium"
+        }
+      }
+    ],
+    "roots": [
+      "entity:individual",
+      "entity:joint",
+      "entity:trust"
+    ],
+    "state": "ready"
+  },
+  "answers": {
+    "What is missing or stale?": {
+      "kind": "completed",
+      "message": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source sav-2021-05). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source chk-2021-06). The statement is not in this vault, so no figure is stated.",
+      "state": {
+        "state": "ready",
+        "question": "What is missing or stale?",
+        "text": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source sav-2021-05). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source chk-2021-06). The statement is not in this vault, so no figure is stated.",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "132750.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-05-31",
+            "grade": "corroborated",
+            "id": "acct:fieldstone-savings",
+            "written": "USD 132,750.00",
+            "what": "Fieldstone Savings",
+            "record_ids": [
+              "sav-2021-05"
+            ],
+            "evidence_id": "conversation:zmcOKCYN4oT09XuEOHRUsJij:acct:fieldstone-savings",
+            "evidence_links": [
+              {
+                "document_id": "sav-2021-05",
+                "label": "savings-2021-05.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source sav-2021-05). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source chk-2021-06). The statement is not in this vault, so no figure is stated.",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "What is my real equity in the home?": {
+      "kind": "completed",
+      "message": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+      "state": {
+        "state": "ready",
+        "question": "What is my real equity in the home?",
+        "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:stonepath-mortgage",
+            "written": "USD 618,000.00",
+            "what": "Stonepath mortgage",
+            "record_ids": [
+              "mortgage-2021-06"
+            ],
+            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:stonepath-mortgage",
+            "evidence_links": [
+              {
+                "document_id": "mortgage-2021-06",
+                "label": "mortgage-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "720000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence:gross",
+            "written": "USD 720,000.00",
+            "what": "Primary residence gross",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:primary-residence:gross",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "102000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence:equity",
+            "written": "USD 102,000.00",
+            "what": "Primary residence equity",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:primary-residence:equity",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence:nested",
+            "written": "USD 618,000.00",
+            "what": "Primary residence nested liability",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:primary-residence:nested",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "What liabilities are nested inside assets?": {
+      "kind": "completed",
+      "message": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+      "state": {
+        "state": "ready",
+        "question": "What liabilities are nested inside assets?",
+        "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:stonepath-mortgage",
+            "written": "USD 618,000.00",
+            "what": "Stonepath mortgage",
+            "record_ids": [
+              "mortgage-2021-06"
+            ],
+            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:stonepath-mortgage",
+            "evidence_links": [
+              {
+                "document_id": "mortgage-2021-06",
+                "label": "mortgage-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "720000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence:gross",
+            "written": "USD 720,000.00",
+            "what": "Primary residence gross",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:primary-residence:gross",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "102000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence:equity",
+            "written": "USD 102,000.00",
+            "what": "Primary residence equity",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:primary-residence:equity",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence:nested",
+            "written": "USD 618,000.00",
+            "what": "Primary residence nested liability",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:primary-residence:nested",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "What sits in joint or trust accounts?": {
+      "kind": "completed",
+      "message": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.",
+      "state": {
+        "state": "ready",
+        "question": "What sits in joint or trust accounts?",
+        "text": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "12400.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:household-joint",
+            "written": "USD 12,400.00",
+            "what": "Household joint checking",
+            "record_ids": [
+              "joint-2021-06"
+            ],
+            "evidence_id": "conversation:lm5kw9LRr0ZBaQCzty6B3hFz:acct:household-joint",
+            "evidence_links": [
+              {
+                "document_id": "joint-2021-06",
+                "label": "joint-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "50000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:morgan-trust-reserve",
+            "written": "USD 50,000.00",
+            "what": "Trust reserve",
+            "record_ids": [
+              "trust-2021-06"
+            ],
+            "evidence_id": "conversation:lm5kw9LRr0ZBaQCzty6B3hFz:acct:morgan-trust-reserve",
+            "evidence_links": [
+              {
+                "document_id": "trust-2021-06",
+                "label": "trust-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "What is exposed individually?": {
+      "kind": "completed",
+      "message": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source sav-2021-05; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06; Harborline Checking USD 118,875.88, as of 2021-06-30, source chk-2021-06; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source 401k-2021-06; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06; Primary residence USD 720,000.00, as of 2021-06-01, source home-2021-06; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source loan-2021-06; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1; Hearth Cover HO-POLICY-A has no statement figure.",
+      "state": {
+        "state": "ready",
+        "question": "What is exposed individually?",
+        "text": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source sav-2021-05; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06; Harborline Checking USD 118,875.88, as of 2021-06-30, source chk-2021-06; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source 401k-2021-06; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06; Primary residence USD 720,000.00, as of 2021-06-01, source home-2021-06; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source loan-2021-06; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1; Hearth Cover HO-POLICY-A has no statement figure.",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "132750.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-05-31",
+            "grade": "corroborated",
+            "id": "acct:fieldstone-savings",
+            "written": "USD 132,750.00",
+            "what": "Fieldstone Savings",
+            "record_ids": [
+              "sav-2021-05"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:fieldstone-savings",
+            "evidence_links": [
+              {
+                "document_id": "sav-2021-05",
+                "label": "savings-2021-05.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "-442.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:harborline-card",
+            "written": "USD 442.00",
+            "what": "Harborline Card",
+            "record_ids": [
+              "card-2021-06"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:harborline-card",
+            "evidence_links": [
+              {
+                "document_id": "card-2021-06",
+                "label": "card-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "118875.88",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:harborline-checking",
+            "written": "USD 118,875.88",
+            "what": "Harborline Checking",
+            "record_ids": [
+              "chk-2021-06"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:harborline-checking",
+            "evidence_links": [
+              {
+                "document_id": "chk-2021-06",
+                "label": "checking-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "156000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:lumenfield-401k",
+            "written": "USD 156,000.00",
+            "what": "Lumenfield 401(k)",
+            "record_ids": [
+              "401k-2021-06"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:lumenfield-401k",
+            "evidence_links": [
+              {
+                "document_id": "401k-2021-06",
+                "label": "retirement-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "1800.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:northline-hsa",
+            "written": "USD 1,800.00",
+            "what": "Northline HSA",
+            "record_ids": [
+              "hsa-2021-06"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:northline-hsa",
+            "evidence_links": [
+              {
+                "document_id": "hsa-2021-06",
+                "label": "hsa-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "720000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence",
+            "written": "USD 720,000.00",
+            "what": "Primary residence",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:primary-residence",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "-8400.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:ridgeline-personal-loan",
+            "written": "USD 8,400.00",
+            "what": "Ridgeline personal loan",
+            "record_ids": [
+              "loan-2021-06"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:ridgeline-personal-loan",
+            "evidence_links": [
+              {
+                "document_id": "loan-2021-06",
+                "label": "personal-loan-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "-618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:stonepath-mortgage",
+            "written": "USD 618,000.00",
+            "what": "Stonepath mortgage",
+            "record_ids": [
+              "mortgage-2021-06"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:stonepath-mortgage",
+            "evidence_links": [
+              {
+                "document_id": "mortgage-2021-06",
+                "label": "mortgage-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "109999.98",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-25",
+            "grade": "corroborated",
+            "id": "inflow:lumenfield",
+            "written": "USD 109,999.98",
+            "what": "Lumenfield wages",
+            "record_ids": [
+              "w2-2021-h1"
+            ],
+            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:inflow:lumenfield",
+            "evidence_links": [
+              {
+                "document_id": "w2-2021-h1",
+                "label": "w2-2021-h1.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source sav-2021-05; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06; Harborline Checking USD 118,875.88, as of 2021-06-30, source chk-2021-06; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source 401k-2021-06; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06; Primary residence USD 720,000.00, as of 2021-06-01, source home-2021-06; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source loan-2021-06; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1; Hearth Cover HO-POLICY-A has no statement figure.",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "What breaks if my paycheck stops?": {
+      "kind": "completed",
+      "message": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source stub-2021-06). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source stub-2021-06). Lumenfield wages funds Northline HSA USD 300.00 (source stub-2021-06). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+      "state": {
+        "state": "ready",
+        "question": "What breaks if my paycheck stops?",
+        "text": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source stub-2021-06). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source stub-2021-06). Lumenfield wages funds Northline HSA USD 300.00 (source stub-2021-06). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "118875.88",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:harborline-checking",
+            "written": "USD 118,875.88",
+            "what": "Harborline Checking",
+            "record_ids": [
+              "chk-2021-06"
+            ],
+            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:harborline-checking",
+            "evidence_links": [
+              {
+                "document_id": "chk-2021-06",
+                "label": "checking-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "156000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:lumenfield-401k",
+            "written": "USD 156,000.00",
+            "what": "Lumenfield 401(k)",
+            "record_ids": [
+              "401k-2021-06"
+            ],
+            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:lumenfield-401k",
+            "evidence_links": [
+              {
+                "document_id": "401k-2021-06",
+                "label": "retirement-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "1800.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:northline-hsa",
+            "written": "USD 1,800.00",
+            "what": "Northline HSA",
+            "record_ids": [
+              "hsa-2021-06"
+            ],
+            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:northline-hsa",
+            "evidence_links": [
+              {
+                "document_id": "hsa-2021-06",
+                "label": "hsa-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "118875.88",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:harborline-checking",
+            "written": "USD 118,875.88",
+            "what": "Harborline Checking",
+            "record_ids": [
+              "chk-2021-06"
+            ],
+            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:harborline-checking",
+            "evidence_links": [
+              {
+                "document_id": "chk-2021-06",
+                "label": "checking-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "-618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:stonepath-mortgage",
+            "written": "USD 618,000.00",
+            "what": "Stonepath mortgage",
+            "record_ids": [
+              "mortgage-2021-06"
+            ],
+            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:stonepath-mortgage",
+            "evidence_links": [
+              {
+                "document_id": "mortgage-2021-06",
+                "label": "mortgage-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "720000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence",
+            "written": "USD 720,000.00",
+            "what": "Primary residence",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:primary-residence",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source stub-2021-06). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source stub-2021-06). Lumenfield wages funds Northline HSA USD 300.00 (source stub-2021-06). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "What depends on Checking?": {
+      "kind": "completed",
+      "message": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+      "state": {
+        "state": "ready",
+        "question": "What depends on Checking?",
+        "text": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "-618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:stonepath-mortgage",
+            "written": "USD 618,000.00",
+            "what": "Stonepath mortgage",
+            "record_ids": [
+              "mortgage-2021-06"
+            ],
+            "evidence_id": "conversation:FogMtOAZTxEAvTpAn0NRaiTe:acct:stonepath-mortgage",
+            "evidence_links": [
+              {
+                "document_id": "mortgage-2021-06",
+                "label": "mortgage-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "720000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence",
+            "written": "USD 720,000.00",
+            "what": "Primary residence",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:FogMtOAZTxEAvTpAn0NRaiTe:acct:primary-residence",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "Where is there strain or high utilization?": {
+      "kind": "completed",
+      "message": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06); APR 18.99% (source card-2021-06). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source home-2021-06. Ridgeline personal loan shows strain: APR 11.90% (source loan-2021-06).",
+      "state": {
+        "state": "ready",
+        "question": "Where is there strain or high utilization?",
+        "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06); APR 18.99% (source card-2021-06). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source home-2021-06. Ridgeline personal loan shows strain: APR 11.90% (source loan-2021-06).",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "-442.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:harborline-card",
+            "written": "USD 442.00",
+            "what": "Harborline Card",
+            "record_ids": [
+              "card-2021-06"
+            ],
+            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:harborline-card",
+            "evidence_links": [
+              {
+                "document_id": "card-2021-06",
+                "label": "card-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "12400.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:household-joint",
+            "written": "USD 12,400.00",
+            "what": "Household joint checking",
+            "record_ids": [
+              "joint-2021-06"
+            ],
+            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:household-joint",
+            "evidence_links": [
+              {
+                "document_id": "joint-2021-06",
+                "label": "joint-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "1800.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:northline-hsa",
+            "written": "USD 1,800.00",
+            "what": "Northline HSA",
+            "record_ids": [
+              "hsa-2021-06"
+            ],
+            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:northline-hsa",
+            "evidence_links": [
+              {
+                "document_id": "hsa-2021-06",
+                "label": "hsa-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "720000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence",
+            "written": "USD 720,000.00",
+            "what": "Primary residence",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:primary-residence",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "102000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-01",
+            "grade": "corroborated",
+            "id": "acct:primary-residence:equity",
+            "written": "USD 102,000.00",
+            "what": "Primary residence equity",
+            "record_ids": [
+              "home-2021-06"
+            ],
+            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:primary-residence:equity",
+            "evidence_links": [
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "-8400.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:ridgeline-personal-loan",
+            "written": "USD 8,400.00",
+            "what": "Ridgeline personal loan",
+            "record_ids": [
+              "loan-2021-06"
+            ],
+            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:ridgeline-personal-loan",
+            "evidence_links": [
+              {
+                "document_id": "loan-2021-06",
+                "label": "personal-loan-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          }
+        ],
+        "numerical_receipts": [],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06); APR 18.99% (source card-2021-06). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source home-2021-06. Ridgeline personal loan shows strain: APR 11.90% (source loan-2021-06).",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    },
+    "What does my net worth include?": {
+      "kind": "completed",
+      "message": "Current supported net worth by currency: \nRead this list as corroborated: the available records support these figures; this is a step below verified.\nnet in USD \u2014 USD 564,983.88.\nBear in mind: This rests on records of more than one date: each part is only as current as the record behind it.",
+      "state": {
+        "state": "ready",
+        "question": "What does my net worth include?",
+        "text": "Current supported net worth by currency: \nRead this list as corroborated: the available records support these figures; this is a step below verified.\nnet in USD \u2014 USD 564,983.88.\nBear in mind: This rests on records of more than one date: each part is only as current as the record behind it.",
+        "answered": true,
+        "status": "answered",
+        "outcome_tag": "",
+        "refusal": "",
+        "grade": "corroborated",
+        "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+        "figures": [
+          {
+            "value": "564983.88",
+            "quantity": "net_worth",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "boundary": {
+              "whole": true,
+              "cut": [
+                {
+                  "kind": "currency",
+                  "value": "USD"
+                }
+              ]
+            },
+            "id": "f1",
+            "written": "USD 564,983.88",
+            "what": "net in USD",
+            "record_ids": [
+              "401k-2021-06",
+              "acct:fieldstone-savings",
+              "acct:harborline-card",
+              "acct:harborline-checking",
+              "acct:household-joint",
+              "acct:lumenfield-401k",
+              "acct:morgan-trust-reserve",
+              "acct:northline-hsa",
+              "acct:primary-residence",
+              "acct:ridgeline-personal-loan",
+              "acct:stonepath-mortgage",
+              "card-2021-06",
+              "chk-2021-06",
+              "home-2021-06",
+              "hsa-2021-06",
+              "joint-2021-06",
+              "loan-2021-06",
+              "mortgage-2021-06",
+              "sav-2021-05",
+              "trust-2021-06"
+            ],
+            "evidence_id": "conversation:ho0D22LftPHbTgK_qofKxed8:f1",
+            "evidence_links": [
+              {
+                "document_id": "401k-2021-06",
+                "label": "retirement-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "card-2021-06",
+                "label": "card-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "chk-2021-06",
+                "label": "checking-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "home-2021-06",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "hsa-2021-06",
+                "label": "hsa-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "joint-2021-06",
+                "label": "joint-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "loan-2021-06",
+                "label": "personal-loan-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "mortgage-2021-06",
+                "label": "mortgage-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "sav-2021-05",
+                "label": "savings-2021-05.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "trust-2021-06",
+                "label": "trust-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": [
+              "conversation:ho0D22LftPHbTgK_qofKxed8:numerical:0"
+            ]
+          }
+        ],
+        "numerical_receipts": [
+          {
+            "schema_version": 1,
+            "id": "conversation:ho0D22LftPHbTgK_qofKxed8:numerical:0",
+            "figure_ids": [
+              "f1"
+            ],
+            "source_records": [
+              {
+                "record_id": "401k-2021-06",
+                "kind": "document",
+                "document_id": "401k-2021-06"
+              },
+              {
+                "record_id": "acct:fieldstone-savings",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:harborline-card",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:harborline-checking",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:household-joint",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:lumenfield-401k",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:morgan-trust-reserve",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:northline-hsa",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:primary-residence",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:ridgeline-personal-loan",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "acct:stonepath-mortgage",
+                "kind": "unavailable",
+                "document_id": null
+              },
+              {
+                "record_id": "card-2021-06",
+                "kind": "document",
+                "document_id": "card-2021-06"
+              },
+              {
+                "record_id": "chk-2021-06",
+                "kind": "document",
+                "document_id": "chk-2021-06"
+              },
+              {
+                "record_id": "home-2021-06",
+                "kind": "document",
+                "document_id": "home-2021-06"
+              },
+              {
+                "record_id": "hsa-2021-06",
+                "kind": "document",
+                "document_id": "hsa-2021-06"
+              },
+              {
+                "record_id": "joint-2021-06",
+                "kind": "document",
+                "document_id": "joint-2021-06"
+              },
+              {
+                "record_id": "loan-2021-06",
+                "kind": "document",
+                "document_id": "loan-2021-06"
+              },
+              {
+                "record_id": "mortgage-2021-06",
+                "kind": "document",
+                "document_id": "mortgage-2021-06"
+              },
+              {
+                "record_id": "sav-2021-05",
+                "kind": "document",
+                "document_id": "sav-2021-05"
+              },
+              {
+                "record_id": "trust-2021-06",
+                "kind": "document",
+                "document_id": "trust-2021-06"
+              }
+            ],
+            "premises": [],
+            "observed_inputs": [],
+            "local_inputs": [],
+            "context": [
+              {
+                "label": "Source receipt limit",
+                "value": "Some source identities are not captured originals or resolvable local records. Movement lookup is limited to 10000 held transaction lines."
+              }
+            ],
+            "caveats": [
+              "This rests on records of more than one date: each part is only as current as the record behind it."
+            ]
+          }
+        ],
+        "source_assertions": [],
+        "target_premises": [],
+        "gaps": [],
+        "options": [],
+        "missing": [],
+        "spoken": {
+          "may_speak": true,
+          "withheld": "",
+          "parts": [
+            "text",
+            "grade",
+            "citations"
+          ],
+          "text": "Current supported net worth by currency: \nRead this list as corroborated: the available records support these figures; this is a step below verified.\nnet in USD \u2014 USD 564,983.88.\nBear in mind: This rests on records of more than one date: each part is only as current as the record behind it.",
+          "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
+          "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
+          "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
+        }
+      },
+      "reason": null
+    }
+  }
+}

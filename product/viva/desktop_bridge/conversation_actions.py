@@ -170,7 +170,7 @@ class ConversationActions:
             with job:
                 job.checkpoint()
                 session.instrument_context=self._instrument_context
-                turn = session.ask(question)
+                turn = self._viewpoint_or_session(session, question)
                 job.reached(ASKED)
                 said = conversation(
                     turn, _shown(turn.result), mirrored,
@@ -334,12 +334,21 @@ class ConversationActions:
             reason=outcome.reason or "", answer=outcome.state))
         return outcome.as_dict()
 
+    def _viewpoint_or_session(self, session, question):
+        """Prefer a Financial Body graph read, else the model session."""
+        from viva.financial_body_questions import answer_financial_body_question
+
+        body = answer_financial_body_question(self._vault, question)
+        return body if body is not None else session.ask(question)
+
     def _model_free_ask(self, question, mirrored, turn_id, conversation,
                         unconfigured, moment, shown):
         """Answer a reviewed core question, or refuse until a model is named."""
         from viva.core_questions import answer_core_question
+        from viva.financial_body_questions import answer_financial_body_question
 
-        core = answer_core_question(self._vault, question)
+        core = (answer_financial_body_question(self._vault, question)
+                or answer_core_question(self._vault, question))
         if core is None:
             return ActionOutcome(
                 "refused", moment("conversation_unconfigured"),
