@@ -4,6 +4,11 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
 
+# A newer pull-request commit replaces the in-progress sign-off check.
+concurrency:
+  group: dco-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 # Checks that every commit in the PR carries a Signed-off-by trailer matching
 # its author, per ADR-009. Written inline rather than pulling a third-party
 # action: a project about provenance shouldn't add a supply-chain dependency

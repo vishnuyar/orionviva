@@ -210,12 +210,16 @@ intentionally removed, change and review the target manifest first.
 
 ## Running platform checks without signing
 
-The Quality workflow supports manual dispatch as well as pushes and pull
-requests. After the reviewed commit is available remotely, select **Actions →
-Quality → Run workflow** and choose that exact branch. This runs the existing
-macOS, Windows and Linux desktop matrix without signing credentials or creating
-a release. Each target builds its packaged sidecar, runs the sample reads and
-same-artifact lifecycle smoke, tests the native host and builds a desktop bundle.
+The Quality workflow supports manual dispatch, pushes to `main`, `v*` tags,
+and pull requests. Pull requests run the Python, surface, layer, denylist, and
+Linux frontend checks. The macOS, Windows and Linux desktop matrix runs on
+`main`, on `v*` tags, on manual dispatch, and on a pull request that carries
+the `build-desktop` label. After the reviewed commit is available remotely,
+select **Actions → Quality → Run workflow** and choose that exact branch.
+This runs the existing macOS, Windows and Linux desktop matrix without
+signing credentials or creating a release. Each target builds its packaged
+sidecar, runs the sample reads and same-artifact lifecycle smoke, tests the
+native host and builds a desktop bundle.
 The JSON smoke reports are retained as `quality-sidecar-lifecycle-<runner>`
 artifacts. Record the workflow run and commit alongside those reports.
 

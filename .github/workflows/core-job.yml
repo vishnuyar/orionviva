@@ -19,6 +19,12 @@ on:
     - cron: '15 6 * * *'
   workflow_dispatch:
 
+# Pull-request runs cancel when a newer commit arrives. Nightly and manual
+# runs stay until they finish.
+concurrency:
+  group: core-job-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # The check reads one secret and does not write back to the repository.
 permissions:
   contents: read

@@ -145,9 +145,12 @@ def test_release_workflow_keeps_signing_secrets_out_of_pull_request_jobs():
     assert not re.search(r"TAURI_SIGNING_PRIVATE_KEY\s*:\s*['\"](?!\$\{\{)", source)
 
 
-def _required_gate_step(workflow, job, command):
+def _required_gate_step(workflow, job, command, *, gated=False):
     """Require one unsuppressed, standalone command using a standard CI shell."""
-    assert not job.get("if") and not job.get("continue-on-error")
+    if gated:
+        assert job.get("if") and not job.get("continue-on-error")
+    else:
+        assert not job.get("if") and not job.get("continue-on-error")
     steps = [step for step in job["steps"] if step.get("run", "").strip() == command]
     assert len(steps) == 1, f"missing standalone gate command: {command}"
     step = steps[0]
@@ -163,15 +166,23 @@ def _assert_native_test_gates(workflows):
 
     quality = yaml.safe_load((workflows / "quality.yml").read_text())
     desktop = quality["jobs"]["desktop"]
+    desktop_if = " ".join(str(desktop.get("if", "")).split())
+    assert desktop_if == (
+        "github.event_name == 'push' || "
+        "github.event_name == 'workflow_dispatch' || "
+        "contains(github.event.pull_request.labels.*.name, 'build-desktop')"
+    )
     assert set(desktop["strategy"]["matrix"]["runner"]) >= {
         "macos-latest", "windows-latest", "ubuntu-22.04"}
     assert desktop["runs-on"] == "${{ matrix.runner }}"
     _required_gate_step(
-        quality, desktop, "cargo test --locked --manifest-path src-tauri/Cargo.toml")
+        quality, desktop, "cargo test --locked --manifest-path src-tauri/Cargo.toml",
+        gated=True)
     _required_gate_step(
         quality, desktop,
         "uv run pytest product/tests/test_store.py product/tests/test_ledger_platform_io.py "
-        "product/tests/test_native_release_contract.py -q")
+        "product/tests/test_native_release_contract.py -q",
+        gated=True)
 
     release = yaml.safe_load((workflows / "release-desktop.yml").read_text())
     package = release["jobs"]["package"]
