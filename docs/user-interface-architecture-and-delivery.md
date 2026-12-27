@@ -38,7 +38,7 @@ cover sidecar identity before release.
 ### VOICE-101 — the dependency direction is one-way, and a test enforces it
 **State:** enforced-with-exception
 **Code:** product/viva/desktop_bridge/handlers.py, product/viva/desktop_bridge/rpc.py, desktop/scripts/check-ui-boundaries.mjs
-**Test:** product/tests/test_surface_import_boundaries.py::test_product_tiers_import_only_along_permitted_edges, ::test_every_declared_tier_has_modules_in_it, ::test_core_does_not_depend_on_product_surface_or_desktop; `npm run check:architecture` in the desktop CI job
+**Test:** product/tests/test_surface_import_boundaries.py::test_product_tiers_import_only_along_permitted_edges, ::test_every_declared_tier_has_modules_in_it, ::test_core_does_not_depend_on_product_surface_or_desktop; `npm run check:architecture` in the desktop-frontend CI job
 
 1. The desktop depends on the surface contract, never on event bodies or arbitrary projection methods.
 2. `viva.surface` may depend on the engine, projections, the renderer and persona data; the engine and ledger never import the surface, the bridge or frontend code.

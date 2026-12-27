@@ -198,7 +198,7 @@ demo is a vault the sidecar opens, and not before.
 ### VOICE-140 — craft is a gate: tokens, and keyboard reach
 **State:** unmet
 **Code:** The two stylesheets beside `desktop/src/styles/tokens.css` carry 145 raw `font-size` declarations between them — 30 in `desktop/src/styles/shell.css` and 115 in `desktop/src/styles/surfaces.css`. One literal `◎` stands in for an icon at `desktop/src/features/accounts/Accounts.tsx:34`.
-**Test:** none the rule index can name — the index collects test names by parsing Python, and both gates this rule wants read the interface. The token gate exists: `desktop/scripts/check-style-tokens.mjs` runs in the desktop CI job, holds a stylesheet written against the token set to zero raw values, ratchets the two legacy stylesheets by a count that may fall and may not rise, and carries self-checks that each break one of its rules and assert it goes red. The keyboard check does not exist.
+**Test:** none the rule index can name — the index collects test names by parsing Python, and both gates this rule wants read the interface. The token gate exists: `desktop/scripts/check-style-tokens.mjs` runs in the desktop-frontend CI job, holds a stylesheet written against the token set to zero raw values, ratchets the two legacy stylesheets by a count that may fall and may not rise, and carries self-checks that each break one of its rules and assert it goes red. The keyboard check does not exist.
 
 1. A type scale, a spacing scale, motion rules — including where motion is forbidden, which is near money and near grades — dark mode and iconography exist as tokens before a new surface ships against them.
 2. A screen using a value its token system does not hold fails the interface check.

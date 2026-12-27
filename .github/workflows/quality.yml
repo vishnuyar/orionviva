@@ -2,8 +2,17 @@ name: Quality
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   workflow_dispatch:
+
+# Pull-request runs cancel when a newer commit or label event arrives.
+# Main, tag, and manual runs stay until they finish.
+concurrency:
+  group: quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Neither job writes anything back to the repository.
 permissions:
@@ -94,7 +103,37 @@ jobs:
           --events product/evals/honesty_turns.json
           --max-unsupported-rate 0.0
 
+  desktop-frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - name: Check frontend architecture boundaries
+        run: npm run check:architecture
+      - name: Check frontend style tokens
+        run: npm run check:styles
+      - name: Test shared frontend
+        run: npm test
+      - name: Build the desktop frontend
+        run: npm run build
+
   desktop:
+    # Native sidecar packaging and Tauri bundles run on three operating
+    # systems. Pull requests skip that matrix unless they carry the
+    # build-desktop label. Main, release tags, and manual dispatch keep it.
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'build-desktop')
     strategy:
       fail-fast: false
       matrix:
@@ -145,15 +184,6 @@ jobs:
         working-directory: .
         run: uv run pytest product/tests/test_demo_read_store_open.py -q
       - run: npm ci
-      - name: Check frontend architecture boundaries
-        if: runner.os == 'Linux'
-        run: npm run check:architecture
-      - name: Check frontend style tokens
-        if: runner.os == 'Linux'
-        run: npm run check:styles
-      - name: Test shared frontend
-        if: runner.os == 'Linux'
-        run: npm test
       - run: npm run build
       - name: Build desktop sidecar
         run: |

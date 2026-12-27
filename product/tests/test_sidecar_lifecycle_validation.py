@@ -244,11 +244,30 @@ def test_close_escalates_only_its_owned_child(monkeypatch):
 
 
 def _assert_quality_lifecycle(workflow):
-    assert "workflow_dispatch" in workflow.get("on", workflow.get(True, {}))
+    triggers = workflow.get("on", workflow.get(True, {}))
+    assert "workflow_dispatch" in triggers
+    assert triggers["push"]["branches"] == ["main"]
+    assert triggers["push"]["tags"] == ["v*"]
+    assert "labeled" in triggers["pull_request"]["types"]
+    concurrency = workflow["concurrency"]
+    assert concurrency["cancel-in-progress"] == "${{ github.event_name == 'pull_request' }}"
+    frontend = workflow["jobs"]["desktop-frontend"]
+    assert not frontend.get("if") and not frontend.get("continue-on-error")
+    assert frontend["runs-on"] == "ubuntu-latest"
+    frontend_runs = [step.get("run", "").strip() for step in frontend["steps"]]
+    for command in ("npm run check:architecture", "npm run check:styles",
+                    "npm test", "npm run build"):
+        assert command in frontend_runs
     desktop = workflow["jobs"]["desktop"]
     assert set(desktop["strategy"]["matrix"]["runner"]) == {
         "macos-latest", "windows-latest", "ubuntu-22.04"}
-    assert not desktop.get("if") and not desktop.get("continue-on-error")
+    desktop_if = " ".join(str(desktop.get("if", "")).split())
+    assert desktop_if == (
+        "github.event_name == 'push' || "
+        "github.event_name == 'workflow_dispatch' || "
+        "contains(github.event.pull_request.labels.*.name, 'build-desktop')"
+    )
+    assert not desktop.get("continue-on-error")
     assert desktop["defaults"]["run"] == {"working-directory": "desktop", "shell": "bash"}
     command = '''uv run python ../scripts/validate_sidecar_lifecycle.py --target "$(rustc -vV | sed -n 's/^host: //p')" --output sidecar-lifecycle.json'''
     steps = desktop["steps"]
