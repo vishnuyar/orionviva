@@ -7,6 +7,7 @@ absent rather than zero.
 """
 from __future__ import annotations
 
+import hashlib
 from decimal import Decimal
 
 from ..ledger import (Provenance, account_opened, closing_balance_observed,
@@ -15,7 +16,7 @@ from ..ledger import (Provenance, account_opened, closing_balance_observed,
 
 READ_ON = "2021-06-30"
 PASSPHRASE = "sample-body-fixture"
-VERSION = "body-h1-2021-v1"
+VERSION = "body-h1-2021-v2"
 FRAME = {
     "title": "Alex Morgan · Financial Body sample",
     "detail": (
@@ -47,6 +48,10 @@ HSA_PAY = Decimal("300.00")
 FED = Decimal("3483.33")
 FICA = Decimal("1100.00")
 
+def document_id(label: str) -> str:
+    """Stable 64-hex identity for one synthetic sample document."""
+    return hashlib.sha256(f"body-sample:{label}".encode()).hexdigest()
+
 
 def declaration() -> dict:
     """Containment, ownership, and connections the ledger does not store."""
@@ -69,7 +74,7 @@ def declaration() -> dict:
              "monthly_gross": str(GROSS),
              "figure": {"amount": "109999.98", "currency": "USD",
                         "as_of": "2021-06-25", "grade": "corroborated",
-                        "doc_id": "w2-2021-h1"}},
+                        "doc_id": document_id("w2-2021-h1")}},
             {"id": CHECKING, "kind": "liquidity", "parent_id": "entity:individual",
              "name": "Harborline Checking", "account_id": CHECKING,
              "monthly_outflow": "4200.00"},
@@ -87,7 +92,7 @@ def declaration() -> dict:
             {"id": MORTGAGE, "kind": "obligation", "parent_id": HOME,
              "name": "Stonepath mortgage", "account_id": MORTGAGE,
              "apr": "5.25", "monthly_payment": "3488.12", "secured": True,
-             "payment_evidence": {"doc_id": "mortgage-2021-06",
+             "payment_evidence": {"doc_id": document_id("mortgage-2021-06"),
                                   "account": MORTGAGE}},
             {"id": LOAN, "kind": "obligation", "parent_id": "entity:individual",
              "name": "Ridgeline personal loan", "account_id": LOAN,
@@ -112,31 +117,31 @@ def declaration() -> dict:
         "connections": [
             {"id": "flow:pay-checking", "type": "flow",
              "from_id": "inflow:lumenfield", "to_id": CHECKING,
-             "evidence": {"doc_id": "stub-2021-06", "amount": str(NET)}},
+             "evidence": {"doc_id": document_id("stub-2021-06"), "amount": str(NET)}},
             {"id": "flow:pay-401k", "type": "flow",
              "from_id": "inflow:lumenfield", "to_id": RETIREMENT,
-             "evidence": {"doc_id": "stub-2021-06", "amount": str(K401)}},
+             "evidence": {"doc_id": document_id("stub-2021-06"), "amount": str(K401)}},
             {"id": "flow:pay-hsa", "type": "flow",
              "from_id": "inflow:lumenfield", "to_id": HSA,
-             "evidence": {"doc_id": "stub-2021-06", "amount": str(HSA_PAY)}},
+             "evidence": {"doc_id": document_id("stub-2021-06"), "amount": str(HSA_PAY)}},
             {"id": "flow:checking-mortgage", "type": "flow",
              "from_id": CHECKING, "to_id": MORTGAGE,
-             "evidence": {"doc_id": "chk-2021-06", "amount": "3488.12"}},
+             "evidence": {"doc_id": document_id("chk-2021-06"), "amount": "3488.12"}},
             {"id": "flow:joint-loan", "type": "flow",
              "from_id": JOINT, "to_id": LOAN,
-             "evidence": {"doc_id": "joint-2021-06", "amount": "286.40"}},
+             "evidence": {"doc_id": document_id("joint-2021-06"), "amount": "286.40"}},
             {"id": "collateral:home-mortgage", "type": "collateral",
              "from_id": MORTGAGE, "to_id": HOME,
-             "evidence": {"doc_id": "mortgage-2021-06"}},
+             "evidence": {"doc_id": document_id("mortgage-2021-06")}},
             {"id": "protection:trust-reserve", "type": "protection",
              "from_id": "entity:trust", "to_id": TRUST,
-             "evidence": {"doc_id": "trust-2021-06"}},
+             "evidence": {"doc_id": document_id("trust-2021-06")}},
             {"id": "protection:savings-reserve", "type": "protection",
              "from_id": SAVINGS, "to_id": "entity:individual",
-             "evidence": {"doc_id": "sav-2021-05"}},
+             "evidence": {"doc_id": document_id("sav-2021-05")}},
             {"id": "recon:w2-stubs", "type": "reconciliation",
              "from_id": "inflow:lumenfield", "to_id": CHECKING,
-             "evidence": {"doc_id": "w2-2021-h1", "gross": "109999.98",
+             "evidence": {"doc_id": document_id("w2-2021-h1"), "gross": "109999.98",
                           "stubs": 6}},
         ],
     }
@@ -176,105 +181,105 @@ def _open_accounts(ledger):
 
 
 def _cash(ledger):
-    _capture(ledger, "chk-2021-06", "checking-2021-06.pdf",
+    _capture(ledger, document_id("chk-2021-06"), "checking-2021-06.pdf",
              "checking_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        CHECKING, "110000.00", "2021-01-01", Provenance("chk-2021-01", 1)))
+        CHECKING, "110000.00", "2021-01-01", Provenance(document_id("chk-2021-01"), 1)))
     ledger.append(simple_transaction(
         CHECKING, NET, "Lumenfield payroll direct deposit", "2021-06-25",
-        provenance=Provenance("chk-2021-06", 2)))
+        provenance=Provenance(document_id("chk-2021-06"), 2)))
     ledger.append(simple_transaction(
         CHECKING, Decimal("-3488.12"),
         "Stonepath Lending LOAN-A mortgage installment", "2021-06-28",
-        provenance=Provenance("chk-2021-06", 3),
+        provenance=Provenance(document_id("chk-2021-06"), 3),
         counterparty_reference="LOAN-A"))
     ledger.append(simple_transaction(
         CHECKING, Decimal("-86.00"), "Hearth Cover HO-POLICY-A premium",
-        "2021-06-12", provenance=Provenance("chk-2021-06", 4),
+        "2021-06-12", provenance=Provenance(document_id("chk-2021-06"), 4),
         counterparty_reference="HO-POLICY-A"))
     close = Decimal("110000.00") + NET - Decimal("3488.12") - Decimal("86.00")
     ledger.append(closing_balance_observed(
-        CHECKING, close, "2021-06-30", Provenance("chk-2021-06", 6)))
+        CHECKING, close, "2021-06-30", Provenance(document_id("chk-2021-06"), 6)))
 
-    _capture(ledger, "sav-2021-05", "savings-2021-05.pdf",
+    _capture(ledger, document_id("sav-2021-05"), "savings-2021-05.pdf",
              "savings_statement", "2021-05-31")
     ledger.append(opening_balance_observed(
-        SAVINGS, "132750.00", "2021-05-01", Provenance("sav-2021-05", 1)))
+        SAVINGS, "132750.00", "2021-05-01", Provenance(document_id("sav-2021-05"), 1)))
     ledger.append(closing_balance_observed(
-        SAVINGS, "132750.00", "2021-05-31", Provenance("sav-2021-05", 6)))
+        SAVINGS, "132750.00", "2021-05-31", Provenance(document_id("sav-2021-05"), 6)))
 
-    _capture(ledger, "card-2021-06", "card-2021-06.pdf",
+    _capture(ledger, document_id("card-2021-06"), "card-2021-06.pdf",
              "credit_card_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        CARD, "442.00", "2021-06-01", Provenance("card-2021-06", 1)))
+        CARD, "442.00", "2021-06-01", Provenance(document_id("card-2021-06"), 1)))
     ledger.append(closing_balance_observed(
-        CARD, "442.00", "2021-06-30", Provenance("card-2021-06", 6)))
+        CARD, "442.00", "2021-06-30", Provenance(document_id("card-2021-06"), 6)))
 
-    _capture(ledger, "joint-2021-06", "joint-2021-06.pdf",
+    _capture(ledger, document_id("joint-2021-06"), "joint-2021-06.pdf",
              "checking_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        JOINT, "12686.40", "2021-06-01", Provenance("joint-2021-06", 1)))
+        JOINT, "12686.40", "2021-06-01", Provenance(document_id("joint-2021-06"), 1)))
     ledger.append(simple_transaction(
         JOINT, Decimal("-286.40"), "Ridgeline personal loan payment",
-        "2021-06-15", provenance=Provenance("joint-2021-06", 2)))
+        "2021-06-15", provenance=Provenance(document_id("joint-2021-06"), 2)))
     ledger.append(closing_balance_observed(
-        JOINT, "12400.00", "2021-06-30", Provenance("joint-2021-06", 6)))
+        JOINT, "12400.00", "2021-06-30", Provenance(document_id("joint-2021-06"), 6)))
 
-    _capture(ledger, "hsa-2021-06", "hsa-2021-06.pdf",
+    _capture(ledger, document_id("hsa-2021-06"), "hsa-2021-06.pdf",
              "savings_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        HSA, "1500.00", "2021-06-01", Provenance("hsa-2021-06", 1)))
+        HSA, "1500.00", "2021-06-01", Provenance(document_id("hsa-2021-06"), 1)))
     ledger.append(simple_transaction(
         HSA, HSA_PAY, "Lumenfield HSA contribution", "2021-06-25",
-        provenance=Provenance("hsa-2021-06", 2)))
+        provenance=Provenance(document_id("hsa-2021-06"), 2)))
     ledger.append(closing_balance_observed(
-        HSA, "1800.00", "2021-06-30", Provenance("hsa-2021-06", 6)))
+        HSA, "1800.00", "2021-06-30", Provenance(document_id("hsa-2021-06"), 6)))
 
-    _capture(ledger, "trust-2021-06", "trust-2021-06.pdf",
+    _capture(ledger, document_id("trust-2021-06"), "trust-2021-06.pdf",
              "savings_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        TRUST, "50000.00", "2021-06-01", Provenance("trust-2021-06", 1)))
+        TRUST, "50000.00", "2021-06-01", Provenance(document_id("trust-2021-06"), 1)))
     ledger.append(closing_balance_observed(
-        TRUST, "50000.00", "2021-06-30", Provenance("trust-2021-06", 6)))
+        TRUST, "50000.00", "2021-06-30", Provenance(document_id("trust-2021-06"), 6)))
 
 
 def _debts_and_assets(ledger):
-    _capture(ledger, "401k-2021-06", "retirement-2021-06.pdf",
+    _capture(ledger, document_id("401k-2021-06"), "retirement-2021-06.pdf",
              "retirement_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        RETIREMENT, "155000.00", "2021-06-01", Provenance("401k-2021-06", 1)))
+        RETIREMENT, "155000.00", "2021-06-01", Provenance(document_id("401k-2021-06"), 1)))
     ledger.append(simple_transaction(
         RETIREMENT, K401, "Employee 401(k) contribution", "2021-06-25",
-        provenance=Provenance("401k-2021-06", 2), kind="investment"))
+        provenance=Provenance(document_id("401k-2021-06"), 2), kind="investment"))
     ledger.append(closing_balance_observed(
-        RETIREMENT, "156000.00", "2021-06-30", Provenance("401k-2021-06", 6)))
+        RETIREMENT, "156000.00", "2021-06-30", Provenance(document_id("401k-2021-06"), 6)))
 
-    _capture(ledger, "home-2021-06", "appraisal-2021-06.pdf",
+    _capture(ledger, document_id("home-2021-06"), "appraisal-2021-06.pdf",
              "checking_statement", "2021-06-01")
     ledger.append(opening_balance_observed(
-        HOME, "720000.00", "2021-06-01", Provenance("home-2021-06", 1)))
+        HOME, "720000.00", "2021-06-01", Provenance(document_id("home-2021-06"), 1)))
     ledger.append(closing_balance_observed(
-        HOME, "720000.00", "2021-06-01", Provenance("home-2021-06", 2)))
+        HOME, "720000.00", "2021-06-01", Provenance(document_id("home-2021-06"), 2)))
 
-    _capture(ledger, "mortgage-2021-06", "mortgage-2021-06.pdf",
+    _capture(ledger, document_id("mortgage-2021-06"), "mortgage-2021-06.pdf",
              "mortgage_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        MORTGAGE, "618420.18", "2021-06-01", Provenance("mortgage-2021-06", 1)))
+        MORTGAGE, "618420.18", "2021-06-01", Provenance(document_id("mortgage-2021-06"), 1)))
     ledger.append(simple_transaction(
         MORTGAGE, Decimal("-420.18"), "Principal reduction", "2021-06-28",
-        provenance=Provenance("mortgage-2021-06", 2), kind="liability"))
+        provenance=Provenance(document_id("mortgage-2021-06"), 2), kind="liability"))
     ledger.append(closing_balance_observed(
-        MORTGAGE, "618000.00", "2021-06-30", Provenance("mortgage-2021-06", 6)))
+        MORTGAGE, "618000.00", "2021-06-30", Provenance(document_id("mortgage-2021-06"), 6)))
 
-    _capture(ledger, "loan-2021-06", "personal-loan-2021-06.pdf",
+    _capture(ledger, document_id("loan-2021-06"), "personal-loan-2021-06.pdf",
              "credit_card_statement", "2021-06-30")
     ledger.append(opening_balance_observed(
-        LOAN, "8686.40", "2021-06-01", Provenance("loan-2021-06", 1)))
+        LOAN, "8686.40", "2021-06-01", Provenance(document_id("loan-2021-06"), 1)))
     ledger.append(simple_transaction(
         LOAN, Decimal("-286.40"), "Scheduled payment", "2021-06-15",
-        provenance=Provenance("loan-2021-06", 2), kind="liability"))
+        provenance=Provenance(document_id("loan-2021-06"), 2), kind="liability"))
     ledger.append(closing_balance_observed(
-        LOAN, "8400.00", "2021-06-30", Provenance("loan-2021-06", 6)))
+        LOAN, "8400.00", "2021-06-30", Provenance(document_id("loan-2021-06"), 6)))
 
 
 def _payroll(ledger):
@@ -282,5 +287,5 @@ def _payroll(ledger):
             ("2021-01-25", "2021-02-25", "2021-03-25",
              "2021-04-25", "2021-05-25", "2021-06-25"), start=1):
         doc = f"stub-2021-{month:02d}"
-        _capture(ledger, doc, f"pay-stub-{doc}.pdf", "pay_stub", day)
-    _capture(ledger, "w2-2021-h1", "w2-2021-h1.pdf", "w2", "2021-06-30")
+        _capture(ledger, document_id(doc), f"pay-stub-{doc}.pdf", "pay_stub", day)
+    _capture(ledger, document_id("w2-2021-h1"), "w2-2021-h1.pdf", "w2", "2021-06-30")

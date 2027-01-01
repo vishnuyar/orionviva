@@ -5,13 +5,13 @@ import { horizonSubmit, installResponsiveMatchMedia } from "./App.testSupport";
 import fixture from "./fixtures/financial-body-horizon-v1.json";
 
 const VIEWPOINTS = [
-  { question: "What is missing or stale?", must: ["Fieldstone Savings", "2021-05-31", "USD 132,750.00", "sav-2021-05", "Hearth Cover", "chk-2021-06", "no figure is stated"], forbid: ["USD 0.00", "USD 86.00"] },
-  { question: "What is my real equity in the home?", must: ["USD 720,000.00", "USD 618,000.00", "USD 102,000.00", "home-2021-06", "mortgage-2021-06", "counted once"], forbid: ["USD 0.00"] },
-  { question: "What sits in joint or trust accounts?", must: ["Morgan household", "Riley Morgan", "USD 12,400.00", "joint-2021-06", "Morgan family trust", "USD 50,000.00", "trust-2021-06"], forbid: ["Harborline Checking"] },
-  { question: "What is exposed individually?", must: ["Alex Morgan", "Harborline Checking", "USD 118,875.88", "no statement figure"], forbid: ["Household joint checking", "Trust reserve"] },
-  { question: "What breaks if my paycheck stops?", must: ["Harborline Checking", "USD 12,450.00", "stub-2021-06", "Stonepath mortgage", "Hearth Cover", "no figure is stated"], forbid: ["USD 0.00"] },
-  { question: "What depends on Checking?", must: ["Stonepath mortgage", "USD 3,488.12", "chk-2021-06", "Primary residence"], forbid: ["USD 0.00"] },
-  { question: "Where is there strain or high utilization?", must: ["Harborline Card", "18.99", "Ridgeline personal loan", "11.90", "Northline HSA", "0.43", "USD 102,000.00", "USD 720,000.00"], forbid: ["USD 0.00"] },
+  { question: "What is missing or stale?", lead: "Missing or stale", must: ["Fieldstone Savings", "2021-05-31", "USD 132,750.00", "savings-2021-05.pdf", "Hearth Cover", "checking-2021-06.pdf", "no figure is stated"], forbid: ["USD 0.00", "USD 86.00", "USD 564,983.88"] },
+  { question: "What is my real equity in the home?", lead: "Net equity", must: ["USD 720,000.00", "USD 618,000.00", "USD 102,000.00", "appraisal-2021-06.pdf", "mortgage-2021-06.pdf", "counted once"], forbid: ["USD 0.00", "USD 564,983.88", "Fieldstone Savings", "Harborline Card", "Trust reserve"] },
+  { question: "What sits in joint or trust accounts?", lead: "Legal boundary", must: ["Morgan household", "Riley Morgan", "USD 12,400.00", "joint-2021-06.pdf", "Morgan family trust", "USD 50,000.00", "trust-2021-06.pdf"], forbid: ["Harborline Checking", "USD 564,983.88"] },
+  { question: "What is exposed individually?", lead: "Legal boundary", must: ["Alex Morgan", "Harborline Checking", "USD 118,875.88", "no statement figure"], forbid: ["Household joint checking", "Trust reserve", "USD 564,983.88"] },
+  { question: "What breaks if my paycheck stops?", lead: "What depends on this", must: ["Harborline Checking", "USD 12,450.00", "pay-stub-stub-2021-06.pdf", "Stonepath mortgage", "Hearth Cover", "no figure is stated"], forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "What depends on Checking?", lead: "What depends on this", must: ["Stonepath mortgage", "USD 3,488.12", "checking-2021-06.pdf", "Primary residence"], forbid: ["USD 0.00", "USD 564,983.88", "Fieldstone Savings"] },
+  { question: "Where is there strain or high utilization?", lead: "Strain", must: ["Harborline Card", "18.99", "Ridgeline personal loan", "11.90", "Northline HSA", "0.43", "USD 102,000.00", "USD 720,000.00"], forbid: ["USD 0.00", "USD 564,983.88"] },
 ] as const;
 
 function installBodyBridge() {
@@ -41,6 +41,10 @@ function installBodyBridge() {
       if (surface === "overview") return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: fixture.overview } as T };
       if (surface === "conversation") return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: { state: "ready", turns: [], questions: [], total: 0 } } as T };
       if (surface === "review") return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: { contract: "ReviewSummary.v1", state: "ready", title: "Review", summary: "Nothing needs your answer.", actionable_count: 0, shown_count: 0, remaining_count: 0, types: [], groups: [] } } as T };
+      if (surface === "documents") return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: { contract_version: "documents-page-v1", state: "ready", documents: [], selected_document: { state: "none", reason: null, document: null }, revision: {}, summary: { scope: "revision" }, page: { total_documents: 0, total_unavailable_reason: null, page_start: 0, page_end: 0, page_count: 0, has_more: false, next_cursor: null } } } as T };
+      if (surface === "activity") return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: { state: "absent", sentence: "No movements in this read.", items: [], beyond: { count: 0 }, vocabularies: { categories: { items: [], complete: true, limit: 40 }, tags: { items: [], complete: true, limit: 40, max_selected: 40, max_label_length: 80 } } } } as T };
+      if (surface === "trust") return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: { state: "ready", notes: [], outbound: { state: "ready", sentence: "Nothing left this computer.", call_count: 0, phases: [], models: [], model_sentence: "", span: null, cost: null, absences: [] }, absences: [] } } as T };
+      if (surface === "plans") return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: { state: "absent", title: "", invitation: { title: "", body: "" }, no_money_moved: "", goals: [], groups: {}, proposals: [], actions: [] } } as T };
       return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: { state: "absent", reason: "not_read" } } as T };
     },
   };
@@ -68,12 +72,13 @@ describe("Horizon Financial Body viewpoints", () => {
         await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).not.toBeNull());
         const surface = view.container.querySelector(".ephemeral-surface-horizon");
         const explanation = view.container.querySelector(".ephemeral-explanation")?.textContent ?? "";
-        expect(view.getByText("Locked vault facts")).toBeInTheDocument();
+        expect(view.getByText(viewpoint.lead)).toBeInTheDocument();
         expect(view.getByText("Explanation")).toBeInTheDocument();
         expect(view.getByText("Deterministic answer from the locked facts.")).toBeInTheDocument();
-        for (const phrase of viewpoint.must) expect(explanation).toContain(phrase);
-        for (const phrase of viewpoint.forbid) expect(explanation).not.toContain(phrase);
+        for (const phrase of viewpoint.must) expect(surface?.textContent).toContain(phrase);
+        for (const phrase of viewpoint.forbid) expect(surface?.textContent).not.toContain(phrase);
         expect(surface?.textContent).not.toContain("USD 0.00");
+        expect(view.queryByText("The action finished, but some surfaces could not be read again. Anything still shown there may be stale.")).toBeNull();
         fireEvent.click(view.getByRole("button", { name: "Close" }));
         await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).toBeNull());
       }

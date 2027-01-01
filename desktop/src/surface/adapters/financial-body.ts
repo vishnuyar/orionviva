@@ -23,7 +23,7 @@ function figure(value: unknown): BodyFigureView | null {
   const amount = textValue(value.amount);
   const display = textValue(value.display);
   if (!amount || !display) return null;
-  return { amount, display, currency: textValue(value.currency), asOf: textValue(value.as_of), grade: textValue(value.grade), docId: textValue(value.doc_id) };
+  return { amount, display, currency: textValue(value.currency), asOf: textValue(value.as_of), grade: textValue(value.grade), docId: textValue(value.doc_id), filename: textValue(value.filename) };
 }
 
 function rollup(value: unknown): BodyRollupView | null {

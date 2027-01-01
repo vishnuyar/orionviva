@@ -21,7 +21,7 @@ function LockedFacts({ evidence, onOpenSource }: { evidence: EphemeralEvidence; 
     {evidence.asOf.trim() ? <p className="picture-status">As of {evidence.asOf}</p> : evidence.figure || evidence.synthesis ? <p className="picture-status">{missingAsOfCopy()}</p> : null}
     {evidence.gradeLabel.trim() ? <p className="picture-status">{evidence.gradeLabel}</p> : null}
     {evidence.status.trim() && evidence.status !== evidence.gradeLabel && !evidence.synthesis ? <p className="picture-status">{evidence.status}</p> : null}
-    <RowList label="Accounts" rows={evidence.accounts} />
+    <RowList label={evidence.accountsLabel || "Accounts"} rows={evidence.accounts} />
     <RowList label="Statement entries" rows={evidence.entries} />
     {evidence.sources.length ? <div className="ephemeral-block">
       <p className="ephemeral-kicker">Sources</p>

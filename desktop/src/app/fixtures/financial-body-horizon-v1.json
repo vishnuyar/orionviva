@@ -41,12 +41,12 @@
           },
           "record_ids": [
             "acct:fieldstone-savings",
-            "sav-2021-05"
+            "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "sav-2021-05",
+              "document_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
               "page": "",
               "label": "savings-2021-05.pdf",
               "relation": "attests"
@@ -84,12 +84,12 @@
           },
           "record_ids": [
             "acct:harborline-card",
-            "card-2021-06"
+            "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "card-2021-06",
+              "document_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
               "page": "",
               "label": "card-2021-06.pdf",
               "relation": "attests"
@@ -127,12 +127,12 @@
           },
           "record_ids": [
             "acct:harborline-checking",
-            "chk-2021-06"
+            "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "chk-2021-06",
+              "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
               "page": "",
               "label": "checking-2021-06.pdf",
               "relation": "attests"
@@ -170,12 +170,12 @@
           },
           "record_ids": [
             "acct:household-joint",
-            "joint-2021-06"
+            "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "joint-2021-06",
+              "document_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
               "page": "",
               "label": "joint-2021-06.pdf",
               "relation": "attests"
@@ -213,12 +213,12 @@
           },
           "record_ids": [
             "acct:lumenfield-401k",
-            "401k-2021-06"
+            "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "401k-2021-06",
+              "document_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
               "page": "",
               "label": "retirement-2021-06.pdf",
               "relation": "attests"
@@ -256,12 +256,12 @@
           },
           "record_ids": [
             "acct:morgan-trust-reserve",
-            "trust-2021-06"
+            "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "trust-2021-06",
+              "document_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
               "page": "",
               "label": "trust-2021-06.pdf",
               "relation": "attests"
@@ -299,12 +299,12 @@
           },
           "record_ids": [
             "acct:northline-hsa",
-            "hsa-2021-06"
+            "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "hsa-2021-06",
+              "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
               "page": "",
               "label": "hsa-2021-06.pdf",
               "relation": "attests"
@@ -342,12 +342,12 @@
           },
           "record_ids": [
             "acct:primary-residence",
-            "home-2021-06"
+            "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "home-2021-06",
+              "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
               "page": "",
               "label": "appraisal-2021-06.pdf",
               "relation": "attests"
@@ -385,12 +385,12 @@
           },
           "record_ids": [
             "acct:ridgeline-personal-loan",
-            "loan-2021-06"
+            "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "loan-2021-06",
+              "document_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
               "page": "",
               "label": "personal-loan-2021-06.pdf",
               "relation": "attests"
@@ -428,12 +428,12 @@
           },
           "record_ids": [
             "acct:stonepath-mortgage",
-            "mortgage-2021-06"
+            "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
           ],
           "provenance": "",
           "citations": [
             {
-              "document_id": "mortgage-2021-06",
+              "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
               "page": "",
               "label": "mortgage-2021-06.pdf",
               "relation": "attests"
@@ -467,12 +467,12 @@
             "origin": "issued",
             "kind": "depository",
             "provable": true,
-            "proves": "sav-2021-05",
+            "proves": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "sav-2021-05"
+                "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
               ]
             },
             "classification_evidence": {
@@ -481,7 +481,7 @@
             },
             "display": "USD 132,750.00",
             "document_ids": [
-              "sav-2021-05"
+              "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
             ]
           },
           {
@@ -493,12 +493,12 @@
             "origin": "issued",
             "kind": "liability",
             "provable": true,
-            "proves": "card-2021-06",
+            "proves": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "card-2021-06"
+                "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
               ]
             },
             "classification_evidence": {
@@ -507,7 +507,7 @@
             },
             "display": "-USD 442.00",
             "document_ids": [
-              "card-2021-06"
+              "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
             ]
           },
           {
@@ -519,12 +519,12 @@
             "origin": "issued",
             "kind": "depository",
             "provable": true,
-            "proves": "chk-2021-06",
+            "proves": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "chk-2021-06"
+                "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
               ]
             },
             "classification_evidence": {
@@ -533,7 +533,7 @@
             },
             "display": "USD 118,875.88",
             "document_ids": [
-              "chk-2021-06"
+              "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
             ]
           },
           {
@@ -545,12 +545,12 @@
             "origin": "issued",
             "kind": "depository",
             "provable": true,
-            "proves": "joint-2021-06",
+            "proves": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "joint-2021-06"
+                "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
               ]
             },
             "classification_evidence": {
@@ -559,7 +559,7 @@
             },
             "display": "USD 12,400.00",
             "document_ids": [
-              "joint-2021-06"
+              "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
             ]
           },
           {
@@ -571,12 +571,12 @@
             "origin": "issued",
             "kind": "investment",
             "provable": true,
-            "proves": "401k-2021-06",
+            "proves": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "401k-2021-06"
+                "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc"
               ]
             },
             "classification_evidence": {
@@ -585,7 +585,7 @@
             },
             "display": "USD 156,000.00",
             "document_ids": [
-              "401k-2021-06"
+              "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc"
             ]
           },
           {
@@ -597,12 +597,12 @@
             "origin": "issued",
             "kind": "depository",
             "provable": true,
-            "proves": "trust-2021-06",
+            "proves": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "trust-2021-06"
+                "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602"
               ]
             },
             "classification_evidence": {
@@ -611,7 +611,7 @@
             },
             "display": "USD 50,000.00",
             "document_ids": [
-              "trust-2021-06"
+              "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602"
             ]
           },
           {
@@ -623,12 +623,12 @@
             "origin": "issued",
             "kind": "depository",
             "provable": true,
-            "proves": "hsa-2021-06",
+            "proves": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "hsa-2021-06"
+                "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
               ]
             },
             "classification_evidence": {
@@ -637,7 +637,7 @@
             },
             "display": "USD 1,800.00",
             "document_ids": [
-              "hsa-2021-06"
+              "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
             ]
           },
           {
@@ -649,12 +649,12 @@
             "origin": "issued",
             "kind": "depository",
             "provable": true,
-            "proves": "home-2021-06",
+            "proves": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "home-2021-06"
+                "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
               ]
             },
             "classification_evidence": {
@@ -663,7 +663,7 @@
             },
             "display": "USD 720,000.00",
             "document_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ]
           },
           {
@@ -675,12 +675,12 @@
             "origin": "issued",
             "kind": "liability",
             "provable": true,
-            "proves": "loan-2021-06",
+            "proves": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "loan-2021-06"
+                "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996"
               ]
             },
             "classification_evidence": {
@@ -689,7 +689,7 @@
             },
             "display": "-USD 8,400.00",
             "document_ids": [
-              "loan-2021-06"
+              "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996"
             ]
           },
           {
@@ -701,12 +701,12 @@
             "origin": "issued",
             "kind": "liability",
             "provable": true,
-            "proves": "mortgage-2021-06",
+            "proves": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
             "mixed_vintage": false,
             "amount_evidence": {
               "grade": "corroborated",
               "source_refs": [
-                "mortgage-2021-06"
+                "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
               ]
             },
             "classification_evidence": {
@@ -715,7 +715,7 @@
             },
             "display": "-USD 618,000.00",
             "document_ids": [
-              "mortgage-2021-06"
+              "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
             ]
           }
         ],
@@ -745,7 +745,7 @@
         },
         "lines": [
           {
-            "movement_key": "chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
+            "movement_key": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
             "date": "2021-06-12",
             "account": "acct:harborline-checking",
             "currency": "USD",
@@ -758,7 +758,7 @@
             "amount_evidence": {
               "grade": "verified",
               "provenance": {
-                "doc_id": "chk-2021-06",
+                "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
                 "page": 4,
                 "region": "",
                 "note": ""
@@ -774,11 +774,11 @@
             },
             "display": "USD 86.00",
             "document_ids": [
-              "chk-2021-06"
+              "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
             ]
           },
           {
-            "movement_key": "joint-2021-06|acct:household-joint|2021-06-15|-286.40|Ridgeline personal loan payment|0",
+            "movement_key": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169|acct:household-joint|2021-06-15|-286.40|Ridgeline personal loan payment|0",
             "date": "2021-06-15",
             "account": "acct:household-joint",
             "currency": "USD",
@@ -791,7 +791,7 @@
             "amount_evidence": {
               "grade": "verified",
               "provenance": {
-                "doc_id": "joint-2021-06",
+                "doc_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
                 "page": 2,
                 "region": "",
                 "note": ""
@@ -807,11 +807,11 @@
             },
             "display": "USD 286.40",
             "document_ids": [
-              "joint-2021-06"
+              "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
             ]
           },
           {
-            "movement_key": "401k-2021-06|acct:lumenfield-401k|2021-06-25|1000.00|Employee 401(k) contribution|0",
+            "movement_key": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc|acct:lumenfield-401k|2021-06-25|1000.00|Employee 401(k) contribution|0",
             "date": "2021-06-25",
             "account": "acct:lumenfield-401k",
             "currency": "USD",
@@ -824,7 +824,7 @@
             "amount_evidence": {
               "grade": "verified",
               "provenance": {
-                "doc_id": "401k-2021-06",
+                "doc_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
                 "page": 2,
                 "region": "",
                 "note": ""
@@ -840,11 +840,11 @@
             },
             "display": "USD 1,000.00",
             "document_ids": [
-              "401k-2021-06"
+              "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc"
             ]
           },
           {
-            "movement_key": "chk-2021-06|acct:harborline-checking|2021-06-25|12450.00|Lumenfield payroll direct deposit|0",
+            "movement_key": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-25|12450.00|Lumenfield payroll direct deposit|0",
             "date": "2021-06-25",
             "account": "acct:harborline-checking",
             "currency": "USD",
@@ -857,7 +857,7 @@
             "amount_evidence": {
               "grade": "verified",
               "provenance": {
-                "doc_id": "chk-2021-06",
+                "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
                 "page": 2,
                 "region": "",
                 "note": ""
@@ -873,11 +873,11 @@
             },
             "display": "USD 12,450.00",
             "document_ids": [
-              "chk-2021-06"
+              "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
             ]
           },
           {
-            "movement_key": "hsa-2021-06|acct:northline-hsa|2021-06-25|300.00|Lumenfield HSA contribution|0",
+            "movement_key": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db|acct:northline-hsa|2021-06-25|300.00|Lumenfield HSA contribution|0",
             "date": "2021-06-25",
             "account": "acct:northline-hsa",
             "currency": "USD",
@@ -890,7 +890,7 @@
             "amount_evidence": {
               "grade": "verified",
               "provenance": {
-                "doc_id": "hsa-2021-06",
+                "doc_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
                 "page": 2,
                 "region": "",
                 "note": ""
@@ -906,7 +906,7 @@
             },
             "display": "USD 300.00",
             "document_ids": [
-              "hsa-2021-06"
+              "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
             ]
           }
         ],
@@ -1245,58 +1245,58 @@
             "2021-06-30"
           ],
           "record_ids": [
-            "chk-2021-06",
-            "home-2021-06",
-            "hsa-2021-06",
-            "joint-2021-06",
-            "sav-2021-05",
-            "trust-2021-06"
+            "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
+            "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
+            "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+            "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+            "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+            "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
           ],
           "citations": [
             {
-              "document_id": "chk-2021-06",
-              "page": "",
-              "label": "checking-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "home-2021-06",
-              "page": "",
-              "label": "appraisal-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "hsa-2021-06",
-              "page": "",
-              "label": "hsa-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "joint-2021-06",
-              "page": "",
-              "label": "joint-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "sav-2021-05",
+              "document_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
               "page": "",
               "label": "savings-2021-05.pdf",
               "relation": "attests"
             },
             {
-              "document_id": "trust-2021-06",
+              "document_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
               "page": "",
               "label": "trust-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+              "page": "",
+              "label": "joint-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+              "page": "",
+              "label": "appraisal-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+              "page": "",
+              "label": "checking-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
+              "page": "",
+              "label": "hsa-2021-06.pdf",
               "relation": "attests"
             }
           ],
           "evidence_ids": [
-            "chk-2021-06",
-            "home-2021-06",
-            "hsa-2021-06",
-            "joint-2021-06",
-            "sav-2021-05",
-            "trust-2021-06"
+            "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
+            "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
+            "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+            "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+            "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+            "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
           ],
           "account_ids": [
             "acct:fieldstone-savings",
@@ -1324,20 +1324,20 @@
                 "2021-06-30"
               ],
               "record_ids": [
-                "chk-2021-06",
-                "home-2021-06",
-                "hsa-2021-06",
-                "joint-2021-06",
-                "sav-2021-05",
-                "trust-2021-06"
+                "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
+                "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
+                "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+                "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+                "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+                "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
               ],
               "evidence_ids": [
-                "chk-2021-06",
-                "home-2021-06",
-                "hsa-2021-06",
-                "joint-2021-06",
-                "sav-2021-05",
-                "trust-2021-06"
+                "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
+                "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
+                "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+                "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+                "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+                "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
               ],
               "account_ids": [
                 "acct:fieldstone-savings",
@@ -1399,63 +1399,63 @@
           "provenance": "",
           "citations": [
             {
-              "document_id": "401k-2021-06",
-              "page": "",
-              "label": "retirement-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "card-2021-06",
-              "page": "",
-              "label": "card-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "chk-2021-06",
-              "page": "",
-              "label": "checking-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "home-2021-06",
-              "page": "",
-              "label": "appraisal-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "hsa-2021-06",
-              "page": "",
-              "label": "hsa-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "joint-2021-06",
-              "page": "",
-              "label": "joint-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "loan-2021-06",
-              "page": "",
-              "label": "personal-loan-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "mortgage-2021-06",
-              "page": "",
-              "label": "mortgage-2021-06.pdf",
-              "relation": "attests"
-            },
-            {
-              "document_id": "sav-2021-05",
+              "document_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
               "page": "",
               "label": "savings-2021-05.pdf",
               "relation": "attests"
             },
             {
-              "document_id": "trust-2021-06",
+              "document_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
               "page": "",
               "label": "trust-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
+              "page": "",
+              "label": "card-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
+              "page": "",
+              "label": "personal-loan-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
+              "page": "",
+              "label": "mortgage-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
+              "page": "",
+              "label": "retirement-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+              "page": "",
+              "label": "joint-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+              "page": "",
+              "label": "appraisal-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+              "page": "",
+              "label": "checking-2021-06.pdf",
+              "relation": "attests"
+            },
+            {
+              "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
+              "page": "",
+              "label": "hsa-2021-06.pdf",
               "relation": "attests"
             }
           ],
@@ -1537,8 +1537,9 @@
           "currency": "USD",
           "as_of": "2021-05-31",
           "grade": "corroborated",
-          "doc_id": "sav-2021-05",
-          "display": "USD 132,750.00"
+          "doc_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
+          "display": "USD 132,750.00",
+          "filename": "savings-2021-05.pdf"
         },
         "health": {
           "role": "liquidity",
@@ -1552,7 +1553,7 @@
                   "account": "acct:fieldstone-savings",
                   "as_of": "2021-05-31",
                   "grade": "corroborated",
-                  "doc_id": "sav-2021-05"
+                  "doc_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
                 }
               }
             ]
@@ -1591,8 +1592,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "card-2021-06",
-          "display": "USD 442.00"
+          "doc_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
+          "display": "USD 442.00",
+          "filename": "card-2021-06.pdf"
         },
         "health": {
           "role": "high_friction_drag",
@@ -1606,7 +1608,7 @@
                   "account": "acct:harborline-card",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "card-2021-06"
+                  "doc_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
                 }
               },
               {
@@ -1616,7 +1618,7 @@
                   "account": "acct:harborline-card",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "card-2021-06"
+                  "doc_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
                 }
               }
             ]
@@ -1654,8 +1656,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "chk-2021-06",
-          "display": "USD 118,875.88"
+          "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+          "display": "USD 118,875.88",
+          "filename": "checking-2021-06.pdf"
         },
         "health": {
           "role": "liquidity",
@@ -1669,7 +1672,7 @@
                   "account": "acct:harborline-checking",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "chk-2021-06"
+                  "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
                 }
               }
             ]
@@ -1707,8 +1710,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "joint-2021-06",
-          "display": "USD 12,400.00"
+          "doc_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+          "display": "USD 12,400.00",
+          "filename": "joint-2021-06.pdf"
         },
         "health": {
           "role": "liquidity",
@@ -1722,7 +1726,7 @@
                   "account": "acct:household-joint",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "joint-2021-06"
+                  "doc_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
                 }
               }
             ]
@@ -1760,8 +1764,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "401k-2021-06",
-          "display": "USD 156,000.00"
+          "doc_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
+          "display": "USD 156,000.00",
+          "filename": "retirement-2021-06.pdf"
         },
         "health": {
           "role": "growth",
@@ -1802,8 +1807,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "trust-2021-06",
-          "display": "USD 50,000.00"
+          "doc_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
+          "display": "USD 50,000.00",
+          "filename": "trust-2021-06.pdf"
         },
         "health": {
           "role": "liquidity",
@@ -1817,7 +1823,7 @@
                   "account": "acct:morgan-trust-reserve",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "trust-2021-06"
+                  "doc_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602"
                 }
               }
             ]
@@ -1855,8 +1861,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "hsa-2021-06",
-          "display": "USD 1,800.00"
+          "doc_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
+          "display": "USD 1,800.00",
+          "filename": "hsa-2021-06.pdf"
         },
         "health": {
           "role": "liquidity",
@@ -1870,7 +1877,7 @@
                   "account": "acct:northline-hsa",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "hsa-2021-06"
+                  "doc_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
                 }
               }
             ]
@@ -1908,8 +1915,9 @@
           "currency": "USD",
           "as_of": "2021-06-01",
           "grade": "corroborated",
-          "doc_id": "home-2021-06",
-          "display": "USD 720,000.00"
+          "doc_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+          "display": "USD 720,000.00",
+          "filename": "appraisal-2021-06.pdf"
         },
         "health": {
           "role": "real_asset",
@@ -1950,8 +1958,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "loan-2021-06",
-          "display": "USD 8,400.00"
+          "doc_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
+          "display": "USD 8,400.00",
+          "filename": "personal-loan-2021-06.pdf"
         },
         "health": {
           "role": "high_friction_drag",
@@ -1965,7 +1974,7 @@
                   "account": "acct:ridgeline-personal-loan",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "loan-2021-06"
+                  "doc_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996"
                 }
               }
             ]
@@ -2003,8 +2012,9 @@
           "currency": "USD",
           "as_of": "2021-06-30",
           "grade": "corroborated",
-          "doc_id": "mortgage-2021-06",
-          "display": "USD 618,000.00"
+          "doc_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
+          "display": "USD 618,000.00",
+          "filename": "mortgage-2021-06.pdf"
         },
         "health": {
           "role": "secured_obligation",
@@ -2018,14 +2028,14 @@
                   "account": "acct:stonepath-mortgage",
                   "as_of": "2021-06-30",
                   "grade": "corroborated",
-                  "doc_id": "mortgage-2021-06"
+                  "doc_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
                 }
               },
               {
                 "name": "debt_service_ratio",
                 "value": "0.1903",
                 "evidence": {
-                  "doc_id": "mortgage-2021-06",
+                  "doc_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
                   "account": "acct:stonepath-mortgage"
                 }
               }
@@ -2150,8 +2160,9 @@
           "currency": "USD",
           "as_of": "2021-06-25",
           "grade": "corroborated",
-          "doc_id": "w2-2021-h1",
-          "display": "USD 109,999.98"
+          "doc_id": "c0dac8275e14b69c0c6d720095795ab3d6f28dc49ede2e112078a92be863f4e5",
+          "display": "USD 109,999.98",
+          "filename": "w2-2021-h1.pdf"
         },
         "health": {
           "role": "income_source",
@@ -2241,11 +2252,11 @@
           }
         },
         "inferred_from": {
-          "movement": "chk-2021-06|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0",
+          "movement": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0",
           "account": "acct:harborline-checking",
           "date": "2021-06-28",
           "description": "Stonepath Lending LOAN-A mortgage installment",
-          "doc_id": "chk-2021-06",
+          "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
           "amount": "-3488.12"
         },
         "rollup": {
@@ -2285,11 +2296,11 @@
           }
         },
         "inferred_from": {
-          "movement": "chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
+          "movement": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
           "account": "acct:harborline-checking",
           "date": "2021-06-12",
           "description": "Hearth Cover HO-POLICY-A premium",
-          "doc_id": "chk-2021-06",
+          "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
           "amount": "-86.00"
         },
         "rollup": {
@@ -2341,7 +2352,7 @@
         "from_id": "inflow:lumenfield",
         "to_id": "acct:harborline-checking",
         "evidence": {
-          "doc_id": "stub-2021-06",
+          "doc_id": "493ba6ef407e7822f7a18266d4f544058fec2d6247d890134e6216175cd84eb8",
           "amount": "12450.00"
         }
       },
@@ -2351,7 +2362,7 @@
         "from_id": "inflow:lumenfield",
         "to_id": "acct:lumenfield-401k",
         "evidence": {
-          "doc_id": "stub-2021-06",
+          "doc_id": "493ba6ef407e7822f7a18266d4f544058fec2d6247d890134e6216175cd84eb8",
           "amount": "1000.00"
         }
       },
@@ -2361,7 +2372,7 @@
         "from_id": "inflow:lumenfield",
         "to_id": "acct:northline-hsa",
         "evidence": {
-          "doc_id": "stub-2021-06",
+          "doc_id": "493ba6ef407e7822f7a18266d4f544058fec2d6247d890134e6216175cd84eb8",
           "amount": "300.00"
         }
       },
@@ -2371,7 +2382,7 @@
         "from_id": "acct:harborline-checking",
         "to_id": "acct:stonepath-mortgage",
         "evidence": {
-          "doc_id": "chk-2021-06",
+          "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
           "amount": "3488.12"
         }
       },
@@ -2381,7 +2392,7 @@
         "from_id": "acct:household-joint",
         "to_id": "acct:ridgeline-personal-loan",
         "evidence": {
-          "doc_id": "joint-2021-06",
+          "doc_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
           "amount": "286.40"
         }
       },
@@ -2391,7 +2402,7 @@
         "from_id": "acct:stonepath-mortgage",
         "to_id": "acct:primary-residence",
         "evidence": {
-          "doc_id": "mortgage-2021-06"
+          "doc_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
         }
       },
       {
@@ -2400,7 +2411,7 @@
         "from_id": "entity:trust",
         "to_id": "acct:morgan-trust-reserve",
         "evidence": {
-          "doc_id": "trust-2021-06"
+          "doc_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602"
         }
       },
       {
@@ -2409,7 +2420,7 @@
         "from_id": "acct:fieldstone-savings",
         "to_id": "entity:individual",
         "evidence": {
-          "doc_id": "sav-2021-05"
+          "doc_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
         }
       },
       {
@@ -2418,34 +2429,34 @@
         "from_id": "inflow:lumenfield",
         "to_id": "acct:harborline-checking",
         "evidence": {
-          "doc_id": "w2-2021-h1",
+          "doc_id": "c0dac8275e14b69c0c6d720095795ab3d6f28dc49ede2e112078a92be863f4e5",
           "gross": "109999.98",
           "stubs": 6
         }
       },
       {
-        "id": "flow:chk-2021-06|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0:ghost:LOAN-A",
+        "id": "flow:6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0:ghost:LOAN-A",
         "type": "flow",
         "from_id": "acct:harborline-checking",
         "to_id": "ghost:LOAN-A",
         "evidence": {
-          "movement": "chk-2021-06|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0",
+          "movement": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0",
           "date": "2021-06-28",
           "amount": "-3488.12",
-          "doc_id": "chk-2021-06",
+          "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
           "description": "Stonepath Lending LOAN-A mortgage installment"
         }
       },
       {
-        "id": "flow:chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0:ghost:HO-POLICY",
+        "id": "flow:6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0:ghost:HO-POLICY",
         "type": "flow",
         "from_id": "acct:harborline-checking",
         "to_id": "ghost:HO-POLICY",
         "evidence": {
-          "movement": "chk-2021-06|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
+          "movement": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
           "date": "2021-06-12",
           "amount": "-86.00",
-          "doc_id": "chk-2021-06",
+          "doc_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
           "description": "Hearth Cover HO-POLICY-A premium"
         }
       }
@@ -2460,14 +2471,14 @@
   "answers": {
     "What is missing or stale?": {
       "kind": "completed",
-      "message": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source sav-2021-05). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source chk-2021-06). The statement is not in this vault, so no figure is stated.",
+      "message": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source savings-2021-05.pdf). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated.",
       "state": {
         "state": "ready",
         "question": "What is missing or stale?",
-        "text": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source sav-2021-05). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source chk-2021-06). The statement is not in this vault, so no figure is stated.",
+        "text": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source savings-2021-05.pdf). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated.",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_absence",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
@@ -2483,12 +2494,12 @@
             "written": "USD 132,750.00",
             "what": "Fieldstone Savings",
             "record_ids": [
-              "sav-2021-05"
+              "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
             ],
-            "evidence_id": "conversation:zmcOKCYN4oT09XuEOHRUsJij:acct:fieldstone-savings",
+            "evidence_id": "conversation:sJEQidnl2QjDGTeB7C_IvtIF:acct:fieldstone-savings",
             "evidence_links": [
               {
-                "document_id": "sav-2021-05",
+                "document_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
                 "label": "savings-2021-05.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2511,7 +2522,7 @@
             "grade",
             "citations"
           ],
-          "text": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source sav-2021-05). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source chk-2021-06). The statement is not in this vault, so no figure is stated.",
+          "text": "Fieldstone Savings is last dated 2021-05-31 at USD 132,750.00 (source savings-2021-05.pdf). Hearth Cover HO-POLICY-A is inferred from Hearth Cover HO-POLICY-A premium on Harborline Checking (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated.",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -2521,36 +2532,36 @@
     },
     "What is my real equity in the home?": {
       "kind": "completed",
-      "message": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+      "message": "Primary residence is USD 720,000.00 gross (source appraisal-2021-06.pdf). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06.pdf). Net equity is USD 102,000.00. Nested debt is counted once.",
       "state": {
         "state": "ready",
         "question": "What is my real equity in the home?",
-        "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+        "text": "Primary residence is USD 720,000.00 gross (source appraisal-2021-06.pdf). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06.pdf). Net equity is USD 102,000.00. Nested debt is counted once.",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_equity",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
         "figures": [
           {
-            "value": "618000.00",
+            "value": "102000.00",
             "quantity": "balance",
             "kind": "financial",
             "currency": "USD",
-            "dated": "2021-06-30",
+            "dated": "2021-06-01",
             "grade": "corroborated",
-            "id": "acct:stonepath-mortgage",
-            "written": "USD 618,000.00",
-            "what": "Stonepath mortgage",
+            "id": "acct:primary-residence:equity",
+            "written": "USD 102,000.00",
+            "what": "Primary residence equity",
             "record_ids": [
-              "mortgage-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:stonepath-mortgage",
+            "evidence_id": "conversation:cOPzAMahJx49UVUOneYZFXfh:acct:primary-residence:equity",
             "evidence_links": [
               {
-                "document_id": "mortgage-2021-06",
-                "label": "mortgage-2021-06.pdf",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+                "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
               }
@@ -2568,36 +2579,12 @@
             "written": "USD 720,000.00",
             "what": "Primary residence gross",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:primary-residence:gross",
+            "evidence_id": "conversation:cOPzAMahJx49UVUOneYZFXfh:acct:primary-residence:gross",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
-                "label": "appraisal-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              }
-            ],
-            "receipt_ids": []
-          },
-          {
-            "value": "102000.00",
-            "quantity": "balance",
-            "kind": "financial",
-            "currency": "USD",
-            "dated": "2021-06-01",
-            "grade": "corroborated",
-            "id": "acct:primary-residence:equity",
-            "written": "USD 102,000.00",
-            "what": "Primary residence equity",
-            "record_ids": [
-              "home-2021-06"
-            ],
-            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:primary-residence:equity",
-            "evidence_links": [
-              {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2616,13 +2603,37 @@
             "written": "USD 618,000.00",
             "what": "Primary residence nested liability",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:EPPXl9RHynfB3L2wSd8NfvnL:acct:primary-residence:nested",
+            "evidence_id": "conversation:cOPzAMahJx49UVUOneYZFXfh:acct:primary-residence:nested",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:stonepath-mortgage",
+            "written": "USD 618,000.00",
+            "what": "Stonepath mortgage",
+            "record_ids": [
+              "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
+            ],
+            "evidence_id": "conversation:cOPzAMahJx49UVUOneYZFXfh:acct:stonepath-mortgage",
+            "evidence_links": [
+              {
+                "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
+                "label": "mortgage-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
               }
@@ -2644,7 +2655,7 @@
             "grade",
             "citations"
           ],
-          "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+          "text": "Primary residence is USD 720,000.00 gross (source appraisal-2021-06.pdf). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06.pdf). Net equity is USD 102,000.00. Nested debt is counted once.",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -2654,36 +2665,36 @@
     },
     "What liabilities are nested inside assets?": {
       "kind": "completed",
-      "message": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+      "message": "Primary residence is USD 720,000.00 gross (source appraisal-2021-06.pdf). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06.pdf). Net equity is USD 102,000.00. Nested debt is counted once.",
       "state": {
         "state": "ready",
         "question": "What liabilities are nested inside assets?",
-        "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+        "text": "Primary residence is USD 720,000.00 gross (source appraisal-2021-06.pdf). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06.pdf). Net equity is USD 102,000.00. Nested debt is counted once.",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_equity",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
         "figures": [
           {
-            "value": "618000.00",
+            "value": "102000.00",
             "quantity": "balance",
             "kind": "financial",
             "currency": "USD",
-            "dated": "2021-06-30",
+            "dated": "2021-06-01",
             "grade": "corroborated",
-            "id": "acct:stonepath-mortgage",
-            "written": "USD 618,000.00",
-            "what": "Stonepath mortgage",
+            "id": "acct:primary-residence:equity",
+            "written": "USD 102,000.00",
+            "what": "Primary residence equity",
             "record_ids": [
-              "mortgage-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:stonepath-mortgage",
+            "evidence_id": "conversation:8zx2F0DlU-E3qmEZUiAtc_hR:acct:primary-residence:equity",
             "evidence_links": [
               {
-                "document_id": "mortgage-2021-06",
-                "label": "mortgage-2021-06.pdf",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+                "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
               }
@@ -2701,36 +2712,12 @@
             "written": "USD 720,000.00",
             "what": "Primary residence gross",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:primary-residence:gross",
+            "evidence_id": "conversation:8zx2F0DlU-E3qmEZUiAtc_hR:acct:primary-residence:gross",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
-                "label": "appraisal-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              }
-            ],
-            "receipt_ids": []
-          },
-          {
-            "value": "102000.00",
-            "quantity": "balance",
-            "kind": "financial",
-            "currency": "USD",
-            "dated": "2021-06-01",
-            "grade": "corroborated",
-            "id": "acct:primary-residence:equity",
-            "written": "USD 102,000.00",
-            "what": "Primary residence equity",
-            "record_ids": [
-              "home-2021-06"
-            ],
-            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:primary-residence:equity",
-            "evidence_links": [
-              {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2749,13 +2736,37 @@
             "written": "USD 618,000.00",
             "what": "Primary residence nested liability",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:7Ude5_0tmP5MwR91fvVTpouE:acct:primary-residence:nested",
+            "evidence_id": "conversation:8zx2F0DlU-E3qmEZUiAtc_hR:acct:primary-residence:nested",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              }
+            ],
+            "receipt_ids": []
+          },
+          {
+            "value": "618000.00",
+            "quantity": "balance",
+            "kind": "financial",
+            "currency": "USD",
+            "dated": "2021-06-30",
+            "grade": "corroborated",
+            "id": "acct:stonepath-mortgage",
+            "written": "USD 618,000.00",
+            "what": "Stonepath mortgage",
+            "record_ids": [
+              "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
+            ],
+            "evidence_id": "conversation:8zx2F0DlU-E3qmEZUiAtc_hR:acct:stonepath-mortgage",
+            "evidence_links": [
+              {
+                "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
+                "label": "mortgage-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
               }
@@ -2777,7 +2788,7 @@
             "grade",
             "citations"
           ],
-          "text": "Primary residence is USD 720,000.00 gross (source home-2021-06). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06). Net equity is USD 102,000.00. Nested debt is counted once.",
+          "text": "Primary residence is USD 720,000.00 gross (source appraisal-2021-06.pdf). Nested: Stonepath mortgage USD 618,000.00 (source mortgage-2021-06.pdf). Net equity is USD 102,000.00. Nested debt is counted once.",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -2787,14 +2798,14 @@
     },
     "What sits in joint or trust accounts?": {
       "kind": "completed",
-      "message": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.",
+      "message": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06.pdf. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.pdf.",
       "state": {
         "state": "ready",
         "question": "What sits in joint or trust accounts?",
-        "text": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.",
+        "text": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06.pdf. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.pdf.",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_membrane",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
@@ -2810,12 +2821,12 @@
             "written": "USD 12,400.00",
             "what": "Household joint checking",
             "record_ids": [
-              "joint-2021-06"
+              "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
             ],
-            "evidence_id": "conversation:lm5kw9LRr0ZBaQCzty6B3hFz:acct:household-joint",
+            "evidence_id": "conversation:fT7j-nzpWwpsY5G7fHl0T5T9:acct:household-joint",
             "evidence_links": [
               {
-                "document_id": "joint-2021-06",
+                "document_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
                 "label": "joint-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2834,12 +2845,12 @@
             "written": "USD 50,000.00",
             "what": "Trust reserve",
             "record_ids": [
-              "trust-2021-06"
+              "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602"
             ],
-            "evidence_id": "conversation:lm5kw9LRr0ZBaQCzty6B3hFz:acct:morgan-trust-reserve",
+            "evidence_id": "conversation:fT7j-nzpWwpsY5G7fHl0T5T9:acct:morgan-trust-reserve",
             "evidence_links": [
               {
-                "document_id": "trust-2021-06",
+                "document_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
                 "label": "trust-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2862,7 +2873,7 @@
             "grade",
             "citations"
           ],
-          "text": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.",
+          "text": "Morgan household (joint; Alex Morgan 0.50, Riley Morgan 0.50): Household joint checking USD 12,400.00, as of 2021-06-30, source joint-2021-06.pdf. Morgan family trust (trust; trustee Alex Morgan, beneficiary Riley Morgan): Trust reserve USD 50,000.00, as of 2021-06-30, source trust-2021-06.pdf.",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -2872,14 +2883,14 @@
     },
     "What is exposed individually?": {
       "kind": "completed",
-      "message": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source sav-2021-05; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06; Harborline Checking USD 118,875.88, as of 2021-06-30, source chk-2021-06; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source 401k-2021-06; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06; Primary residence USD 720,000.00, as of 2021-06-01, source home-2021-06; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source loan-2021-06; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1; Hearth Cover HO-POLICY-A has no statement figure.",
+      "message": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source savings-2021-05.pdf; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06.pdf; Harborline Checking USD 118,875.88, as of 2021-06-30, source checking-2021-06.pdf; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source retirement-2021-06.pdf; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06.pdf; Primary residence USD 720,000.00, as of 2021-06-01, source appraisal-2021-06.pdf; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source personal-loan-2021-06.pdf; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06.pdf; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1.pdf; Hearth Cover HO-POLICY-A has no statement figure.",
       "state": {
         "state": "ready",
         "question": "What is exposed individually?",
-        "text": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source sav-2021-05; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06; Harborline Checking USD 118,875.88, as of 2021-06-30, source chk-2021-06; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source 401k-2021-06; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06; Primary residence USD 720,000.00, as of 2021-06-01, source home-2021-06; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source loan-2021-06; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1; Hearth Cover HO-POLICY-A has no statement figure.",
+        "text": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source savings-2021-05.pdf; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06.pdf; Harborline Checking USD 118,875.88, as of 2021-06-30, source checking-2021-06.pdf; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source retirement-2021-06.pdf; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06.pdf; Primary residence USD 720,000.00, as of 2021-06-01, source appraisal-2021-06.pdf; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source personal-loan-2021-06.pdf; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06.pdf; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1.pdf; Hearth Cover HO-POLICY-A has no statement figure.",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_membrane",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
@@ -2895,12 +2906,12 @@
             "written": "USD 132,750.00",
             "what": "Fieldstone Savings",
             "record_ids": [
-              "sav-2021-05"
+              "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:fieldstone-savings",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:fieldstone-savings",
             "evidence_links": [
               {
-                "document_id": "sav-2021-05",
+                "document_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
                 "label": "savings-2021-05.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2919,12 +2930,12 @@
             "written": "USD 442.00",
             "what": "Harborline Card",
             "record_ids": [
-              "card-2021-06"
+              "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:harborline-card",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:harborline-card",
             "evidence_links": [
               {
-                "document_id": "card-2021-06",
+                "document_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
                 "label": "card-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2943,12 +2954,12 @@
             "written": "USD 118,875.88",
             "what": "Harborline Checking",
             "record_ids": [
-              "chk-2021-06"
+              "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:harborline-checking",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:harborline-checking",
             "evidence_links": [
               {
-                "document_id": "chk-2021-06",
+                "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
                 "label": "checking-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2967,12 +2978,12 @@
             "written": "USD 156,000.00",
             "what": "Lumenfield 401(k)",
             "record_ids": [
-              "401k-2021-06"
+              "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:lumenfield-401k",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:lumenfield-401k",
             "evidence_links": [
               {
-                "document_id": "401k-2021-06",
+                "document_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
                 "label": "retirement-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -2991,12 +3002,12 @@
             "written": "USD 1,800.00",
             "what": "Northline HSA",
             "record_ids": [
-              "hsa-2021-06"
+              "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:northline-hsa",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:northline-hsa",
             "evidence_links": [
               {
-                "document_id": "hsa-2021-06",
+                "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
                 "label": "hsa-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3015,12 +3026,12 @@
             "written": "USD 720,000.00",
             "what": "Primary residence",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:primary-residence",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:primary-residence",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3039,12 +3050,12 @@
             "written": "USD 8,400.00",
             "what": "Ridgeline personal loan",
             "record_ids": [
-              "loan-2021-06"
+              "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:ridgeline-personal-loan",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:ridgeline-personal-loan",
             "evidence_links": [
               {
-                "document_id": "loan-2021-06",
+                "document_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
                 "label": "personal-loan-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3063,12 +3074,12 @@
             "written": "USD 618,000.00",
             "what": "Stonepath mortgage",
             "record_ids": [
-              "mortgage-2021-06"
+              "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:acct:stonepath-mortgage",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:acct:stonepath-mortgage",
             "evidence_links": [
               {
-                "document_id": "mortgage-2021-06",
+                "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
                 "label": "mortgage-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3087,12 +3098,12 @@
             "written": "USD 109,999.98",
             "what": "Lumenfield wages",
             "record_ids": [
-              "w2-2021-h1"
+              "c0dac8275e14b69c0c6d720095795ab3d6f28dc49ede2e112078a92be863f4e5"
             ],
-            "evidence_id": "conversation:8wM_Fj5ZYTTBZFPglrnMZMXw:inflow:lumenfield",
+            "evidence_id": "conversation:eFs-G6p0lbdOpF8ppy7-L50N:inflow:lumenfield",
             "evidence_links": [
               {
-                "document_id": "w2-2021-h1",
+                "document_id": "c0dac8275e14b69c0c6d720095795ab3d6f28dc49ede2e112078a92be863f4e5",
                 "label": "w2-2021-h1.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3115,7 +3126,7 @@
             "grade",
             "citations"
           ],
-          "text": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source sav-2021-05; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06; Harborline Checking USD 118,875.88, as of 2021-06-30, source chk-2021-06; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source 401k-2021-06; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06; Primary residence USD 720,000.00, as of 2021-06-01, source home-2021-06; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source loan-2021-06; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1; Hearth Cover HO-POLICY-A has no statement figure.",
+          "text": "Alex Morgan (individual; Alex Morgan): Fieldstone Savings USD 132,750.00, as of 2021-05-31, source savings-2021-05.pdf; Harborline Card USD 442.00, as of 2021-06-30, source card-2021-06.pdf; Harborline Checking USD 118,875.88, as of 2021-06-30, source checking-2021-06.pdf; Lumenfield 401(k) USD 156,000.00, as of 2021-06-30, source retirement-2021-06.pdf; Northline HSA USD 1,800.00, as of 2021-06-30, source hsa-2021-06.pdf; Primary residence USD 720,000.00, as of 2021-06-01, source appraisal-2021-06.pdf; Ridgeline personal loan USD 8,400.00, as of 2021-06-30, source personal-loan-2021-06.pdf; Stonepath mortgage USD 618,000.00, as of 2021-06-30, source mortgage-2021-06.pdf; Lumenfield wages USD 109,999.98, as of 2021-06-25, source w2-2021-h1.pdf; Hearth Cover HO-POLICY-A has no statement figure.",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -3125,14 +3136,14 @@
     },
     "What breaks if my paycheck stops?": {
       "kind": "completed",
-      "message": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source stub-2021-06). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source stub-2021-06). Lumenfield wages funds Northline HSA USD 300.00 (source stub-2021-06). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+      "message": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages funds Northline HSA USD 300.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1.pdf). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source checking-2021-06.pdf). Harborline Checking implies Hearth Cover HO-POLICY-A (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06.pdf).",
       "state": {
         "state": "ready",
         "question": "What breaks if my paycheck stops?",
-        "text": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source stub-2021-06). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source stub-2021-06). Lumenfield wages funds Northline HSA USD 300.00 (source stub-2021-06). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+        "text": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages funds Northline HSA USD 300.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1.pdf). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source checking-2021-06.pdf). Harborline Checking implies Hearth Cover HO-POLICY-A (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06.pdf).",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_dependency",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
@@ -3148,12 +3159,12 @@
             "written": "USD 118,875.88",
             "what": "Harborline Checking",
             "record_ids": [
-              "chk-2021-06"
+              "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
             ],
-            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:harborline-checking",
+            "evidence_id": "conversation:6c3Q2TTb3EmOwftKURzEc3BB:acct:harborline-checking",
             "evidence_links": [
               {
-                "document_id": "chk-2021-06",
+                "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
                 "label": "checking-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3172,12 +3183,12 @@
             "written": "USD 156,000.00",
             "what": "Lumenfield 401(k)",
             "record_ids": [
-              "401k-2021-06"
+              "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc"
             ],
-            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:lumenfield-401k",
+            "evidence_id": "conversation:6c3Q2TTb3EmOwftKURzEc3BB:acct:lumenfield-401k",
             "evidence_links": [
               {
-                "document_id": "401k-2021-06",
+                "document_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
                 "label": "retirement-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3196,12 +3207,12 @@
             "written": "USD 1,800.00",
             "what": "Northline HSA",
             "record_ids": [
-              "hsa-2021-06"
+              "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
             ],
-            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:northline-hsa",
+            "evidence_id": "conversation:6c3Q2TTb3EmOwftKURzEc3BB:acct:northline-hsa",
             "evidence_links": [
               {
-                "document_id": "hsa-2021-06",
+                "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
                 "label": "hsa-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3220,12 +3231,12 @@
             "written": "USD 118,875.88",
             "what": "Harborline Checking",
             "record_ids": [
-              "chk-2021-06"
+              "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
             ],
-            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:harborline-checking",
+            "evidence_id": "conversation:6c3Q2TTb3EmOwftKURzEc3BB:acct:harborline-checking",
             "evidence_links": [
               {
-                "document_id": "chk-2021-06",
+                "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
                 "label": "checking-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3244,12 +3255,12 @@
             "written": "USD 618,000.00",
             "what": "Stonepath mortgage",
             "record_ids": [
-              "mortgage-2021-06"
+              "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
             ],
-            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:stonepath-mortgage",
+            "evidence_id": "conversation:6c3Q2TTb3EmOwftKURzEc3BB:acct:stonepath-mortgage",
             "evidence_links": [
               {
-                "document_id": "mortgage-2021-06",
+                "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
                 "label": "mortgage-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3268,12 +3279,12 @@
             "written": "USD 720,000.00",
             "what": "Primary residence",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:EM0ijx-6R-8B2-gtBnPz869j:acct:primary-residence",
+            "evidence_id": "conversation:6c3Q2TTb3EmOwftKURzEc3BB:acct:primary-residence",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3296,7 +3307,7 @@
             "grade",
             "citations"
           ],
-          "text": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source stub-2021-06). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source stub-2021-06). Lumenfield wages funds Northline HSA USD 300.00 (source stub-2021-06). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+          "text": "If the paycheck stops, these connections follow: Lumenfield wages funds Harborline Checking USD 12,450.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages funds Lumenfield 401(k) USD 1,000.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages funds Northline HSA USD 300.00 (source pay-stub-stub-2021-06.pdf). Lumenfield wages reconciles Harborline Checking (source w2-2021-h1.pdf). Harborline Checking funds Stonepath mortgage USD 3,488.12 (source checking-2021-06.pdf). Harborline Checking implies Hearth Cover HO-POLICY-A (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06.pdf).",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -3306,14 +3317,14 @@
     },
     "What depends on Checking?": {
       "kind": "completed",
-      "message": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+      "message": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source checking-2021-06.pdf). Harborline Checking implies Hearth Cover HO-POLICY-A (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06.pdf).",
       "state": {
         "state": "ready",
         "question": "What depends on Checking?",
-        "text": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+        "text": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source checking-2021-06.pdf). Harborline Checking implies Hearth Cover HO-POLICY-A (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06.pdf).",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_dependency",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
@@ -3329,12 +3340,12 @@
             "written": "USD 618,000.00",
             "what": "Stonepath mortgage",
             "record_ids": [
-              "mortgage-2021-06"
+              "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
             ],
-            "evidence_id": "conversation:FogMtOAZTxEAvTpAn0NRaiTe:acct:stonepath-mortgage",
+            "evidence_id": "conversation:AGlfiJ5pcFo5hkiHsjH9ewf4:acct:stonepath-mortgage",
             "evidence_links": [
               {
-                "document_id": "mortgage-2021-06",
+                "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
                 "label": "mortgage-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3353,12 +3364,12 @@
             "written": "USD 720,000.00",
             "what": "Primary residence",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:FogMtOAZTxEAvTpAn0NRaiTe:acct:primary-residence",
+            "evidence_id": "conversation:AGlfiJ5pcFo5hkiHsjH9ewf4:acct:primary-residence",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3381,7 +3392,7 @@
             "grade",
             "citations"
           ],
-          "text": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source chk-2021-06). Harborline Checking implies Hearth Cover HO-POLICY-A (source chk-2021-06). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06).",
+          "text": "From Harborline Checking, these connections follow: Harborline Checking funds Stonepath mortgage USD 3,488.12 (source checking-2021-06.pdf). Harborline Checking implies Hearth Cover HO-POLICY-A (source checking-2021-06.pdf). The statement is not in this vault, so no figure is stated; inferred from Hearth Cover HO-POLICY-A premium. Stonepath mortgage secures Primary residence (source mortgage-2021-06.pdf).",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -3391,14 +3402,14 @@
     },
     "Where is there strain or high utilization?": {
       "kind": "completed",
-      "message": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06); APR 18.99% (source card-2021-06). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source home-2021-06. Ridgeline personal loan shows strain: APR 11.90% (source loan-2021-06).",
+      "message": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
       "state": {
         "state": "ready",
         "question": "Where is there strain or high utilization?",
-        "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06); APR 18.99% (source card-2021-06). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source home-2021-06. Ridgeline personal loan shows strain: APR 11.90% (source loan-2021-06).",
+        "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
         "answered": true,
         "status": "answered",
-        "outcome_tag": "",
+        "outcome_tag": "financial_body_strain",
         "refusal": "",
         "grade": "corroborated",
         "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
@@ -3414,12 +3425,12 @@
             "written": "USD 442.00",
             "what": "Harborline Card",
             "record_ids": [
-              "card-2021-06"
+              "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
             ],
-            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:harborline-card",
+            "evidence_id": "conversation:0mPVKDtJ_NkVwaVAE3cUMJ1K:acct:harborline-card",
             "evidence_links": [
               {
-                "document_id": "card-2021-06",
+                "document_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
                 "label": "card-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3438,12 +3449,12 @@
             "written": "USD 12,400.00",
             "what": "Household joint checking",
             "record_ids": [
-              "joint-2021-06"
+              "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
             ],
-            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:household-joint",
+            "evidence_id": "conversation:0mPVKDtJ_NkVwaVAE3cUMJ1K:acct:household-joint",
             "evidence_links": [
               {
-                "document_id": "joint-2021-06",
+                "document_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
                 "label": "joint-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3462,12 +3473,12 @@
             "written": "USD 1,800.00",
             "what": "Northline HSA",
             "record_ids": [
-              "hsa-2021-06"
+              "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
             ],
-            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:northline-hsa",
+            "evidence_id": "conversation:0mPVKDtJ_NkVwaVAE3cUMJ1K:acct:northline-hsa",
             "evidence_links": [
               {
-                "document_id": "hsa-2021-06",
+                "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
                 "label": "hsa-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3486,12 +3497,12 @@
             "written": "USD 720,000.00",
             "what": "Primary residence",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:primary-residence",
+            "evidence_id": "conversation:0mPVKDtJ_NkVwaVAE3cUMJ1K:acct:primary-residence",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3510,12 +3521,12 @@
             "written": "USD 102,000.00",
             "what": "Primary residence equity",
             "record_ids": [
-              "home-2021-06"
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
             ],
-            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:primary-residence:equity",
+            "evidence_id": "conversation:0mPVKDtJ_NkVwaVAE3cUMJ1K:acct:primary-residence:equity",
             "evidence_links": [
               {
-                "document_id": "home-2021-06",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
                 "label": "appraisal-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3534,12 +3545,12 @@
             "written": "USD 8,400.00",
             "what": "Ridgeline personal loan",
             "record_ids": [
-              "loan-2021-06"
+              "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996"
             ],
-            "evidence_id": "conversation:Txmq0hqCANIx7VWGJt3nvYUu:acct:ridgeline-personal-loan",
+            "evidence_id": "conversation:0mPVKDtJ_NkVwaVAE3cUMJ1K:acct:ridgeline-personal-loan",
             "evidence_links": [
               {
-                "document_id": "loan-2021-06",
+                "document_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
                 "label": "personal-loan-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
@@ -3562,7 +3573,7 @@
             "grade",
             "citations"
           ],
-          "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06); APR 18.99% (source card-2021-06). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source home-2021-06. Ridgeline personal loan shows strain: APR 11.90% (source loan-2021-06).",
+          "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."
@@ -3604,7 +3615,16 @@
             "written": "USD 564,983.88",
             "what": "net in USD",
             "record_ids": [
-              "401k-2021-06",
+              "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
+              "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
+              "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
+              "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
+              "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
+              "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
+              "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+              "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+              "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+              "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
               "acct:fieldstone-savings",
               "acct:harborline-card",
               "acct:harborline-checking",
@@ -3614,97 +3634,133 @@
               "acct:northline-hsa",
               "acct:primary-residence",
               "acct:ridgeline-personal-loan",
-              "acct:stonepath-mortgage",
-              "card-2021-06",
-              "chk-2021-06",
-              "home-2021-06",
-              "hsa-2021-06",
-              "joint-2021-06",
-              "loan-2021-06",
-              "mortgage-2021-06",
-              "sav-2021-05",
-              "trust-2021-06"
+              "acct:stonepath-mortgage"
             ],
-            "evidence_id": "conversation:ho0D22LftPHbTgK_qofKxed8:f1",
+            "evidence_id": "conversation:GLetwb4jGlwPRw43oO7O7_-q:f1",
             "evidence_links": [
               {
-                "document_id": "401k-2021-06",
-                "label": "retirement-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "card-2021-06",
-                "label": "card-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "chk-2021-06",
-                "label": "checking-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "home-2021-06",
-                "label": "appraisal-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "hsa-2021-06",
-                "label": "hsa-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "joint-2021-06",
-                "label": "joint-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "loan-2021-06",
-                "label": "personal-loan-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "mortgage-2021-06",
-                "label": "mortgage-2021-06.pdf",
-                "relation": "attests",
-                "page": ""
-              },
-              {
-                "document_id": "sav-2021-05",
+                "document_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
                 "label": "savings-2021-05.pdf",
                 "relation": "attests",
                 "page": ""
               },
               {
-                "document_id": "trust-2021-06",
+                "document_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
                 "label": "trust-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
+                "label": "card-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
+                "label": "personal-loan-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
+                "label": "mortgage-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
+                "label": "retirement-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+                "label": "joint-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+                "label": "appraisal-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+                "label": "checking-2021-06.pdf",
+                "relation": "attests",
+                "page": ""
+              },
+              {
+                "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
+                "label": "hsa-2021-06.pdf",
                 "relation": "attests",
                 "page": ""
               }
             ],
             "receipt_ids": [
-              "conversation:ho0D22LftPHbTgK_qofKxed8:numerical:0"
+              "conversation:GLetwb4jGlwPRw43oO7O7_-q:numerical:0"
             ]
           }
         ],
         "numerical_receipts": [
           {
             "schema_version": 1,
-            "id": "conversation:ho0D22LftPHbTgK_qofKxed8:numerical:0",
+            "id": "conversation:GLetwb4jGlwPRw43oO7O7_-q:numerical:0",
             "figure_ids": [
               "f1"
             ],
             "source_records": [
               {
-                "record_id": "401k-2021-06",
+                "record_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e",
                 "kind": "document",
-                "document_id": "401k-2021-06"
+                "document_id": "12e8ceeeacc3832e490c5985987c5abe08b6d3aa9d973f607254b9b9bef16c6e"
+              },
+              {
+                "record_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602",
+                "kind": "document",
+                "document_id": "3e4b7a53ad521b1136c1772f87fee5b6c81cabc736733627f3e4861bafa60602"
+              },
+              {
+                "record_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891",
+                "kind": "document",
+                "document_id": "4f5aa63ef3366c70979a9b3baaf7873f958bf017ea39a064b80f973109dd0891"
+              },
+              {
+                "record_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996",
+                "kind": "document",
+                "document_id": "51ccf7ea3937a18eb244515bd25e5530a875ad3c5dc38e2ec3f1e3db11fc4996"
+              },
+              {
+                "record_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c",
+                "kind": "document",
+                "document_id": "5584066515778f46f2248a3cc172dfbf57d179fd67a8c00bce415cc6ba93a74c"
+              },
+              {
+                "record_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc",
+                "kind": "document",
+                "document_id": "57a684bc3b06c99cc3424a4917b4260866319730e9dd0d2d93da3245ea5c79fc"
+              },
+              {
+                "record_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169",
+                "kind": "document",
+                "document_id": "58f7f67fa748cf00fa81858aa8baf9167174c83c37dd4e5eec951b9940534169"
+              },
+              {
+                "record_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d",
+                "kind": "document",
+                "document_id": "626bc8fe6c2846f69e97265f48ccbff94b690ed74a267b920661c9b902efec8d"
+              },
+              {
+                "record_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096",
+                "kind": "document",
+                "document_id": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096"
+              },
+              {
+                "record_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db",
+                "kind": "document",
+                "document_id": "7640e842154621ea343c13ebc6c8b480f868ce3870679a691a0492a8bd1f89db"
               },
               {
                 "record_id": "acct:fieldstone-savings",
@@ -3755,51 +3811,6 @@
                 "record_id": "acct:stonepath-mortgage",
                 "kind": "unavailable",
                 "document_id": null
-              },
-              {
-                "record_id": "card-2021-06",
-                "kind": "document",
-                "document_id": "card-2021-06"
-              },
-              {
-                "record_id": "chk-2021-06",
-                "kind": "document",
-                "document_id": "chk-2021-06"
-              },
-              {
-                "record_id": "home-2021-06",
-                "kind": "document",
-                "document_id": "home-2021-06"
-              },
-              {
-                "record_id": "hsa-2021-06",
-                "kind": "document",
-                "document_id": "hsa-2021-06"
-              },
-              {
-                "record_id": "joint-2021-06",
-                "kind": "document",
-                "document_id": "joint-2021-06"
-              },
-              {
-                "record_id": "loan-2021-06",
-                "kind": "document",
-                "document_id": "loan-2021-06"
-              },
-              {
-                "record_id": "mortgage-2021-06",
-                "kind": "document",
-                "document_id": "mortgage-2021-06"
-              },
-              {
-                "record_id": "sav-2021-05",
-                "kind": "document",
-                "document_id": "sav-2021-05"
-              },
-              {
-                "record_id": "trust-2021-06",
-                "kind": "document",
-                "document_id": "trust-2021-06"
               }
             ],
             "premises": [],

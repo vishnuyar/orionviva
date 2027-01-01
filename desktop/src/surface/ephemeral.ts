@@ -1,3 +1,4 @@
+import { financialBodyLead, financialBodyQuestion } from "./body-questions";
 import { dateInMonth, monthLabel, periodOverlapsMonth } from "./spatial";
 import type {
   AccountLedgerData,
@@ -44,6 +45,7 @@ export type EphemeralEvidence = {
   gradeLabel: string;
   status: string;
   accounts: readonly EphemeralRow[];
+  accountsLabel?: string;
   entries: readonly EphemeralRow[];
   sources: readonly EvidenceLink[];
   notes: readonly string[];
@@ -421,7 +423,8 @@ export function answerEvidence(
   const working = ask.state === "working" && ask.question === question;
   const settled = ask.state === "settled" && ask.question === question ? ask : null;
   const turn = settled?.turn ?? latestAnswer(conversation, question);
-  const locked = lockVaultFacts(overview, working ? null : turn);
+  const bodyAsk = financialBodyQuestion(question) || Boolean(turn?.outcomeTag.startsWith("financial_body"));
+  const locked = bodyAsk ? lockViewpointFacts(working ? null : turn) : lockVaultFacts(overview, working ? null : turn);
   const pictureReady = readyData(overview) !== null;
   const resolved: SynthesisPhase = !working ? "settled" : (!pictureReady || phase === "locking" ? "locking" : "explaining");
   const kind = explanationKind(working, modelConnected, turn);
@@ -436,6 +439,7 @@ export function answerEvidence(
     gradeLabel: locked.gradeLabel,
     status: locked.status,
     accounts: locked.accounts,
+    accountsLabel: bodyAsk ? "This reading" : "Accounts",
     entries: [],
     sources: locked.sources,
     notes,
@@ -445,11 +449,44 @@ export function answerEvidence(
     synthesis: {
       phase: resolved,
       progress: progressCopy(resolved),
-      lockedLead: "Locked vault facts",
+      lockedLead: bodyAsk ? financialBodyLead(turn?.outcomeTag ?? "") : "Locked vault facts",
       explanation: explanationCopy(working, settled, turn),
       explanationKind: kind,
       explanationLabel: explanationLabel(kind),
     },
+  };
+}
+
+function lockViewpointFacts(turn: TurnView | null): {
+  figure: string;
+  figureMissing: boolean;
+  asOf: string;
+  gradeLabel: string;
+  status: string;
+  accounts: EphemeralRow[];
+  sources: EvidenceLink[];
+  notes: string[];
+} {
+  const notes = ["These figures come from this vault. They are not invented."];
+  if (!turn) {
+    return { figure: "", figureMissing: true, asOf: "", gradeLabel: "", status: "", accounts: [], sources: [], notes };
+  }
+  const accounts: EphemeralRow[] = [];
+  const sources: EvidenceLink[] = [];
+  for (const figure of turn.figures) {
+    collectLinks(figure.evidenceLinks, sources);
+    accounts.push(citedRow(figure));
+  }
+  const lead = turn.figures[0] ?? null;
+  const shown = lead ? figureText(lead.written) : { figure: "", figureMissing: true };
+  if (!accounts.length) notes.push("No locked vault figures were in this read.");
+  return {
+    figure: lead ? (shown.figureMissing ? "Figure unavailable" : shown.figure) : "",
+    figureMissing: !lead || shown.figureMissing,
+    asOf: asOfText(lead?.dated ?? ""),
+    gradeLabel: turn.grade,
+    status: turn.gradeSentence,
+    accounts, sources, notes,
   };
 }
 

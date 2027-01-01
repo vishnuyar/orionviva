@@ -63,10 +63,15 @@ def answer_financial_body_question(vault, question: str):
     matched = match_financial_body_question(question, graph)
     if matched is None:
         return None
-    text, figures, grade = _compose(matched, graph)
+    filenames = {}
+    projection = vault.ledger.projection()
+    if hasattr(projection, "captured_filenames"):
+        filenames = dict(projection.captured_filenames() or {})
+    text, figures, grade = _compose(matched, graph, filenames)
     result = RunResult(
         answered=True, text=text, figures=figures, grade=grade,
-        status="answered")
+        status="answered",
+        outcome_tag=f"financial_body_{matched.get('viewpoint') or 'read'}")
     result.written = {figure["id"]: figure.get("written", "")
                       for figure in figures}
     result.bindings = {figure["id"]: {"figure": figure["id"]}
@@ -93,20 +98,26 @@ def _fill_node(asked: str, template: str, graph: dict) -> str:
     return resolve_node(graph, middle)
 
 
-def _compose(matched: dict, graph: dict) -> tuple[str, list[dict], str]:
+def _compose(matched: dict, graph: dict, filenames: dict) -> tuple[str, list[dict], str]:
     viewpoint = matched.get("viewpoint")
     if viewpoint == "absence":
-        return _absence(graph)
+        return _absence(graph, filenames)
     if viewpoint == "equity":
-        return _equity(graph, matched)
+        return _equity(graph, matched, filenames)
     if viewpoint == "membrane":
-        return _membrane(graph, matched)
+        return _membrane(graph, matched, filenames)
     if viewpoint == "dependency":
-        return _dependency(graph, matched)
-    return _strain(graph)
+        return _dependency(graph, matched, filenames)
+    return _strain(graph, filenames)
 
 
-def _absence(graph: dict) -> tuple[str, list[dict], str]:
+def _source(doc_id, filenames: dict) -> str:
+    """Human source label: the captured filename when the vault holds one."""
+    held = str(doc_id or "")
+    return str(filenames.get(held) or held)
+
+
+def _absence(graph: dict, filenames: dict) -> tuple[str, list[dict], str]:
     rows = absence_rows(graph)
     if not rows:
         return ("This vault holds no stale figure and no inferred-absent node.",
@@ -121,7 +132,7 @@ def _absence(graph: dict) -> tuple[str, list[dict], str]:
             parts.append(
                 f"{row['name']} is last dated {row['as_of']}"
                 + (f" at {shown}" if shown else "")
-                + (f" (source {row['doc_id']})" if row.get("doc_id") else "")
+                + (f" (source {_source(row['doc_id'], filenames)})" if row.get("doc_id") else "")
                 + ".")
             if row.get("amount") not in (None, ""):
                 figures.append(_figure(row["id"], row["name"], row["amount"],
@@ -131,7 +142,7 @@ def _absence(graph: dict) -> tuple[str, list[dict], str]:
         else:
             source = names.get(row.get("account") or "", row.get("account") or "")
             cite = row.get("description") or "a vault movement"
-            doc = f" (source {row['doc_id']})" if row.get("doc_id") else ""
+            doc = f" (source {_source(row['doc_id'], filenames)})" if row.get("doc_id") else ""
             where = f" on {source}" if source else ""
             parts.append(
                 f"{row['name']} is inferred from {cite}{where}{doc}. "
@@ -139,7 +150,7 @@ def _absence(graph: dict) -> tuple[str, list[dict], str]:
     return (" ".join(parts), figures, _grade(figures))
 
 
-def _equity(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
+def _equity(graph: dict, matched: dict, filenames: dict) -> tuple[str, list[dict], str]:
     node_id = matched.get("node_id") or ""
     pairs = [nested_for(graph, node_id)] if node_id else nested_pairs(graph)
     pairs = [pair for pair in pairs if pair]
@@ -161,35 +172,39 @@ def _equity(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
             owed = _shown_money(_owed(child.get("amount")), child.get("currency") or currency)
             child_bits.append(
                 f"{child['name']} {owed}"
-                + (f" (source {child['doc_id']})" if child.get("doc_id") else ""))
-            figures.append(_figure(
-                child["id"], child["name"], _owed(child.get("amount")),
-                child.get("currency") or currency, child.get("as_of"),
-                child.get("grade"), child.get("doc_id"), owed))
+                + (f" (source {_source(child['doc_id'], filenames)})" if child.get("doc_id") else ""))
         nested = "; ".join(child_bits) if child_bits else "no nested liability"
-        source = f" (source {pair['doc_id']})" if pair.get("doc_id") else ""
+        source = f" (source {_source(pair['doc_id'], filenames)})" if pair.get("doc_id") else ""
         parts.append(
             f"{pair['name']} is {gross} gross{source}. Nested: {nested}. "
             f"Net equity is {equity}. Nested debt is counted once.")
-        if pair.get("gross") not in (None, ""):
-            figures.append(_figure(
-                pair["id"] + ":gross", pair["name"] + " gross", pair["gross"],
-                currency, pair.get("as_of"), pair.get("grade"),
-                pair.get("doc_id"), gross))
         if pair.get("net_equity") not in (None, ""):
             figures.append(_figure(
                 pair["id"] + ":equity", pair["name"] + " equity",
                 pair["net_equity"], currency, pair.get("as_of"),
                 pair.get("grade"), pair.get("doc_id"), equity))
+        if pair.get("gross") not in (None, ""):
+            figures.append(_figure(
+                pair["id"] + ":gross", pair["name"] + " gross", pair["gross"],
+                currency, pair.get("as_of"), pair.get("grade"),
+                pair.get("doc_id"), gross))
         if debt and pair.get("nested_liability") not in (None, "", "0"):
             figures.append(_figure(
                 pair["id"] + ":nested", pair["name"] + " nested liability",
                 pair["nested_liability"], currency, pair.get("as_of"),
                 pair.get("grade"), pair.get("doc_id"), debt))
+        for child in pair.get("children") or ():
+            if child.get("presence") == "inferred_absent" or child.get("amount") in (None, ""):
+                continue
+            owed = _shown_money(_owed(child.get("amount")), child.get("currency") or currency)
+            figures.append(_figure(
+                child["id"], child["name"], _owed(child.get("amount")),
+                child.get("currency") or currency, child.get("as_of"),
+                child.get("grade"), child.get("doc_id"), owed))
     return (" ".join(parts), figures, _grade(figures))
 
 
-def _membrane(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
+def _membrane(graph: dict, matched: dict, filenames: dict) -> tuple[str, list[dict], str]:
     wanted = set(matched.get("forms") or ())
     rows = [row for row in membrane_rows(graph)
             if not wanted or row.get("membrane") in wanted]
@@ -208,7 +223,7 @@ def _membrane(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
                 continue
             shown = _shown_money(_owed_if_needed(member), member.get("currency"))
             dated = f", as of {member['as_of']}" if member.get("as_of") else ""
-            source = f", source {member['doc_id']}" if member.get("doc_id") else ""
+            source = f", source {_source(member['doc_id'], filenames)}" if member.get("doc_id") else ""
             member_bits.append(f"{member['name']} {shown}{dated}{source}")
             figures.append(_figure(
                 member["id"], member["name"], member.get("amount"),
@@ -220,7 +235,7 @@ def _membrane(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
     return (" ".join(parts), figures, _grade(figures))
 
 
-def _dependency(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
+def _dependency(graph: dict, matched: dict, filenames: dict) -> tuple[str, list[dict], str]:
     if matched.get("start") == "inflow":
         starts = inflow_ids(graph)
         lead = "If the paycheck stops"
@@ -247,7 +262,7 @@ def _dependency(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
             shown = _shown_money(_owed(flow_amount), "USD")
             bit += f" {shown}"
         if doc:
-            bit += f" (source {doc})"
+            bit += f" (source {_source(doc, filenames)})"
         if row.get("presence") == "inferred_absent":
             inferred = (row.get("inferred_from") or {}).get("description") or ""
             bit += ". The statement is not in this vault, so no figure is stated"
@@ -264,14 +279,14 @@ def _dependency(graph: dict, matched: dict) -> tuple[str, list[dict], str]:
     return (" ".join(parts), figures, _grade(figures))
 
 
-def _strain(graph: dict) -> tuple[str, list[dict], str]:
+def _strain(graph: dict, filenames: dict) -> tuple[str, list[dict], str]:
     rows = strain_rows(graph)
     if not rows:
         return ("This graph shows no watch or strain signal.", [], "")
     parts = []
     figures = []
     for row in rows:
-        why = _why(row)
+        why = _why(row, filenames)
         parts.append(f"{row['name']} shows {row['state']}: {why}")
         figure = row.get("figure") or {}
         if figure.get("amount") not in (None, ""):
@@ -291,16 +306,16 @@ def _strain(graph: dict) -> tuple[str, list[dict], str]:
     return (" ".join(parts), figures, _grade(figures))
 
 
-def _why(row: dict) -> str:
+def _why(row: dict, filenames: dict) -> str:
     bits = []
     figure = row.get("figure") or {}
-    source = f" source {figure['doc_id']}" if figure.get("doc_id") else ""
+    source = f" source {_source(figure['doc_id'], filenames)}" if figure.get("doc_id") else ""
     for metric in row.get("metrics") or ():
         name = metric.get("name")
         value = metric.get("value")
         evidence = metric.get("evidence") or {}
         doc = evidence.get("doc_id") or figure.get("doc_id") or ""
-        cite = f" (source {doc})" if doc else ""
+        cite = f" (source {_source(doc, filenames)})" if doc else ""
         if name == "utilization":
             bits.append(f"utilization {value}{cite}")
         elif name == "apr_drag":
@@ -317,7 +332,7 @@ def _why(row: dict) -> str:
             f"net equity {_shown_money(thin.get('net_equity'), thin.get('currency'))} "
             f"on {_shown_money(thin.get('gross'), thin.get('currency'))} gross "
             f"(ratio {thin.get('ratio')})"
-            + (f", source {thin['doc_id']}" if thin.get("doc_id") else ""))
+            + (f", source {_source(thin['doc_id'], filenames)}" if thin.get("doc_id") else ""))
     if figure.get("amount") not in (None, "") and not bits:
         bits.append(_shown_money(figure.get("amount"), figure.get("currency")) + source)
     return "; ".join(bits) + "." if bits else "the graph marks this node."
