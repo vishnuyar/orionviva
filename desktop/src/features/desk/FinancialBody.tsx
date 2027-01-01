@@ -27,13 +27,13 @@ function clarityClass(node: BodyNodeView): string {
 }
 
 function nodeLabel(node: BodyNodeView): string {
-  if (node.presence === "inferred_absent") return node.inferredFrom ? `${node.name}. Inferred from ${node.inferredFrom}` : `${node.name}. Statement not in this vault`;
-  if (node.figure?.display) return `${node.name}, ${node.figure.display}`;
-  return node.name;
+  if (node.presence === "inferred_absent") return node.inferredFrom ? `${spokenName(node.name)}. Inferred from ${node.inferredFrom}` : `${spokenName(node.name)}. Statement not in this vault`;
+  if (node.figure?.display) return `${spokenName(node.name)}, ${node.figure.display}`;
+  return spokenName(node.name);
 }
 
 function whisper(node: BodyNodeView): string[] {
-  const lines = [node.name];
+  const lines = [spokenName(node.name)];
   if (node.figure?.display) lines.push(node.figure.display);
   else if (node.presence === "inferred_absent") lines.push(node.inferredFrom ? `Inferred from ${node.inferredFrom}` : "Statement not in this vault");
   if (node.figure?.asOf) lines.push(`As of ${node.figure.asOf}`);
@@ -45,6 +45,10 @@ function whisper(node: BodyNodeView): string[] {
   return lines;
 }
 
+function internalCode(name: string): boolean {
+  return /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/.test(name.trim());
+}
+
 function visibleBody(data: FinancialBodyData): FinancialBodyData {
   const declared = data.nodes.filter((node) => node.presence === "inferred_absent" && !node.id.startsWith("ghost:"));
   const descriptions = new Set(declared.map((node) => node.inferredFrom).filter((item) => item.trim().length > 0));
@@ -52,6 +56,7 @@ function visibleBody(data: FinancialBodyData): FinancialBodyData {
   return {
     ...data,
     nodes: data.nodes.filter((node) => {
+      if (internalCode(node.name)) return false;
       if (!node.id.startsWith("ghost:")) return true;
       if (descriptions.has(node.inferredFrom)) return false;
       if (hasMortgage && node.inferredFrom.toLowerCase().includes("mortgage")) return false;
@@ -60,7 +65,13 @@ function visibleBody(data: FinancialBodyData): FinancialBodyData {
   };
 }
 
+function spokenName(name: string): string {
+  const cleaned = name.replace(/\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b/g, " ").replace(/\s+/g, " ").trim();
+  return cleaned || name;
+}
+
 function shortName(name: string): string {
+  name = spokenName(name);
   if (name === "Primary residence") return "Home";
   if (name === "Harborline Checking") return "Checking";
   if (name === "Fieldstone Savings") return "Savings";
@@ -99,8 +110,8 @@ export function FinancialBody({ result }: { result: FeatureResult<FinancialBodyD
   return <section className="financial-body" aria-label="Financial Body">
     <div className="financial-body-crumb">
       {path.length ? <button type="button" className="text-button" onClick={() => setFocusId(bodyParentId(data, focusId))}>The Body</button> : <span>The Body</span>}
-      {path.map((node) => <span key={node.id}><span className="financial-body-crumb-sep">›</span><button type="button" className="text-button" onClick={() => setFocusId(node.id)}>{node.name}</button></span>)}
-      {empty ? null : <button type="button" className="text-button financial-body-anatomy" aria-pressed={anatomy} onClick={() => { setAnatomy((value) => !value); setFocusId(""); }}>Full anatomy</button>}
+      {path.map((node) => <span key={node.id}><span className="financial-body-crumb-sep">›</span><button type="button" className="text-button" onClick={() => setFocusId(node.id)}>{spokenName(node.name)}</button></span>)}
+      {empty ? null : <button type="button" className="text-button financial-body-anatomy" aria-pressed={anatomy} onClick={() => { setAnatomy((value) => !value); setFocusId(""); }}>Full anatomy{" "}<span className="financial-body-anatomy-state">{anatomy ? "on" : "off"}</span></button>}
     </div>
     <div className="financial-body-stage" style={{ width: `${layout.width}px`, height: `${layout.height}px` }} onClick={() => setFocusId("")}>
       {layout.membranes.map((membrane) => <button type="button" key={membrane.id} className={`body-membrane body-membrane-${membrane.label}`} style={{ left: `${membrane.x}px`, top: `${membrane.y}px`, width: `${membrane.width}px`, height: `${membrane.height}px` }} aria-label={membraneTitle(membrane.label)} onClick={(event) => { event.stopPropagation(); setFocusId(membrane.id); }}>
@@ -123,6 +134,6 @@ export function FinancialBody({ result }: { result: FeatureResult<FinancialBodyD
     </div>
     {focused && focused.kind !== "entity" ? <div className="financial-body-whisper"><p>{whisper(focused).join(" · ")}</p></div> : null}
     {focused?.kind === "entity" && focused.rollup?.netEquityDisplay ? <div className="financial-body-whisper"><p>{focused.name} · Equity {focused.rollup.netEquityDisplay}</p></div> : null}
-    {declared.length ? <ul className="financial-body-absent">{declared.map((node) => <li key={node.id}>{node.name}</li>)}</ul> : null}
+    {declared.length ? <ul className="financial-body-absent">{declared.map((node) => <li key={node.id}>{spokenName(node.name)}</li>)}</ul> : null}
   </section>;
 }

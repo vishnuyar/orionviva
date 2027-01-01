@@ -64,13 +64,17 @@ An empty vault shows four quiet silhouettes: Income, Cash, Investments,
 and Debt. They disappear as soon as a real statement arrives.
 
 A populated Desk draws only nodes the vault holds, plus evidence-driven
-ghosts. A checking outflow or pay stub can imply a missing statement. The
-Desk does not keep unused slots such as Trust or Mortgage on screen for a
-household that has no such record.
+ghosts. A checking outflow or pay stub can imply a missing statement. Each
+ghost is one distinct gap, named from the counterparty or issuer in the
+record. An internal account code never appears on the Desk. A citation
+that already belongs to a held account is not drawn again. If the record
+does not name the gap, the Desk leaves it out. The Desk does not keep
+unused slots such as Trust or Mortgage on screen for a household that has
+no such record.
 
-**Full anatomy** is an understated text control beside The Body. It
-previews every supported slot as a translucent template, distinct from
-live orbs, and returns to the live Desk when turned off.
+**Full anatomy** is an understated text control beside The Body. It stays
+off until asked, shows **off** or **on** beside the label, and previews
+every supported slot as a translucent template, distinct from live orbs.
 
 ## Connections
 

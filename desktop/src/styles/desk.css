@@ -4,7 +4,9 @@
 .app-shell.desk-shell {
   display: flex;
   flex-direction: column;
+  height: 100vh;
   min-height: 100vh;
+  overflow: hidden;
   background: var(--canvas);
 }
 
@@ -13,6 +15,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: var(--canvas);
 }
 
@@ -26,13 +30,16 @@
 .desk-shell .page-heading .kicker { display: none; }
 .desk-shell .page-heading h1 { font-size: var(--text-title); }
 .desk-shell .content-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   width: min(var(--measure-desk), 100%);
   margin: 0 auto;
-  padding: var(--space-xs) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-3xl) + var(--space-3xl));
+  padding: var(--space-xs) var(--space-xl) var(--space-xl);
 }
 .desk-shell .content-wrap:has(.financial-body) {
   width: min(76rem, 100%);
-  padding-bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-2xl));
+  padding-bottom: var(--space-xl);
 }
 
 .desk-shell .page-heading h1 {
@@ -307,15 +314,15 @@
 .brief-attention-copy span { color: var(--muted); font-size: var(--text-fine); }
 
 .desk-horizon-stack {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  position: relative;
   z-index: 15;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(180deg, transparent, var(--canvas) 28%);
+  flex: none;
+  width: 100%;
+  background: var(--canvas);
+  border-top: var(--stroke-width) solid var(--line);
 }
 .desk-canvas-caption {
   margin: 0;
@@ -420,6 +427,6 @@
 
 @media (max-width: 760px) {
   .account-type-strip { grid-template-columns: minmax(0, 1fr); }
-  .desk-shell .content-wrap { padding: var(--space-lg) var(--space-lg) calc(var(--space-3xl) + var(--space-3xl)); }
+  .desk-shell .content-wrap { padding: var(--space-lg) var(--space-lg) var(--space-xl); }
   .horizon-intake { padding: var(--space-sm) var(--space-lg) var(--space-lg); }
 }

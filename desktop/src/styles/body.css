@@ -27,8 +27,18 @@
   margin-left: var(--space-md);
   color: var(--muted);
   font-size: var(--text-fine);
+  font-weight: var(--weight-regular);
 }
-.financial-body-anatomy[aria-pressed="true"] { color: var(--ink); }
+.financial-body-anatomy-state { color: var(--muted); font-weight: var(--weight-regular); }
+.financial-body-anatomy[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+}
+.financial-body-anatomy[aria-pressed="true"] .financial-body-anatomy-state {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
 .financial-body-stage {
   position: relative;
   margin: 0 auto;
