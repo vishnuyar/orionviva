@@ -2,13 +2,27 @@
 
 **State:** design-only
 
-This is the locked Desk architecture after 0.2.0. The current Desk already
-shows proportional account orbs. The graph, presence states, typed
+This is the locked Desk architecture after 0.2.0. The Financial Body is the
+only room. A person opens the vault and stands in front of the body: no
+second home, no page stack, no header. The graph, presence states, typed
 connections, nested zoom, and three-channel health grammar below are the
-contract for later work. They are not a claim that those pieces are built.
+contract.
 
 A figure still comes from the vault, with a source. Missing data is never
 drawn as zero.
+
+## One canvas
+
+The Desk is one chromeless canvas. Every populated Desk draws the Financial
+Body, including the starter six-month sample: checking, card, and savings
+sit as orbs in an Individual membrane. The empty Desk keeps the four
+silhouettes after reads settle.
+
+The canvas carries no top strip, no sample header bar, no Back to Desk, and
+no Close this vault control. A browser session is one short caption on the
+horizon. A sample vault is one canvas caption, and Leave is a text word.
+Horizon remains the way to ask, attach, and name a room. Settings never
+mounts the open-or-create vault form while a vault is already open.
 
 ## Recursive containment
 

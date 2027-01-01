@@ -51,7 +51,6 @@ async function openBodySample() {
   const restore = installBodyBridge();
   const view = render(<App />);
   fireEvent.click(view.getByRole("button", { name: "Open the Financial Body sample" }));
-  await waitFor(() => expect(view.getByText(fixture.frame.title)).toBeInTheDocument());
   await waitFor(() => expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument());
   return { ...view, restore };
 }

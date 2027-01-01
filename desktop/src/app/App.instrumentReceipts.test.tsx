@@ -40,7 +40,7 @@ async function opened({ holdSource = false, holdAsk = false, holdInitialDocument
   } };
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-  await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+  await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
   horizonSubmit("ask");
   await waitFor(() => expect(view.getByText(assertions[0].written)).toBeInTheDocument());
   return { ...view, requests, restore, source, answer, initialDocuments,
@@ -96,7 +96,7 @@ describe("actual saved instrument receipt UI boundary", () => {
     await waitFor(() => expect(view.getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument());
     if (boundary === "different document") fireEvent.click(view.getByRole("button", { name: /different-initial-source.pdf/ }));
     if (boundary === "leave destination") horizonSubmit("desk");
-    if (boundary === "replace vault") { fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]); approveConsent(); }
+    if (boundary === "replace vault") { fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]); approveConsent(); }
     await act(async () => { view.initialDocuments.release(); view.source.release(); });
     expect(view.previews()).toHaveLength(0);
     view.restore();
@@ -136,10 +136,10 @@ describe("actual saved instrument receipt UI boundary", () => {
       else {
         fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
         if (boundary === "new vault session") {
-          fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+          fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
           approveConsent();
           fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-          await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+          await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
         }
         horizonSubmit("ask");
         await waitFor(() => expect(view.getByText(written)).toBeInTheDocument());
@@ -157,10 +157,10 @@ describe("actual saved instrument receipt UI boundary", () => {
     await waitFor(() => expect(view.requests.some((request) => (request.payload.parameters as Record<string, unknown>)?.selected_document_id === sourceId)).toBe(true));
     fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
     if (boundary === "replace vault") {
-      fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+      fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
       approveConsent();
       fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-      await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+      await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
     }
     await act(async () => view.source.release());
     expect(view.container.querySelector("#selected-document-title")).toBeNull();
@@ -174,10 +174,10 @@ describe("actual saved instrument receipt UI boundary", () => {
     submit(view);
     await waitFor(() => expect(view.asks()).toHaveLength(1));
     fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
-    fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-    await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+    await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
     await act(async () => view.answer.release());
     horizonSubmit("ask");
     await waitFor(() => expect(view.getByText(written)).toBeInTheDocument());

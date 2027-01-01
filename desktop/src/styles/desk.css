@@ -8,15 +8,6 @@
   background: var(--canvas);
 }
 
-.desk-back,
-.desk-close-vault {
-  align-self: flex-start;
-  margin: var(--space-md) var(--space-xl) 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-}
-
 .desk-shell .main-content {
   flex: 1;
   display: flex;
@@ -25,9 +16,7 @@
   background: var(--canvas);
 }
 
-.desk-shell .page-heading { margin-bottom: var(--space-sm); }
-.desk-shell .content-wrap:has(.living-brief) .page-heading,
-.desk-shell .content-wrap:has(.financial-body) .page-heading {
+.desk-shell .page-heading {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -39,7 +28,7 @@
 .desk-shell .content-wrap {
   width: min(var(--measure-desk), 100%);
   margin: 0 auto;
-  padding: var(--space-xs) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-xl));
+  padding: var(--space-xs) var(--space-xl) calc(var(--space-3xl) + var(--space-3xl) + var(--space-3xl) + var(--space-3xl));
 }
 .desk-shell .content-wrap:has(.financial-body) {
   width: min(76rem, 100%);
@@ -317,7 +306,7 @@
 .brief-attention-copy { display: grid; gap: var(--space-hair); }
 .brief-attention-copy span { color: var(--muted); font-size: var(--text-fine); }
 
-.horizon-intake {
+.desk-horizon-stack {
   position: fixed;
   right: 0;
   bottom: 0;
@@ -326,8 +315,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  background: linear-gradient(180deg, transparent, var(--canvas) 28%);
+}
+.desk-canvas-caption {
+  margin: 0;
+  padding: var(--space-xs) var(--space-xl) 0;
+  color: var(--muted);
+  font-size: var(--text-fine);
+  text-align: center;
+}
+.desk-sample-leave {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
+}
+
+.horizon-intake {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
   padding: var(--space-md) var(--space-xl) var(--space-lg);
-  background: linear-gradient(180deg, transparent, var(--canvas) 40%);
 }
 .horizon-intake-form {
   display: flex;

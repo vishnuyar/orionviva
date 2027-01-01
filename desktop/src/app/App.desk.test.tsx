@@ -5,13 +5,17 @@ beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
 
 describe("Stage 1 Desk", () => {
-  it("opens the sample vault onto a chromeless Desk with Living Brief and Horizon Intake", async () => {
+  it("opens the sample vault onto a chromeless Desk with the Financial Body and Horizon Intake", async () => {
     const view = await openSample();
     expect(view.container.querySelector(".desk-shell")).not.toBeNull();
-    expect(view.getByText("USD 17,486.45", { selector: ".hero-amount" })).toBeInTheDocument();
-    expect(view.getByText("USD 3,081.45", { selector: ".account-amount" })).toBeInTheDocument();
-    expect(view.container.querySelector(".spatial-weight")).not.toBeNull();
-    expect(view.container.querySelector(".coverage-grid")).not.toBeNull();
+    expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument();
+    expect(view.getByRole("button", { name: /Everyday Checking/ })).toBeInTheDocument();
+    expect(view.getByRole("button", { name: /Household Card/ })).toBeInTheDocument();
+    expect(view.container.querySelector(".hero-amount")).toBeNull();
+    expect(view.container.querySelector(".coverage-grid")).toBeNull();
+    expect(view.container.querySelector(".sample-frame")).toBeNull();
+    expect(view.getByText(/Fictional records/)).toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Leave" })).toBeInTheDocument();
     expect(view.getByLabelText("Ask about this vault")).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Attach a statement" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Ask by voice" })).not.toHaveAttribute("aria-disabled", "true");
@@ -23,34 +27,20 @@ describe("Stage 1 Desk", () => {
     expect(view.queryByRole("button", { name: "Trust & settings" })).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Add statement" })).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Ask Viva" })).not.toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
     expect(view.queryByRole("navigation")).not.toBeInTheDocument();
     horizonSubmit("accounts");
     await waitFor(() => expect(view.getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument());
-    expect(view.getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "← Back to Desk" })).not.toBeInTheDocument();
   });
 
-  it("opens generative evidence on The Desk from net worth, an account, and a covered month", async () => {
+  it("keeps sourced figures on the Body and never draws a missing balance as zero", async () => {
     const view = await openSample();
-    fireEvent.click(view.getByRole("button", { description: "View the evidence for net worth in USD." }));
-    expect(view.container.querySelector(".ephemeral-surface")).not.toBeNull();
-    expect(view.container.querySelector("#ephemeral-surface-title")).toHaveTextContent("Net worth");
-    expect(view.getByText("USD 17,486.45", { selector: ".ephemeral-figure" })).toBeInTheDocument();
+    expect(view.getByRole("button", { name: /Rainy Day Savings/ })).toHaveTextContent("No statement");
+    fireEvent.click(view.getByRole("button", { name: /Everyday Checking, USD 3,081.45/ }));
+    expect(view.container.querySelector(".financial-body-whisper")?.textContent).toContain("USD 3,081.45");
+    expect(view.container.querySelector(".financial-body-whisper")?.textContent).toMatch(/Source /);
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
-    fireEvent.click(view.getByRole("button", { name: "Close" }));
-    expect(view.container.querySelector(".ephemeral-surface")).toBeNull();
-
-    const checking = [...view.container.querySelectorAll<HTMLElement>(".account-card-button")].find((button) => button.textContent?.includes("Everyday Checking"));
-    fireEvent.click(checking!);
-    await waitFor(() => expect(view.getByRole("heading", { name: "Everyday Checking" })).toBeInTheDocument());
-    expect(view.getByText("USD 3,081.45", { selector: ".ephemeral-figure" })).toBeInTheDocument();
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(view.container.querySelector(".ephemeral-surface")).toBeNull();
-
-    const covered = await view.findByRole("gridcell", { name: "Everyday Checking · Jun" });
-    fireEvent.click(covered);
-    await waitFor(() => expect(view.getByRole("heading", { name: "Everyday Checking · Jun" })).toBeInTheDocument());
-    expect(view.container.querySelector(".ephemeral-surface")).not.toBeNull();
-    expect(view.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
   it("answers a Horizon question with locked vault facts above the explanation", async () => {
@@ -69,27 +59,30 @@ describe("Stage 1 Desk", () => {
 describe("Stage 5 Consent Cards and retired chrome", () => {
   it("asks before leaving the sample vault and declines on Escape", async () => {
     const view = await openSample();
-    fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
     expect(view.getByRole("region", { name: `${moments.sample_frame_leave}?` })).toBeInTheDocument();
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.querySelector(".conversation-backdrop, .navigation-backdrop")).toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(view.getByRole("status")).toHaveTextContent("Declined. The vault is unchanged.");
-    expect(view.getByText("USD 17,486.45", { selector: ".hero-amount" })).toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument();
   });
 
-  it("opens Settings from Horizon with Back to Desk and no v0.1 navigation chrome", async () => {
+  it("opens Settings from Horizon without Back to Desk, vault form, or v0.1 navigation chrome", async () => {
     const view = await openSample();
     horizonSubmit("settings");
     await waitFor(() => expect(view.getByRole("heading", { name: "Trust & settings", level: 1 })).toBeInTheDocument());
-    expect(view.getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "← Back to Desk" })).not.toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "Open local vault" })).not.toBeInTheDocument();
+    expect(view.queryByText("Start with a private vault")).not.toBeInTheDocument();
     expect(view.queryByRole("navigation")).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Accounts" })).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Add statement" })).not.toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Ask Viva" })).not.toBeInTheDocument();
     expect(view.container.querySelector(".sidebar, .topbar, #primary-navigation")).toBeNull();
-    fireEvent.click(view.getByRole("button", { name: "← Back to Desk" }));
+    horizonSubmit("desk");
     expect(view.getByLabelText("Ask about this vault")).toBeInTheDocument();
+    await waitFor(() => expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument());
   });
 
   it("holds a model explanation until Approve, Keep local, or Decline", async () => {
@@ -106,9 +99,9 @@ describe("Stage 5 Consent Cards and retired chrome", () => {
 
   it("approves leaving the sample vault from the Consent Card", async () => {
     const view = await openSample();
-    fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
     await waitFor(() => expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument());
-    expect(view.queryByText("USD 17,486.45")).not.toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "Individual" })).not.toBeInTheDocument();
   });
 });

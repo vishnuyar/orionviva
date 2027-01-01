@@ -28,7 +28,7 @@ async function opened() {
   } };
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-  await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+  await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
   await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
   horizonSubmit("accounts");
   await waitFor(() => expect(view.getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
@@ -60,7 +60,7 @@ describe("off-page source through actual App evidence caller", () => {
     fireEvent.click(view.getAllByRole("button", { name: /^Find / })[0]);
     await waitFor(() => expect(view.getByRole("button", { name: "Finding source…" })).toBeInTheDocument());
     fireEvent.click(view.getByRole("button", { name: "Close evidence" }));
-    fireEvent.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
     await act(async () => { view.release(); });
     expect(view.queryByRole("heading", { name: "Statements & documents" })).not.toBeInTheDocument();
@@ -92,7 +92,7 @@ it("opens a held Review source component through independent detail and previews
   } };
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-  await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+  await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
   horizonSubmit("review");
   await waitFor(() => expect(view.getByText("Source sections needing review")).toBeInTheDocument());
   expect(requests.filter((request) => request.operation === "viva.documents.preview.read")).toHaveLength(0);

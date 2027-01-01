@@ -125,13 +125,15 @@ describe("Review and Ask Viva separation", () => {
   it("shows authored transfer comparison and routes exact available controls to Transactions", async () => {
     const user = userEvent.setup();
     const view = await openReviewSample();
-    const accountCard = view.getAllByText("Everyday Checking").find((node) => node.closest("button")?.classList.contains("account-card-button"))?.closest("button");
+    horizonSubmit("transactions");
+    await view.findByRole("heading", { name: "Transactions", level: 1 });
+    horizonSubmit("accounts");
+    await view.findByRole("heading", { name: "Your accounts" });
+    const accountCard = view.getAllByText("Everyday Checking").find((node) => node.closest("button")?.classList.contains("detail-row-button"))?.closest("button");
     expect(accountCard).toBeDefined();
     await user.click(accountCard!);
     await view.findByRole("heading", { name: "Everyday Checking" });
-    await user.click(view.getByRole("button", { name: "Accounts" }));
-    await view.findByRole("heading", { name: "Everyday Checking" });
-    await user.click(view.getByRole("button", { name: /Possible transfer to savings/i }));
+    await user.click(await view.findByRole("button", { name: /Possible transfer to savings/i }));
     const drawer = await view.findByRole("dialog", { name: /possible transfer to savings/i });
     const transfer = within(drawer).getByRole("region", { name: "Possible transfer" });
     expect(transfer).toHaveTextContent("Rainy Day Savings");

@@ -1849,6 +1849,404 @@
         "surface": "documents"
       }
     },
+    "financial_body": {
+      "ok": true,
+      "protocol": "2.1",
+      "request_id": "parity-financial_body",
+      "result": {
+        "data": {
+          "connections": [],
+          "contract": "FinancialBody.v1",
+          "declared_absent": [],
+          "nodes": [
+            {
+              "figure": null,
+              "health": {
+                "clarity": {
+                  "age_days": 0,
+                  "as_of": "",
+                  "state": "fresh"
+                },
+                "role": "legal_membrane",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "entity:individual",
+              "inferred_from": null,
+              "kind": "entity",
+              "membrane": "individual",
+              "name": "Individual",
+              "ownership": {
+                "form": "individual"
+              },
+              "parent_id": null,
+              "presence": "present_current",
+              "rollup": {
+                "complete": false,
+                "gross_assets": "18453.55",
+                "gross_assets_display": "USD 18,453.55",
+                "gross_liabilities": "475.00",
+                "gross_liabilities_display": "USD 475.00",
+                "liquidity": "5953.55",
+                "liquidity_display": "USD 5,953.55",
+                "missing": [
+                  "acct:rainy-day-savings"
+                ],
+                "net_equity": "17978.55",
+                "net_equity_display": "USD 17,978.55"
+              }
+            },
+            {
+              "figure": {
+                "amount": "642.10",
+                "as_of": "2026-06-30",
+                "currency": "EUR",
+                "display": "EUR 642.10",
+                "doc_id": "3ccd51ae5b3d150f42f32bdf363bc21bf5714425ea04189ea4d4f184bc8eb4b1",
+                "grade": "corroborated"
+              },
+              "health": {
+                "clarity": {
+                  "age_days": 92,
+                  "as_of": "2026-06-30",
+                  "read_on": "2026-09-30",
+                  "state": "stale"
+                },
+                "role": "liquidity",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:abroad-current",
+              "inferred_from": null,
+              "kind": "liquidity",
+              "membrane": null,
+              "name": "Abroad Current",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "present_stale",
+              "rollup": {
+                "complete": true,
+                "gross_assets": "642.10",
+                "gross_assets_display": "EUR 642.10",
+                "gross_liabilities": "0",
+                "gross_liabilities_display": "EUR 0.00",
+                "liquidity": "642.10",
+                "liquidity_display": "EUR 642.10",
+                "missing": [],
+                "net_equity": "642.10",
+                "net_equity_display": "EUR 642.10"
+              }
+            },
+            {
+              "figure": {
+                "amount": "1250.00",
+                "as_of": "2025-11-30",
+                "currency": "USD",
+                "display": "USD 1,250.00",
+                "doc_id": "d260bce3405f23ceac4a368fd4552fb5e59399bef3c2e9e22c1bd2e3438108c2",
+                "grade": "corroborated"
+              },
+              "health": {
+                "clarity": {
+                  "age_days": 304,
+                  "as_of": "2025-11-30",
+                  "read_on": "2026-09-30",
+                  "state": "stale"
+                },
+                "role": "liquidity",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:dormant-savings",
+              "inferred_from": null,
+              "kind": "liquidity",
+              "membrane": null,
+              "name": "Dormant Savings",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "present_stale",
+              "rollup": {
+                "complete": true,
+                "gross_assets": "1250.00",
+                "gross_assets_display": "USD 1,250.00",
+                "gross_liabilities": "0",
+                "gross_liabilities_display": "USD 0.00",
+                "liquidity": "1250.00",
+                "liquidity_display": "USD 1,250.00",
+                "missing": [],
+                "net_equity": "1250.00",
+                "net_equity_display": "USD 1,250.00"
+              }
+            },
+            {
+              "figure": {
+                "amount": "3081.45",
+                "as_of": "2026-06-30",
+                "currency": "USD",
+                "display": "USD 3,081.45",
+                "doc_id": "b2f284c31bda0c5d966ee946ae46a6c50621d52117f99885d09b1b0c0754b5e6",
+                "grade": "corroborated"
+              },
+              "health": {
+                "clarity": {
+                  "age_days": 92,
+                  "as_of": "2026-06-30",
+                  "read_on": "2026-09-30",
+                  "state": "stale"
+                },
+                "role": "liquidity",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:everyday-checking",
+              "inferred_from": null,
+              "kind": "liquidity",
+              "membrane": null,
+              "name": "Everyday Checking",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "present_stale",
+              "rollup": {
+                "complete": true,
+                "gross_assets": "3081.45",
+                "gross_assets_display": "USD 3,081.45",
+                "gross_liabilities": "0",
+                "gross_liabilities_display": "USD 0.00",
+                "liquidity": "3081.45",
+                "liquidity_display": "USD 3,081.45",
+                "missing": [],
+                "net_equity": "3081.45",
+                "net_equity_display": "USD 3,081.45"
+              }
+            },
+            {
+              "figure": {
+                "amount": "12500.00",
+                "as_of": "2026-05-31",
+                "currency": "USD",
+                "display": "USD 12,500.00",
+                "doc_id": "3782cf884917f3d2794075b6c084cf994e0cd59f7c4a94b46657599682a5d7bd",
+                "grade": "corroborated"
+              },
+              "health": {
+                "clarity": {
+                  "age_days": 122,
+                  "as_of": "2026-05-31",
+                  "read_on": "2026-09-30",
+                  "state": "stale"
+                },
+                "role": "growth",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:growth-portfolio",
+              "inferred_from": null,
+              "kind": "growth",
+              "membrane": null,
+              "name": "Growth Portfolio",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "present_stale",
+              "rollup": {
+                "complete": true,
+                "gross_assets": "12500.00",
+                "gross_assets_display": "USD 12,500.00",
+                "gross_liabilities": "0",
+                "gross_liabilities_display": "USD 0.00",
+                "liquidity": "0",
+                "liquidity_display": "USD 0.00",
+                "missing": [],
+                "net_equity": "12500.00",
+                "net_equity_display": "USD 12,500.00"
+              }
+            },
+            {
+              "figure": {
+                "amount": "-400.00",
+                "as_of": "2026-06-30",
+                "currency": "USD",
+                "display": "USD 400.00",
+                "doc_id": "a4f4a08820d946b4a77974e840ac16fc66a7462f6102eb539026a80eb6ccc7ef",
+                "grade": "corroborated"
+              },
+              "health": {
+                "clarity": {
+                  "age_days": 92,
+                  "as_of": "2026-06-30",
+                  "read_on": "2026-09-30",
+                  "state": "stale"
+                },
+                "role": "high_friction_drag",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:household-card",
+              "inferred_from": null,
+              "kind": "obligation",
+              "membrane": null,
+              "name": "Household Card",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "present_stale",
+              "rollup": {
+                "complete": true,
+                "gross_assets": "0",
+                "gross_assets_display": "USD 0.00",
+                "gross_liabilities": "400.00",
+                "gross_liabilities_display": "USD 400.00",
+                "liquidity": "0",
+                "liquidity_display": "USD 0.00",
+                "missing": [],
+                "net_equity": "-400.00",
+                "net_equity_display": "-USD 400.00"
+              }
+            },
+            {
+              "figure": {
+                "amount": "980.00",
+                "as_of": "2026-06-30",
+                "currency": "USD",
+                "display": "USD 980.00",
+                "doc_id": "895b60bc4471d0578f7263cf74ba57ed553c5bcfa3381716c3cf7dd683c69c73",
+                "grade": "corroborated"
+              },
+              "health": {
+                "clarity": {
+                  "age_days": 92,
+                  "as_of": "2026-06-30",
+                  "read_on": "2026-09-30",
+                  "state": "stale"
+                },
+                "role": "liquidity",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:joint-checking",
+              "inferred_from": null,
+              "kind": "liquidity",
+              "membrane": null,
+              "name": "Joint Checking",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "present_stale",
+              "rollup": {
+                "complete": true,
+                "gross_assets": "980.00",
+                "gross_assets_display": "USD 980.00",
+                "gross_liabilities": "0",
+                "gross_liabilities_display": "USD 0.00",
+                "liquidity": "980.00",
+                "liquidity_display": "USD 980.00",
+                "missing": [],
+                "net_equity": "980.00",
+                "net_equity_display": "USD 980.00"
+              }
+            },
+            {
+              "figure": null,
+              "health": {
+                "clarity": {
+                  "age_days": null,
+                  "as_of": "",
+                  "state": "inferred"
+                },
+                "role": "liquidity",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:rainy-day-savings",
+              "inferred_from": null,
+              "kind": "liquidity",
+              "membrane": null,
+              "name": "Rainy Day Savings",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "inferred_absent",
+              "rollup": {
+                "complete": false,
+                "gross_assets": null,
+                "gross_assets_display": "",
+                "gross_liabilities": null,
+                "gross_liabilities_display": "",
+                "liquidity": null,
+                "liquidity_display": "",
+                "missing": [
+                  "acct:rainy-day-savings"
+                ],
+                "net_equity": null,
+                "net_equity_display": ""
+              }
+            },
+            {
+              "figure": {
+                "amount": "75.00",
+                "as_of": "2026-06-30",
+                "currency": "USD",
+                "display": "USD 75.00",
+                "doc_id": "0ea3d7d4441eef067e35c39ec91898390d8e9b973585de8c741d737a96d00660",
+                "grade": "corroborated"
+              },
+              "health": {
+                "clarity": {
+                  "age_days": 92,
+                  "as_of": "2026-06-30",
+                  "read_on": "2026-09-30",
+                  "state": "stale"
+                },
+                "role": "high_friction_drag",
+                "vitality": {
+                  "metrics": [],
+                  "state": "calm"
+                }
+              },
+              "id": "acct:travel-card",
+              "inferred_from": null,
+              "kind": "obligation",
+              "membrane": null,
+              "name": "Travel Card",
+              "ownership": null,
+              "parent_id": "entity:individual",
+              "presence": "present_stale",
+              "rollup": {
+                "complete": true,
+                "gross_assets": "0",
+                "gross_assets_display": "USD 0.00",
+                "gross_liabilities": "75.00",
+                "gross_liabilities_display": "USD 75.00",
+                "liquidity": "0",
+                "liquidity_display": "USD 0.00",
+                "missing": [],
+                "net_equity": "-75.00",
+                "net_equity_display": "-USD 75.00"
+              }
+            }
+          ],
+          "read_on": "2026-09-30",
+          "roots": [
+            "entity:individual"
+          ],
+          "state": "ready"
+        },
+        "job_id": "parity-financial_body",
+        "surface": "financial_body"
+      }
+    },
     "overview": {
       "ok": true,
       "protocol": "2.1",
