@@ -152,6 +152,12 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
   // Focus ownership is recorded while Retry exists and ends when focus or context moves.
   const destinationRetryFocus = useRef<{ source: typeof session.source; requestId: number; destination: Destination; button: HTMLButtonElement; navigationDestination?: Destination } | null>(null);
   useLayoutEffect(() => {
+    if (!session.source || session.phase === "opening") return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) return;
+    pageTitleRef.current?.focus();
+  }, [session.source, session.requestId, session.phase]);
+  useLayoutEffect(() => {
     const held = destinationRetryFocus.current;
     if (!held) return;
     if (held.source !== session.source || held.requestId !== session.requestId || overlay) {
@@ -303,7 +309,7 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
     setOverlay(null);
     try {
       const opened = await control.openSampleVault(sampleVersion);
-      if (opened) requestAnimationFrame(() => pageTitleRef.current?.focus());
+      if (opened) pageTitleRef.current?.focus();
     } finally {
       anyVaultOpen.current = false;
     }
