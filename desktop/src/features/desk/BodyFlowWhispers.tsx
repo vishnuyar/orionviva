@@ -1,14 +1,16 @@
+import { paperSpoken } from "../../surface/body-paper";
 import type { BodyOrbPlace } from "../../surface/body-layout";
 import type { BodyConnectionView, MovementView } from "../../surface/types";
 
-const WHISPER_LIMIT = 4;
+const WHISPER_LIMIT = 16;
 
 function midpoint(from: BodyOrbPlace, to: BodyOrbPlace, stack: number): { x: number; y: number } {
   return { x: (from.x + to.x) / 2, y: Math.max(from.y + from.diameter / 2, to.y + to.diameter / 2) + 18 + stack * 12 };
 }
 
 function whisperLine(movement: MovementView): string {
-  return [movement.date, movement.display].filter(Boolean).join(" · ");
+  const detail = paperSpoken(movement.description);
+  return [movement.date, movement.display, detail].filter(Boolean).join(" · ");
 }
 
 export function BodyFlowWhispers({

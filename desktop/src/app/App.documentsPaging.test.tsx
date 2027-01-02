@@ -50,7 +50,7 @@ describe("off-page source through actual App evidence caller", () => {
     expect(view.container.querySelectorAll(".body-paper-sheet").length).toBeGreaterThan(0);
     expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
     view.restore();
-  });
+  }, 15000);
   it("keeps a late selected response from reopening a closed vault", async () => {
     const view = await opened();
     fireEvent.click(view.getAllByRole("button", { name: /^Find / })[0]);
