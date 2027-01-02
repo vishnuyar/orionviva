@@ -52,14 +52,14 @@ def test_absence_cites_stale_savings_and_inferred_cover_without_a_figure(tmp_pat
         assert "Fieldstone Savings" in text
         assert "2021-05-31" in text
         assert "USD 132,750.00" in text
-        assert "sav-2021-05" in text
+        assert "savings-2021-05.pdf" in text
         assert "Hearth Cover" in text
-        assert "chk-2021-06" in text
+        assert "checking-2021-06.pdf" in text
         assert "no figure is stated" in text
         assert "USD 0" not in text
         figures = asked["state"]["figures"]
         assert all(figure.get("value") not in ("0", "0.00") for figure in figures)
-        assert any(figure.get("record_ids") == ["sav-2021-05"] for figure in figures)
+        assert any(figure.get("what") == "Fieldstone Savings" for figure in figures)
         assert not any("Cover" in str(figure.get("what")) for figure in figures)
     finally:
         vault.close()
@@ -74,8 +74,10 @@ def test_home_equity_reports_gross_nested_mortgage_and_net_once(tmp_path):
         assert "USD 720,000.00" in text
         assert "USD 618,000.00" in text
         assert "USD 102,000.00" in text
-        assert "home-2021-06" in text
-        assert "mortgage-2021-06" in text
+        assert "appraisal-2021-06.pdf" in text
+        assert "mortgage-2021-06.pdf" in text
+        assert asked["state"]["outcome_tag"] == "financial_body_equity"
+        assert asked["state"]["figures"][0]["what"] == "Primary residence equity"
         assert "counted once" in text
         nested = _ask(vault, QUESTIONS["nested"])
         assert "USD 102,000.00" in nested["state"]["text"]
@@ -94,10 +96,10 @@ def test_membrane_answers_keep_joint_trust_and_individual_apart(tmp_path):
         assert "Morgan household" in joint
         assert "Riley Morgan" in joint
         assert "USD 12,400.00" in joint
-        assert "joint-2021-06" in joint
+        assert "joint-2021-06.pdf" in joint
         assert "Morgan family trust" in joint
         assert "USD 50,000.00" in joint
-        assert "trust-2021-06" in joint
+        assert "trust-2021-06.pdf" in joint
         assert "Harborline Checking" not in joint
         individual = _ask(vault, QUESTIONS["individual"])["state"]["text"]
         assert "Alex Morgan" in individual
@@ -116,7 +118,7 @@ def test_dependency_traces_paycheck_and_checking_without_inventing_cover(tmp_pat
         paycheck = _ask(vault, QUESTIONS["paycheck"])["state"]["text"]
         assert "Harborline Checking" in paycheck
         assert "USD 12,450.00" in paycheck
-        assert "stub-2021-06" in paycheck
+        assert "pay-stub-stub-2021-06.pdf" in paycheck
         assert "Lumenfield 401(k)" in paycheck
         assert "Northline HSA" in paycheck
         assert "Stonepath mortgage" in paycheck
@@ -125,7 +127,7 @@ def test_dependency_traces_paycheck_and_checking_without_inventing_cover(tmp_pat
         checking = _ask(vault, QUESTIONS["checking"])["state"]["text"]
         assert "Stonepath mortgage" in checking
         assert "USD 3,488.12" in checking
-        assert "chk-2021-06" in checking
+        assert "checking-2021-06.pdf" in checking
         assert "Primary residence" in checking
         assert "USD 0" not in checking
     finally:
@@ -138,17 +140,17 @@ def test_strain_explains_card_loan_hsa_and_thin_home_equity(tmp_path):
         text = _ask(vault, QUESTIONS["strain"])["state"]["text"]
         assert "Harborline Card" in text
         assert "18.99" in text
-        assert "card-2021-06" in text
+        assert "card-2021-06.pdf" in text
         assert "Ridgeline personal loan" in text
         assert "11.90" in text
-        assert "loan-2021-06" in text
+        assert "personal-loan-2021-06.pdf" in text
         assert "Northline HSA" in text
         assert "0.43" in text
-        assert "hsa-2021-06" in text
+        assert "hsa-2021-06.pdf" in text
         assert "Primary residence" in text
         assert "USD 102,000.00" in text
         assert "USD 720,000.00" in text
-        assert "home-2021-06" in text
+        assert "appraisal-2021-06.pdf" in text
     finally:
         vault.close()
 
