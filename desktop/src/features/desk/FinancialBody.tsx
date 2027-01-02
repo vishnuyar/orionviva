@@ -34,16 +34,23 @@ function nodeLabel(node: BodyNodeView): string {
   return spokenName(node.name);
 }
 
-function whisper(node: BodyNodeView): string[] {
-  const lines = [spokenName(node.name)];
-  if (node.figure?.display) lines.push(node.figure.display);
-  else if (node.presence === "inferred_absent") lines.push(node.inferredFrom ? `Inferred from ${node.inferredFrom}` : "Statement not in this vault");
-  if (node.figure?.asOf) lines.push(`As of ${node.figure.asOf}`);
-  if (node.ageCue) lines.push(node.ageCue);
-  if (node.rollup?.grossAssetsDisplay) lines.push(`Gross ${node.rollup.grossAssetsDisplay}`);
-  if (node.rollup?.grossLiabilitiesDisplay) lines.push(`Nested liability ${node.rollup.grossLiabilitiesDisplay}`);
-  if (node.rollup?.netEquityDisplay) lines.push(`Equity ${node.rollup.netEquityDisplay}`);
-  return lines;
+function whisperLead(node: BodyNodeView): string {
+  const bits = [spokenName(node.name)];
+  if (node.figure?.display) bits.push(node.figure.display);
+  else if (node.presence === "inferred_absent") bits.push(node.inferredFrom ? `Inferred from ${node.inferredFrom}` : "Statement not in this vault");
+  if (node.figure?.asOf) bits.push(node.figure.asOf);
+  else if (node.ageCue) bits.push(node.ageCue);
+  return bits.join(" · ");
+}
+
+function whisperSupport(node: BodyNodeView): string {
+  const nested = Boolean(node.rollup?.grossLiabilitiesDisplay || (node.kind === "real_asset" && node.rollup?.netEquityDisplay));
+  if (!nested) return "";
+  const bits: string[] = [];
+  if (node.rollup?.grossAssetsDisplay) bits.push(`${node.rollup.grossAssetsDisplay} gross`);
+  if (node.rollup?.grossLiabilitiesDisplay) bits.push(`${node.rollup.grossLiabilitiesDisplay} ${node.kind === "real_asset" ? "mortgage" : "nested"}`);
+  if (node.rollup?.netEquityDisplay) bits.push(`Equity ${node.rollup.netEquityDisplay}`);
+  return bits.join(" · ");
 }
 
 function internalCode(name: string): boolean {
@@ -208,7 +215,7 @@ export function FinancialBody({
         });
       })}</div> : null}
     </div> : null}
-    {focused && focused.kind !== "entity" ? <div className="financial-body-whisper"><p>{whisper(focused).join(" · ")}</p>{focused.figure?.docId ? <button type="button" className="text-button" onClick={() => onOpenSource?.(focused.id, { targetDocumentId: focused.figure!.docId, label: focused.figure!.filename || focused.figure!.docId, relation: "attests", page: "1" }, focused.figure!.display)}>Source {focused.figure.filename || focused.figure.docId}</button> : null}</div> : null}
+    {focused && focused.kind !== "entity" ? <div className="financial-body-whisper"><p>{whisperLead(focused)}</p>{whisperSupport(focused) ? <p>{whisperSupport(focused)}</p> : null}{focused.figure?.docId ? <button type="button" className="text-button" onClick={() => onOpenSource?.(focused.id, { targetDocumentId: focused.figure!.docId, label: focused.figure!.filename || focused.figure!.docId, relation: "attests", page: "1" }, focused.figure!.display)}>Source {focused.figure.filename || focused.figure.docId}</button> : null}</div> : null}
     {focused?.kind === "entity" && focused.rollup?.netEquityDisplay ? <div className="financial-body-whisper"><p>{focused.name} · Equity {focused.rollup.netEquityDisplay}</p></div> : null}
     {declared.length ? <ul className="financial-body-absent">{declared.map((node) => <li key={node.id}>{spokenName(node.name)}</li>)}</ul> : null}
   </section>;
