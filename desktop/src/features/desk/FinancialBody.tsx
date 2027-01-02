@@ -37,7 +37,7 @@ function whisper(node: BodyNodeView): string[] {
   if (node.figure?.display) lines.push(node.figure.display);
   else if (node.presence === "inferred_absent") lines.push(node.inferredFrom ? `Inferred from ${node.inferredFrom}` : "Statement not in this vault");
   if (node.figure?.asOf) lines.push(`As of ${node.figure.asOf}`);
-  if (node.figure?.docId) lines.push(`Source ${node.figure.docId}`);
+  if (node.figure?.filename || node.figure?.docId) lines.push(`Source ${node.figure.filename || node.figure.docId}`);
   if (node.ageCue) lines.push(node.ageCue);
   if (node.rollup?.grossAssetsDisplay) lines.push(`Gross ${node.rollup.grossAssetsDisplay}`);
   if (node.rollup?.grossLiabilitiesDisplay) lines.push(`Nested liability ${node.rollup.grossLiabilitiesDisplay}`);

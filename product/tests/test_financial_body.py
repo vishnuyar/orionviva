@@ -156,7 +156,7 @@ def test_body_sample_opens_with_the_declared_membranes(tmp_path, monkeypatch):
     vault, created = open_ready()
     try:
         assert created is False
-        assert VERSION == "body-h1-2021-v1"
+        assert VERSION == "body-h1-2021-v2"
         payload = OpenedVaultSurfaceProvider(vault).read_surface(
             "financial_body", {"read_on": READ_ON})
         names = {node["name"] for node in payload["nodes"]}
@@ -165,6 +165,11 @@ def test_body_sample_opens_with_the_declared_membranes(tmp_path, monkeypatch):
         assert payload["nodes"]
         home = _nodes(payload)[HOME]
         assert home["rollup"]["net_equity_display"] == "USD 102,000.00"
+        page = OpenedVaultSurfaceProvider(vault).read_surface(
+            "documents", {"contract_version": "documents-page-v1"})
+        assert page["state"] == "ready"
+        assert page["documents"]
+        assert all(len(row["id"]) == 64 for row in page["documents"])
     finally:
         vault.close()
 

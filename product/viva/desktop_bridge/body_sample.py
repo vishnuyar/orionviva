@@ -2,14 +2,14 @@
 from __future__ import annotations
 
 from ..demo import _prepare_demo_read_store, demo_home
-from ..sample.body_vault import (PASSPHRASE, READ_ON, declaration,
+from ..sample.body_vault import (PASSPHRASE, READ_ON, VERSION, declaration,
                                  fill_body_vault)
 from ..vault import Vault, holds_a_vault
 
 
 def open_ready(base=None):
     """Open the Financial Body sample and date the picture on 30 June 2021."""
-    root = demo_home(base) / "financial-body"
+    root = demo_home(base) / "financial-body" / VERSION
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory = root / "vault"
     if not holds_a_vault(directory):
