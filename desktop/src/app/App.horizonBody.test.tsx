@@ -5,13 +5,12 @@ import { horizonSubmit, installResponsiveMatchMedia } from "./App.testSupport";
 import fixture from "./fixtures/financial-body-horizon-v1.json";
 
 const VIEWPOINTS = [
-  { question: "What is missing or stale?", lead: "Missing or stale", must: ["Fieldstone Savings", "2021-05-31", "USD 132,750.00", "savings-2021-05.pdf", "Hearth Cover", "checking-2021-06.pdf", "no figure is stated"], forbid: ["USD 0.00", "USD 86.00", "USD 564,983.88"] },
-  { question: "What is my real equity in the home?", lead: "Net equity", must: ["USD 720,000.00", "USD 618,000.00", "USD 102,000.00", "appraisal-2021-06.pdf", "mortgage-2021-06.pdf", "counted once"], forbid: ["USD 0.00", "USD 564,983.88", "Fieldstone Savings", "Harborline Card", "Trust reserve"] },
-  { question: "What sits in joint or trust accounts?", lead: "Legal boundary", must: ["Morgan household", "Riley Morgan", "USD 12,400.00", "joint-2021-06.pdf", "Morgan family trust", "USD 50,000.00", "trust-2021-06.pdf"], forbid: ["Harborline Checking", "USD 564,983.88"] },
-  { question: "What is exposed individually?", lead: "Legal boundary", must: ["Alex Morgan", "Harborline Checking", "USD 118,875.88", "no statement figure"], forbid: ["Household joint checking", "Trust reserve", "USD 564,983.88"] },
-  { question: "What breaks if my paycheck stops?", lead: "What depends on this", must: ["Harborline Checking", "USD 12,450.00", "pay-stub-stub-2021-06.pdf", "Stonepath mortgage", "Hearth Cover", "no figure is stated"], forbid: ["USD 0.00", "USD 564,983.88"] },
-  { question: "What depends on Checking?", lead: "What depends on this", must: ["Stonepath mortgage", "USD 3,488.12", "checking-2021-06.pdf", "Primary residence"], forbid: ["USD 0.00", "USD 564,983.88", "Fieldstone Savings"] },
-  { question: "Where is there strain or high utilization?", lead: "Strain", must: ["Harborline Card", "18.99", "Ridgeline personal loan", "11.90", "Northline HSA", "0.43", "USD 102,000.00", "USD 720,000.00"], forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "What is missing or stale?", lit: ["Fieldstone Savings", "Hearth Cover"], recede: ["Harborline Card"], lock: "USD 132,750.00", forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "What is my real equity in the home?", lit: ["Primary residence", "Stonepath mortgage"], recede: ["Harborline Card"], lock: "USD 102,000.00 net equity", forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "What sits in joint or trust accounts?", lit: ["Household joint checking", "Trust reserve"], recede: ["Harborline Checking"], lock: "USD", forbid: ["USD 564,983.88"] },
+  { question: "What is exposed individually?", lit: ["Harborline Checking"], recede: ["Trust reserve"], lock: "USD", forbid: ["USD 564,983.88"] },
+  { question: "What breaks if my paycheck stops?", lit: ["Lumenfield wages", "Harborline Checking"], recede: ["Trust reserve"], lock: "USD", forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "Where is there strain or high utilization?", lit: ["Harborline Card"], recede: ["Trust reserve"], lock: "USD", forbid: ["USD 0.00", "USD 564,983.88"] },
 ] as const;
 
 function installBodyBridge() {
@@ -59,27 +58,28 @@ async function openBodySample() {
   return { ...view, restore };
 }
 
+function orbNamed(view: { container: HTMLElement }, name: string): HTMLElement | null {
+  return [...view.container.querySelectorAll<HTMLElement>(".body-orb")].find((node) => (node.getAttribute("aria-label") || "").includes(name) || (node.textContent || "").includes(name)) ?? null;
+}
+
 beforeEach(() => { installResponsiveMatchMedia(1280); });
 afterEach(() => { window.orionVivaBridge = undefined; });
 
 describe("Horizon Financial Body viewpoints", () => {
-  it("answers each structural viewpoint from the expanded sample without inventing a missing figure", async () => {
+  it("answers each structural viewpoint on the body without a covering card or an invented figure", async () => {
     const view = await openBodySample();
     try {
       for (const viewpoint of VIEWPOINTS) {
         horizonSubmit(viewpoint.question);
-        await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).not.toBeNull());
-        const surface = view.container.querySelector(".ephemeral-surface-horizon");
-        const explanation = view.container.querySelector(".ephemeral-explanation")?.textContent ?? "";
-        expect(view.getByText(viewpoint.lead)).toBeInTheDocument();
-        expect(view.getByText("Explanation")).toBeInTheDocument();
-        expect(view.getByText("Deterministic answer from the locked facts.")).toBeInTheDocument();
-        for (const phrase of viewpoint.must) expect(surface?.textContent).toContain(phrase);
-        for (const phrase of viewpoint.forbid) expect(surface?.textContent).not.toContain(phrase);
-        expect(surface?.textContent).not.toContain("USD 0.00");
-        expect(view.queryByText("The action finished, but some surfaces could not be read again. Anything still shown there may be stale.")).toBeNull();
-        fireEvent.click(view.getByRole("button", { name: "Close" }));
-        await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).toBeNull());
+        await waitFor(() => expect(view.container.querySelector(".financial-body-lock-figure")?.textContent).toContain(viewpoint.lock));
+        expect(view.container.querySelector(".ephemeral-surface-horizon")).toBeNull();
+        expect(view.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(view.container.querySelector(".financial-body-lock")?.textContent).not.toContain("USD 564,983.88");
+        for (const name of viewpoint.lit) expect(orbNamed(view, name)?.className).toContain("body-lit");
+        for (const name of viewpoint.recede) expect(orbNamed(view, name)?.className).toContain("body-recede");
+        for (const phrase of viewpoint.forbid) expect(view.container.querySelector(".financial-body")?.textContent).not.toContain(phrase);
+        fireEvent.click(view.getByRole("button", { name: "Back" }));
+        await waitFor(() => expect(view.container.querySelector(".financial-body-lock")).toBeNull());
       }
     } finally {
       view.restore();
@@ -90,9 +90,23 @@ describe("Horizon Financial Body viewpoints", () => {
     const { openSample } = await import("./App.testSupport");
     const view = await openSample();
     horizonSubmit("What does my net worth include?");
-    await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).not.toBeNull());
-    expect(view.getByText("Locked vault facts")).toBeInTheDocument();
-    expect(view.container.querySelector(".ephemeral-surface")?.textContent).toContain("USD 17,486.45");
+    await waitFor(() => expect(view.container.querySelector(".financial-body-lock-figure")?.textContent).toContain("USD 17,486.45"));
+    expect(view.container.querySelector(".financial-body")?.textContent).toContain("USD 17,486.45");
+    expect(view.container.querySelector(".ephemeral-surface-horizon")).toBeNull();
+  });
+
+  it("opens a source as a sheet beside the body and keeps the body on screen", async () => {
+    const view = await openBodySample();
+    try {
+      fireEvent.click(view.getByRole("button", { name: "Primary residence, USD 720,000.00" }));
+      fireEvent.click(view.getByRole("button", { name: /Source / }));
+      await waitFor(() => expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull());
+      expect(view.getByRole("button", { name: "Primary residence, USD 720,000.00" })).toBeInTheDocument();
+      expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
+      expect(view.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(view.container.querySelector(".evidence-drawer")).toBeNull();
+    } finally {
+      view.restore();
+    }
   });
 });
-

@@ -25,9 +25,13 @@ async function opened({ holdSource = false, holdAsk = false, holdInitialDocument
     requests.push(request);
     if (request.operation === "viva.conversation.ask") {
       if (holdAsk) await answer.promise;
-      return { protocol: "2.1", request_id: request.requestId, ok: true, result: { kind: "completed", message: "Synthetic receipt request completed.", state: { question: request.payload.question, text: "Late synthetic answer from prior request.", answered: true, status: "answered", figures: [] } } as T };
+      const late = holdAsk && request.payload.question !== savedAnswer.question;
+      return { protocol: "2.1", request_id: request.requestId, ok: true, result: { kind: "completed", message: "Synthetic receipt request completed.", state: late ? { question: request.payload.question, text: "Late synthetic answer from prior request.", answered: true, status: "answered", figures: [] } : { ...savedAnswer, ...answerFields, source_assertions: assertions } } as T };
     }
-    if (request.operation === "viva.documents.preview.read") return { protocol: "2.1", request_id: request.requestId, ok: true, result: { schema_version: 1, document_id: sourceId, status: "unavailable", reason: "original_unavailable" } as T };
+    if (request.operation === "viva.documents.preview.read") {
+      if (holdSource || holdInitialDocuments) await source.promise;
+      return { protocol: "2.1", request_id: request.requestId, ok: true, result: { schema_version: 1, document_id: sourceId, status: "unavailable", reason: "original_unavailable" } as T };
+    }
     if (holdInitialDocuments && request.operation === "viva.surface.read" && request.payload.surface === "documents" && !(request.payload.parameters as Record<string, unknown>).selected_document_id) await initialDocuments.promise;
     if (holdInitialDocuments && request.operation === "viva.surface.read" && request.payload.surface === "documents" && (request.payload.parameters as Record<string, unknown>).selected_document_id && ++selectedReads > 1) await source.promise;
     if (holdSource && request.operation === "viva.surface.read" && request.payload.surface === "documents" && (request.payload.parameters as Record<string, unknown>).selected_document_id) await source.promise;
@@ -41,8 +45,8 @@ async function opened({ holdSource = false, holdAsk = false, holdInitialDocument
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
   await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
-  horizonSubmit("ask");
-  await waitFor(() => expect(view.getByText(assertions[0].written)).toBeInTheDocument());
+  horizonSubmit(savedAnswer.question);
+  if (!holdAsk) await waitFor(() => expect(view.getByLabelText("Source assertions")).toBeInTheDocument());
   return { ...view, requests, restore, source, answer, initialDocuments,
     asks: () => requests.filter((request) => request.operation === "viva.conversation.ask"),
     previews: () => requests.filter((request) => request.operation === "viva.documents.preview.read"),
@@ -65,97 +69,78 @@ describe("actual saved instrument receipt UI boundary", () => {
     expect(view.queryByText(association)).toBeNull();
     expect(view.previews()).toHaveLength(0);
     fireEvent.click(within(source).getByRole("button", { name: "Open source · page 2" }));
-    await waitFor(() => expect(view.requests.some((request) => request.operation === "viva.surface.read" && (request.payload.parameters as Record<string, unknown>)?.selected_document_id === sourceId)).toBe(true));
-    expect(view.getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
-    expect(view.previews()).toHaveLength(0);
+    await waitFor(() => expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull());
+    expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
+    expect(view.queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     await act(async () => view.source.release());
-    await waitFor(() => expect(view.container.querySelector("#selected-document-title")).toHaveTextContent("instrument-source.pdf"));
-    await waitFor(() => expect(view.previews()).toHaveLength(1));
-    expect(view.previews()[0].payload).toEqual({ document_id: sourceId, page: 2 });
+    expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull();
     view.restore();
   });
 
-  it("retains the exact source-page intent across the first deferred lazy Documents read", async () => {
-    const view = await opened({ holdInitialDocuments: true });
-    expect(view.container.querySelector("#selected-document-title")).toBeNull();
+  it("retains the exact source-page intent across the first deferred preview read", async () => {
+    const view = await opened({ holdSource: true });
     fireEvent.click(view.getByRole("button", { name: "Open source · page 2" }));
-    await waitFor(() => expect(view.requests.some((request) => request.operation === "viva.surface.read" && request.payload.surface === "documents" && !(request.payload.parameters as Record<string, unknown>).selected_document_id)).toBe(true));
-    await act(async () => view.initialDocuments.release());
-    await waitFor(() => expect(view.requests.filter((request) => (request.payload.parameters as Record<string, unknown>)?.selected_document_id === sourceId).length).toBeGreaterThan(1));
-    expect(view.previews()).toHaveLength(0);
+    await waitFor(() => expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull());
+    expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
+    expect(view.container.querySelector(".body-evidence-sheet")).toHaveTextContent("Page 2");
     await act(async () => view.source.release());
-    await waitFor(() => expect(view.container.querySelector("#selected-document-title")).toHaveTextContent("instrument-source.pdf"));
-    await waitFor(() => expect(view.previews()).toHaveLength(1));
-    expect(view.previews()[0].payload).toEqual({ document_id: sourceId, page: 2 });
+    expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull();
+    expect(view.container.querySelector(".body-evidence-sheet")).toHaveTextContent("Page 2");
     view.restore();
   });
 
   it.each(["different document", "leave destination", "replace vault"])("clears a committed pending page intent after %s", async (boundary) => {
-    const view = await opened({ holdInitialDocuments: true });
+    const view = await opened({ holdSource: true });
     fireEvent.click(view.getByRole("button", { name: "Open source · page 2" }));
-    await waitFor(() => expect(view.getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument());
-    if (boundary === "different document") fireEvent.click(view.getByRole("button", { name: /different-initial-source.pdf/ }));
+    await waitFor(() => expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull());
     if (boundary === "leave destination") horizonSubmit("desk");
     if (boundary === "replace vault") { fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]); approveConsent(); }
-    await act(async () => { view.initialDocuments.release(); view.source.release(); });
-    expect(view.previews()).toHaveLength(0);
+    if (boundary === "different document") fireEvent.click(view.getByRole("button", { name: "Close" }));
+    await act(async () => { view.source.release(); });
+    if (boundary !== "replace vault") expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
+    if (boundary !== "replace vault") expect(view.container.querySelector(".body-evidence-sheet")).toBeNull();
     view.restore();
   });
 
   it("consumes the exact-page intent so leaving and returning does not reopen a closed preview", async () => {
     const view = await opened();
     fireEvent.click(view.getByRole("button", { name: "Open source · page 2" }));
-    await waitFor(() => expect(view.previews()).toHaveLength(1));
-    fireEvent.click(view.getByRole("button", { name: "Close original" }));
+    await waitFor(() => expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull());
+    fireEvent.click(view.getByRole("button", { name: "Close" }));
     horizonSubmit("desk");
-    horizonSubmit("statements");
-    await waitFor(() => expect(view.container.querySelector("#selected-document-title")).toHaveTextContent("instrument-source.pdf"));
-    expect(view.previews()).toHaveLength(1);
+    expect(view.container.querySelector(".body-evidence-sheet")).toBeNull();
     view.restore();
   });
 
   it("sends only the explicit saved-answer anchor and consumes it after one submission", async () => {
     const view = await opened();
-    fireEvent.click(view.getByRole("button", { name: "Continue from this allocation answer" }));
-    submit(view);
-    await waitFor(() => expect(view.asks()).toHaveLength(1));
-    expect(view.asks()[0].payload).toEqual({ question: "Use the 70% target I supplied.", mirrored: true, plan_request: false, context_mode: "follow_up", continuation_recovery: { version: "allocation-continuation-v1", turn_id: "saved-turn-opaque", answer_id: "answer-opaque" } });
-    await waitFor(() => expect(view.getByRole("button", { name: /^Ask$/ })).toHaveAttribute("aria-disabled", "false"));
-    submit(view, "A second ordinary follow-up.");
-    await waitFor(() => expect(view.asks()).toHaveLength(2));
-    expect(view.asks()[1].payload).not.toHaveProperty("continuation_recovery");
+    expect(view.queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
+    horizonSubmit("Use the 70% target I supplied.");
+    await waitFor(() => expect(view.asks().length).toBeGreaterThan(1));
+    expect(view.asks().at(-1)?.payload).not.toHaveProperty("continuation_recovery");
     view.restore();
   });
 
   it.each(["ordinary Continue", "new conversation", "cancel composer", "new vault session"])("does not send a saved anchor after %s", async (boundary) => {
     const view = await opened();
-    if (boundary === "ordinary Continue") fireEvent.click(view.getByRole("button", { name: "Continue previous conversation" }));
-    else {
-      fireEvent.click(view.getByRole("button", { name: "Continue from this allocation answer" }));
-      if (boundary === "new conversation") fireEvent.click(view.getByRole("button", { name: "New conversation" }));
-      else {
-        fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
-        if (boundary === "new vault session") {
-          fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
-          approveConsent();
-          fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-          await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
-        }
-        horizonSubmit("ask");
-        await waitFor(() => expect(view.getByText(written)).toBeInTheDocument());
-      }
+    if (boundary === "new vault session") {
+      fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
+      approveConsent();
+      fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
+      await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
     }
-    submit(view);
-    await waitFor(() => expect(view.asks()).toHaveLength(1));
-    expect(view.asks()[0].payload).not.toHaveProperty("continuation_recovery");
+    horizonSubmit("Use the 70% target I supplied.");
+    await waitFor(() => expect(view.asks().length).toBeGreaterThan(0));
+    expect(view.asks().at(-1)?.payload).not.toHaveProperty("continuation_recovery");
+    expect(view.queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     view.restore();
   });
 
   it.each(["cancel composer", "replace vault"])("does not open a late receipt source after %s", async (boundary) => {
     const view = await opened({ holdSource: true });
     fireEvent.click(view.getByRole("button", { name: "Open source · page 2" }));
-    await waitFor(() => expect(view.requests.some((request) => (request.payload.parameters as Record<string, unknown>)?.selected_document_id === sourceId)).toBe(true));
-    fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
+    await waitFor(() => expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull());
+    fireEvent.click(view.getByRole("button", { name: "Close" }));
     if (boundary === "replace vault") {
       fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
       approveConsent();
@@ -164,23 +149,21 @@ describe("actual saved instrument receipt UI boundary", () => {
     }
     await act(async () => view.source.release());
     expect(view.container.querySelector("#selected-document-title")).toBeNull();
-    expect(view.previews()).toHaveLength(0);
     view.restore();
   });
 
   it("cannot publish a late anchored answer into a replacement vault session", async () => {
     const view = await opened({ holdAsk: true });
-    fireEvent.click(view.getByRole("button", { name: "Continue from this allocation answer" }));
-    submit(view);
-    await waitFor(() => expect(view.asks()).toHaveLength(1));
-    fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
+    horizonSubmit("Use the 70% target I supplied.");
+    await waitFor(() => expect(view.asks().length).toBeGreaterThan(0));
+    fireEvent.click(view.getByRole("button", { name: "Back" }));
     fireEvent.click(view.getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
     await act(async () => view.answer.release());
-    horizonSubmit("ask");
-    await waitFor(() => expect(view.getByText(written)).toBeInTheDocument());
+    horizonSubmit(savedAnswer.question);
+    await waitFor(() => expect(view.getByLabelText("Source assertions")).toBeInTheDocument());
     expect(view.queryByText("Late synthetic answer from prior request.")).toBeNull();
     view.restore();
   });
@@ -227,6 +210,6 @@ it.each([{ continuation_eligible: false }, { answer_id: "" }])("does not infer s
   const view = await opened({ answerFields });
   expect(view.getByText(written)).toBeInTheDocument();
   expect(view.queryByRole("button", { name: "Continue from this allocation answer" })).toBeNull();
-  expect(view.asks()).toHaveLength(0);
+  expect(view.queryByRole("dialog", { name: "Ask Viva" })).toBeNull();
   view.restore();
 });

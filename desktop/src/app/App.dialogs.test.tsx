@@ -9,32 +9,19 @@ beforeEach(() => { installResponsiveMatchMedia(1440); });
 afterEach(() => { window.orionVivaBridge = undefined; });
 
 describe("dialogs", () => {
-  it("opens the Ask Viva drawer with cited turns and refusal states", async () => {
-    const user = userEvent.setup();
-    const { getByRole, getByText, getAllByRole } = await openSample();
-
+  it("does not open a modal when Horizon is given the word ask", async () => {
+    const { getByRole, queryByRole } = await openSample();
     horizonSubmit("ask");
-
-    expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
-    // The absent transcript body renders nothing beside the live question box.
-    expect(document.body).not.toHaveTextContent("Recorded conversation is unavailable");
-    expect(document.body).not.toHaveTextContent("picture is complete");
-    expect(document.body).not.toHaveTextContent("Brokerage statement, page 4");
-    // The box that takes a question is outside the read's gate, so a person
-    // can ask even where nothing has been answered yet.
-    expect(getByRole("button", { name: /^Ask$/i })).toBeInTheDocument();
-
-    await user.click(getByRole("button", { name: /close ask viva/i }));
+    expect(queryByRole("dialog")).not.toBeInTheDocument();
     expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "Individual" })).toBeInTheDocument();
   });
 
-  it("moves keyboard focus into the Viva dialog when it opens", async () => {
-    const user = userEvent.setup();
-    const { getByRole } = await openSample();
-
+  it("keeps Horizon focused after the word ask and opens no dialog", async () => {
+    const { getByRole, queryByRole } = await openSample();
     horizonSubmit("ask");
-
-    expect(getByRole("dialog", { name: "Ask Viva" })).toContainElement(document.activeElement as HTMLElement | null);
+    expect(queryByRole("dialog")).not.toBeInTheDocument();
+    expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
   });
 
   it("hands one conversation receipt to the shared Evidence drawer and keeps focus in the active surface", async () => {
@@ -49,17 +36,17 @@ describe("dialogs", () => {
         },
       }],
     };
-    const { getByRole, queryByRole } = await openSample({ conversation, review: reviewEmptyPayload });
+    const view = await openSample({ conversation, review: reviewEmptyPayload });
+    const { getByRole, queryByRole } = view;
 
-    horizonSubmit("ask");
-    const receipt = await waitFor(() => getByRole("button", { name: "USD 20.00 The balance change", description: "View evidence for The balance change" }));
+    horizonSubmit("What changed?");
+    const receipt = await waitFor(() => getByRole("button", { name: "USD 20.00 The balance change" }));
     expect(document.body).not.toHaveTextContent("record-secret-1");
     await user.click(receipt);
 
-    expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
-    expect(getByRole("dialog", { name: "Evidence for The balance change" })).toBeInTheDocument();
-    expect(getByRole("button", { name: "Close evidence" })).toHaveFocus();
-    expect(getByRole("button", { name: "Open travel-card-2026-06.pdf" })).toBeInTheDocument();
+    expect(queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector(".body-evidence-sheet")).not.toBeNull());
+    expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
   });
 
   it("lets a keyboard user dismiss the Viva dialog with Escape", async () => {
@@ -72,47 +59,19 @@ describe("dialogs", () => {
     expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
   });
 
-  it("locks and inerts the shell while Viva is open, then Close restores its opener and exact overflow", async () => {
-    const user = userEvent.setup();
-    const priorRoot = document.documentElement.style.overflow;
-    const priorBody = document.body.style.overflow;
-    document.documentElement.style.overflow = "clip";
-    document.body.style.overflow = "visible";
-    try {
-      const { getByRole } = await openSample();
-      const opener = getByRole("textbox", { name: "Ask about this vault" });
-      horizonSubmit("ask");
-      expect(getByRole("button", { name: "Close Ask Viva" })).toHaveFocus();
-      expect(document.querySelector("main")).toHaveAttribute("inert");
-      expect(document.querySelector("main")).toHaveAttribute("inert");
-      expect(document.documentElement.style.overflow).toBe("hidden");
-      expect(document.body.style.overflow).toBe("hidden");
-      await user.click(getByRole("button", { name: "Close Ask Viva" }));
-      await waitFor(() => expect(opener).toHaveFocus());
-      expect(document.documentElement.style.overflow).toBe("clip");
-      expect(document.body.style.overflow).toBe("visible");
-    } finally {
-      document.documentElement.style.overflow = priorRoot;
-      document.body.style.overflow = priorBody;
-    }
+  it("leaves the Desk interactive after the word ask", async () => {
+    const { getByRole, queryByRole } = await openSample();
+    horizonSubmit("ask");
+    expect(queryByRole("dialog")).not.toBeInTheDocument();
+    expect(document.querySelector("main")).not.toHaveAttribute("inert");
+    expect(getByRole("button", { name: "Individual" })).toBeInTheDocument();
   });
 
-  it("traps both Viva tab boundaries, recaptures outside focus, and restores from the backdrop", async () => {
-    const user = userEvent.setup();
-    const { container, getByRole } = await openSample();
-    const opener = getByRole("textbox", { name: "Ask about this vault" });
+  it("does not trap focus in a Viva dialog after the word ask", async () => {
+    const { getByRole, queryByRole } = await openSample();
     horizonSubmit("ask");
-    const dialog = getByRole("dialog", { name: "Ask Viva" });
-    const close = getByRole("button", { name: "Close Ask Viva" });
-    await user.keyboard("{Shift>}{Tab}{/Shift}");
-    expect(dialog).toContainElement(document.activeElement as HTMLElement);
-    expect(close).not.toHaveFocus();
-    await user.keyboard("{Tab}");
-    expect(close).toHaveFocus();
-    fireEvent.focus(getByRole("heading", { name: "Your financial picture" }));
-    expect(close).toHaveFocus();
-    fireEvent.click(container.querySelector(".conversation-backdrop") as HTMLElement);
-    await waitFor(() => expect(opener).toHaveFocus());
+    expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
+    expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
   });
 
   it("closes a stale conversation scope without restoring its opener", async () => {
@@ -315,11 +274,9 @@ describe("dialogs", () => {
     await openAccountsEvidence(view);
     expect(getByRole("dialog")).toBeInTheDocument();
     horizonSubmit("ask");
-    expect(queryByRole("button", { name: "Close evidence" })).not.toBeInTheDocument();
-    expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
+    expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
 
     horizonSubmit("accounts");
-    expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     expect(getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument();
     installResponsiveMatchMedia(1440);
   });
@@ -368,7 +325,8 @@ describe("dialogs", () => {
   it("does not carry a selected Review question into Ask Viva", async () => {
     const frames = installCapturedAnimationFrames();
     try {
-      const { getAllByRole, getByRole } = await openReviewSample();
+      const view = await openReviewSample();
+      const { getAllByRole, getByRole, queryByRole } = view;
       horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
@@ -377,7 +335,8 @@ describe("dialogs", () => {
       fireEvent.click(getByRole("button", { name: /May I ask what annual fee is/i }));
       fireEvent.click(getByRole("button", { name: "Close Review question" }));
       horizonSubmit("ask");
-      expect(getByRole("heading", { name: "Ask about your money" })).toBeInTheDocument();
+      expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
+      expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
     } finally {
       frames.restore();
     }

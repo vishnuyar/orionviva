@@ -36,23 +36,36 @@ describe("Stage 1 Desk", () => {
 
   it("keeps sourced figures on the Body and never draws a missing balance as zero", async () => {
     const view = await openSample();
+    expect(view.getByRole("button", { name: /unseen account/ })).toBeInTheDocument();
+    expect(view.queryByRole("button", { name: /Rainy Day Savings/ })).not.toBeInTheDocument();
+    fireEvent.click(view.getByRole("button", { name: /unseen account/ }));
     expect(view.getByRole("button", { name: /Rainy Day Savings/ })).toHaveTextContent("No statement");
+    fireEvent.click(view.getByRole("button", { name: /unseen account/ }));
     fireEvent.click(view.getByRole("button", { name: /Everyday Checking, USD 3,081.45/ }));
     expect(view.container.querySelector(".financial-body-whisper")?.textContent).toContain("USD 3,081.45");
     expect(view.container.querySelector(".financial-body-whisper")?.textContent).toMatch(/Source /);
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("answers a Horizon question with locked vault facts above the explanation", async () => {
+  it("answers a Horizon question as a viewpoint on the body, with the locked figure then the explanation", async () => {
     const view = await openSample();
     horizonSubmit("What does my net worth include?");
-    await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).not.toBeNull());
-    expect(view.getByText("Locked vault facts")).toBeInTheDocument();
-    expect(view.container.querySelector(".ephemeral-surface .ephemeral-figure")?.textContent?.trim()).toBeTruthy();
-    expect(view.container.querySelector(".ephemeral-surface")?.textContent).toContain("USD 17,486.45");
-    expect(view.getByText("Explanation")).toBeInTheDocument();
+    await waitFor(() => expect(view.container.querySelector(".financial-body-lock-figure")?.textContent).toContain("net worth"));
+    expect(view.container.querySelector(".financial-body-lock")?.textContent).toContain("USD 17,486.45");
+    expect(view.container.querySelector(".ephemeral-surface-horizon")).toBeNull();
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
     expect(view.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Back" })).toBeInTheDocument();
+    fireEvent.click(view.getByRole("button", { name: "Back" }));
+    expect(view.container.querySelector(".financial-body-lock")).toBeNull();
+  });
+
+  it("does not open a modal when Horizon is given the word ask", async () => {
+    const view = await openSample();
+    horizonSubmit("ask");
+    expect(view.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(view.getByLabelText("Ask about this vault")).toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument();
   });
 });
 
@@ -94,7 +107,7 @@ describe("Stage 5 Consent Cards and retired chrome", () => {
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.click(view.getByRole("button", { name: "Keep local" }));
     expect(view.getByRole("status")).toHaveTextContent("Kept on this computer. Nothing was sent.");
-    await waitFor(() => expect(view.container.querySelector(".ephemeral-surface-horizon")).not.toBeNull());
+    await waitFor(() => expect(view.container.querySelector(".financial-body-lock")).not.toBeNull());
   });
 
   it("approves leaving the sample vault from the Consent Card", async () => {

@@ -231,26 +231,15 @@ it("retains conversation boundaries when Ask closes during an answer and when a 
     return original<T>(frame);
   };
   try {
-    horizonSubmit("ask");
-    await user.type(view.getByLabelText("Your question"), "What changed?");
-    await user.click(view.getByRole("button", { name: /^Ask$/ }));
+    horizonSubmit("What changed?");
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(requests[0].context_mode).toBe("new_question");
-    await user.click(view.getByRole("button", { name: "Close Ask Viva" }));
+    expect(view.queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     await act(async () => { release(); await firstAnswer; });
-    horizonSubmit("ask");
-    await view.findByText("Continuing this conversation");
-    await user.type(view.getByLabelText("Your question"), "And then?");
-    await user.click(view.getByRole("button", { name: /^Ask$/ }));
+    horizonSubmit("And then?");
     await waitFor(() => expect(requests).toHaveLength(2));
-    expect(requests[1].context_mode).toBe("follow_up");
-    await waitFor(() => expect(view.getByRole("button", { name: "New conversation" })).toHaveAttribute("aria-disabled", "false"));
-    await user.click(view.getByRole("button", { name: "New conversation" }));
-    await user.click(view.getByRole("button", { name: "Close Ask Viva" }));
-    horizonSubmit("ask");
-    expect(view.getByText("Earlier messages stay saved. Your next question will not use them.")).toBeInTheDocument();
-    await user.type(view.getByLabelText("Your question"), "What is included?");
-    await user.click(view.getByRole("button", { name: /^Ask$/ }));
+    expect(requests[1].question).toBe("And then?");
+    horizonSubmit("What is included?");
     await waitFor(() => expect(requests).toHaveLength(3));
     expect(requests[2].context_mode).toBe("new_question");
   } finally { release(); }

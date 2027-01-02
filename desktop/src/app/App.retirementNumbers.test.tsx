@@ -13,14 +13,14 @@ async function opened(wire: Wire) {
  window.orionVivaBridge={...base,request:async <T,>(request:{requestId:string;operation:string;payload:Record<string,unknown>})=>{requests.push(request);return base.request<T>(request);}};
  const view = render(<App />);fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
  await waitFor(() => expect(view.getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
- horizonSubmit("ask");
+ horizonSubmit(wire.question);
  await waitFor(() => expect(view.getByText(wire.text, { normalizer: (text) => text })).toBeInTheDocument());
  return { ...view, restore, requests };
 }
 it("opens the genuine annual employee total as an explicit selected set",async()=>{
  const view=await opened(annual);const figure=annual.figures[0];
  fireEvent.click(view.getByRole("button",{name:`${figure.written} ${figure.what}`}));
- const drawer=await view.findByRole("dialog",{name:`Evidence for ${figure.what}`});
+ const drawer=await view.findByLabelText("Attesting statement");
  expect(within(drawer).getByRole("heading",{name:"Numerical receipt"})).toBeInTheDocument();
  expect(drawer.querySelector('[data-field="account_set_id"]')).toHaveTextContent(figure.subject.account_set_id);
  expect(drawer.querySelectorAll('[data-field="member_id"]')).toHaveLength(2);
@@ -30,7 +30,7 @@ it("opens the genuine annual employee total as an explicit selected set",async()
 it.each(rollovers.figures.filter((figure)=>figure.quantity==="investment_contribution"))("opens the actual rollover $value with its own endpoints",async(figure)=>{
  const view=await opened(rollovers);
  fireEvent.click(view.getByRole("button",{name:`${figure.written} ${figure.what}`}));
- const drawer=await view.findByRole("dialog",{name:`Evidence for ${figure.what}`});
+ const drawer=await view.findByLabelText("Attesting statement");
  expect(within(drawer).getByRole("heading",{name:"Numerical receipt"})).toBeInTheDocument();
  expect(drawer.querySelector('[data-field="relationship_id"]')).toHaveTextContent(figure.subject.relationship_id);
  expect(drawer.querySelector('[data-field="source_account_id"]')).toHaveTextContent(figure.subject.source_account_id);
@@ -43,7 +43,7 @@ it("keeps genuine source assertions in their own association groups",async()=>{
 });
 it.each(rollovers.figures.filter((figure)=>figure.value==="0"))("shows actual scoped $what as exact zero with its source grade",async(figure)=>{
  const view=await opened(rollovers);fireEvent.click(view.getByRole("button",{name:`${figure.written} ${figure.what}`}));
- const drawer=await view.findByRole("dialog",{name:`Evidence for ${figure.what}`});
+ const drawer=await view.findByLabelText("Attesting statement");
  expect(drawer.querySelector('[data-field="value"]')).toHaveTextContent("0");
  expect(drawer.querySelector('[data-field="grade"]')).toHaveTextContent("unverified");
  expect(drawer.querySelector('[data-field="relationship_id"]')).toHaveTextContent(figure.subject.relationship_id);
@@ -61,5 +61,7 @@ it("restores genuine record group identity after permutation and serialized save
  const expected=wire.source_assertions[0];const group=groups.find((item)=>item.getAttribute("data-source-association")===expected.record_association)!;
  const claimLabels:Record<string,string>={rollover_date:"Rollover date",rollover_reference:"Rollover reference",rollover_source_account:"Source account",rollover_destination_account:"Destination account"};
  fireEvent.click(within(group).getByRole("button",{name:`${expected.association_label} · ${claimLabels[expected.claim]} · page ${expected.anchors[0].page} · ${expected.anchors[0].document_id}`}));
- await waitFor(()=>expect(view.requests.some((request)=>(request.payload.parameters as Record<string,unknown>)?.selected_document_id===expected.anchors[0].document_id)).toBe(true));view.restore();
+ await waitFor(()=>expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull());
+ expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
+ expect(view.requests.some((request)=>request.operation==="viva.documents.preview.read" && request.payload.document_id===expected.anchors[0].document_id && request.payload.page===expected.anchors[0].page)).toBe(true);view.restore();
 });

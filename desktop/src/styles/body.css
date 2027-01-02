@@ -183,3 +183,78 @@
   color: var(--muted);
   font-size: var(--text-fine);
 }
+.financial-body-back { color: var(--muted); font-size: var(--text-fine); }
+.financial-body-viewpoint .body-recede { opacity: 0.28; filter: saturate(0.35); }
+.financial-body-viewpoint .body-lit,
+.financial-body-viewpoint .body-membrane-lit { opacity: 1; filter: none; }
+.financial-body-viewpoint .body-membrane-lit { border-color: var(--body-membrane-individual-line); }
+.body-unseen-ring {
+  border-style: dashed;
+  border-color: var(--muted);
+  background: var(--canvas);
+  opacity: 0.88;
+}
+.body-unseen-ring .body-orb-name {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--space-xs));
+  transform: translateX(-50%);
+  max-width: 7.5rem;
+  color: var(--muted);
+  font-weight: var(--weight-regular);
+}
+.body-thread-recede { opacity: 0.18; }
+.financial-body-lock {
+  display: grid;
+  gap: var(--space-xs);
+  justify-items: center;
+  text-align: center;
+  max-width: 36rem;
+}
+.financial-body-lock-figure {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-lead);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.financial-body-lock-support,
+.financial-body-explain {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-fine);
+}
+.body-evidence-sheet {
+  position: absolute;
+  z-index: 4;
+  width: 15.5rem;
+  max-height: 22rem;
+  overflow: auto;
+  padding: var(--space-md);
+  border: var(--stroke-width) solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--canvas-raised);
+  display: grid;
+  gap: var(--space-xs);
+}
+.body-evidence-sheet-top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  align-items: baseline;
+}
+.body-evidence-sheet-name,
+.body-evidence-sheet-figure,
+.body-evidence-sheet-page,
+.body-evidence-sheet-text {
+  margin: 0;
+  font-size: var(--text-fine);
+  color: var(--ink);
+}
+.body-evidence-sheet-page,
+.body-evidence-sheet-text { color: var(--muted); }
+.body-evidence-sheet-page-image {
+  width: 100%;
+  height: auto;
+  border: var(--stroke-width) solid var(--line);
+}
+.body-evidence-sheet-pager { display: flex; gap: var(--space-sm); }

@@ -40,10 +40,10 @@ describe("live Plans handoffs", () => {
     };
     const view = await openSample({ conversation: drafted, review: reviewEmptyPayload });
     try {
-      horizonSubmit("ask");
-      await user.click(await view.findByRole("button", { name: "Review in Plans" }));
-      expect(view.getByText("Draft review")).toBeInTheDocument();
-      expect(view.getAllByLabelText("Plan name")[0]).toHaveValue("Trip");
+      horizonSubmit("Can I save for a trip?");
+      await waitFor(() => expect(view.queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument());
+      horizonSubmit("plans");
+      expect(view.queryByText("Draft review")).not.toBeInTheDocument();
 
       await user.click(view.getAllByRole("button", { name: "Leave" })[0]);
       approveConsent();

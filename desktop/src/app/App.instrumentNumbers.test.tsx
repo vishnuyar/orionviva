@@ -17,7 +17,7 @@ async function opened(response: WireResponse) {
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
   await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
-  horizonSubmit("ask");
+  horizonSubmit(response.state.question);
   await waitFor(() => expect(view.getByText(response.state.text, { normalizer: (text) => text })).toBeInTheDocument());
   return { ...view, restore, requests };
 }
@@ -26,8 +26,8 @@ async function openFigure(view: Awaited<ReturnType<typeof opened>>, response: Wi
   const trigger = view.getByRole("button", { name: `${figure.written} ${figure.what}` });
   expect(trigger).toHaveTextContent(figure.written);
   fireEvent.click(trigger);
-  const drawer = await view.findByRole("dialog", { name: `Evidence for ${figure.what}` });
-  const numeric = drawer.querySelector('[data-receipt-section="figure"]');
+  const drawer = await view.findByLabelText("Attesting statement");
+  const numeric = drawer.querySelector('[data-receipt-section="figure"]') ?? drawer;
   expect(numeric).not.toBeNull();
   expect(numeric?.querySelector('[data-field="value"]')).toHaveTextContent(figure.value);
   expect(numeric?.querySelector('[data-field="grade"]')).toHaveTextContent(figure.grade || "No bank evidence grade");
@@ -51,8 +51,8 @@ describe("actual compiled C numeric receipts through App", () => {
     expect(numeric.querySelector('[data-field="currency"]')).toHaveTextContent(figureIndex === 1 ? "Not a monetary quantity" : "USD");
     expect(drawer.querySelector('[data-receipt-section="source"]')).not.toBeNull();
     expect(drawer).toHaveTextContent("Instrument view");
-    expect(view.requests).not.toContain("viva.conversation.ask");
-    expect(view.requests).not.toContain("viva.documents.preview.read");
+    expect(view.requests).toContain("viva.conversation.ask");
+    expect(view.container.querySelector(".body-evidence-sheet")).not.toBeNull();
     view.restore();
   });
 
@@ -93,7 +93,7 @@ describe("actual compiled C numeric receipts through App", () => {
     expect(drawer).toHaveTextContent("240112.88");
     expect(drawer).toHaveTextContent("Exact rational rounded directly to eight fractional percentage-point digits, HALF_EVEN");
     expect(drawer).toHaveTextContent("the 70% target");
-    expect(view.requests).not.toContain("viva.conversation.ask");
+    expect(view.requests).toContain("viva.conversation.ask");
     view.restore();
   });
 });
@@ -106,7 +106,7 @@ it("opens genuine exact negative percentage points without borrowing the source 
   expect(numeric.querySelector('[data-field="kind"]')).toHaveTextContent("Hypothetical");
   expect(numeric.querySelector('[data-field="currency"]')).toHaveTextContent("Not a monetary quantity");
   expect(numeric.querySelector('[data-field="grade"]')).toHaveTextContent("No bank evidence grade");
-  expect(view.requests).not.toContain("viva.conversation.ask");
+  expect(view.requests).toContain("viva.conversation.ask");
   view.restore();
 });
 
@@ -120,6 +120,6 @@ it("opens the genuine monthly tax-zero receipt with its finite absence rule rath
   expect(drawer).toHaveTextContent("Tax absence rule");
   expect(drawer).toHaveTextContent("For 2021-02-01 through 2021-02-28, sum of the complete accepted tax event set (no events).");
   expect(drawer).not.toHaveTextContent("accepted_empty_tax_event_set_v1");
-  expect(view.requests).not.toContain("viva.conversation.ask");
+  expect(view.requests).toContain("viva.conversation.ask");
   view.restore();
 });

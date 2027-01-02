@@ -16,8 +16,8 @@ describe("Review and Ask Viva separation", () => {
     expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
 
     horizonSubmit("ask");
-    expect(view.getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
-    expect(view.getByRole("heading", { name: "Ask about your money" })).toBeInTheDocument();
+    expect(view.queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
+    expect(view.getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
     expect(view.queryByRole("heading", { name: "Questions for you" })).not.toBeInTheDocument();
   });
 

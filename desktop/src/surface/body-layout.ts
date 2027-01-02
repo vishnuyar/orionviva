@@ -126,8 +126,10 @@ function shiftPacked(placed: readonly Packed[], dx: number, dy: number): Packed[
   return placed.map((orb) => ({ ...orb, x: orb.x + dx, y: orb.y + dy }));
 }
 
-function layoutMembraneContents(nodes: readonly BodyNodeView[], membrane: BodyNodeView, originX: number, originY: number, maxMagnitude: number): { membrane: BodyMembranePlace; orbs: BodyOrbPlace[] } {
-  const kids = childrenOf(nodes, membrane.id).filter((node) => node.presence !== "declared_absent");
+function layoutMembraneContents(nodes: readonly BodyNodeView[], membrane: BodyNodeView, originX: number, originY: number, maxMagnitude: number, unseenExpanded: boolean): { membrane: BodyMembranePlace; orbs: BodyOrbPlace[] } {
+  const held = childrenOf(nodes, membrane.id).filter((node) => node.presence !== "declared_absent");
+  const ghosts = held.filter((node) => node.presence === "inferred_absent" && !node.id.startsWith("slot:") && !node.id.startsWith("silhouette:"));
+  const kids = unseenExpanded || !ghosts.length ? held : held.filter((node) => node.presence !== "inferred_absent" || node.id.startsWith("slot:") || node.id.startsWith("silhouette:"));
   const nestedIds = new Set(kids.flatMap((kid) => childrenOf(nodes, kid.id).map((child) => child.id)));
   const top = kids.filter((kid) => !nestedIds.has(kid.id));
   const diameters = top.map((kid) => {
@@ -154,6 +156,33 @@ function layoutMembraneContents(nodes: readonly BodyNodeView[], membrane: BodyNo
   return {
     membrane: { id: membrane.id, x: originX, y: originY, width, height, label: membrane.membrane || membrane.name },
     orbs,
+  };
+}
+
+function bodyHasGhosts(nodes: readonly BodyNodeView[]): boolean {
+  return nodes.some((node) => node.kind !== "entity" && node.presence === "inferred_absent" && !node.id.startsWith("slot:") && !node.id.startsWith("silhouette:"));
+}
+
+function attachUnseenCluster(membranes: BodyMembranePlace[], orbs: BodyOrbPlace[], nodes: readonly BodyNodeView[]): { membranes: BodyMembranePlace[]; orbs: BodyOrbPlace[] } {
+  if (!bodyHasGhosts(nodes)) return { membranes, orbs };
+  const diameter = 56;
+  let right = 0;
+  let bottom = 0;
+  for (const item of membranes) {
+    if (item.x + item.width > right) right = item.x + item.width;
+    if (item.y + item.height > bottom) bottom = item.y + item.height;
+  }
+  for (const orb of orbs) {
+    if (orb.x + orb.diameter / 2 > right) right = orb.x + orb.diameter / 2;
+    if (orb.y + orb.diameter / 2 + LABEL_BAND > bottom) bottom = orb.y + orb.diameter / 2 + LABEL_BAND;
+  }
+  let top = Number.POSITIVE_INFINITY;
+  for (const item of membranes) if (item.y < top) top = item.y;
+  for (const orb of orbs) if (orb.y - orb.diameter / 2 < top) top = orb.y - orb.diameter / 2;
+  if (!Number.isFinite(top)) top = 0;
+  return {
+    membranes,
+    orbs: [...orbs, { id: "unseen:cluster", x: right + diameter / 2 + 28, y: (top + bottom) / 2, diameter, nested: false }],
   };
 }
 
@@ -192,10 +221,10 @@ function scaleAndCenter(layout: BodyLayout, width: number, height: number): Body
   };
 }
 
-function rootLayout(data: FinancialBodyData, width: number, height: number): BodyLayout {
+function rootLayout(data: FinancialBodyData, width: number, height: number, unseenExpanded: boolean): BodyLayout {
   const membranes = data.roots.map((id) => nodeById(data.nodes, id)).filter((node): node is BodyNodeView => Boolean(node));
   const maxMagnitude = largestMagnitude(data.nodes);
-  const laid = membranes.map((membrane) => layoutMembraneContents(data.nodes, membrane, 0, 0, maxMagnitude));
+  const laid = membranes.map((membrane) => layoutMembraneContents(data.nodes, membrane, 0, 0, maxMagnitude, unseenExpanded));
   const individual = laid.find((item) => item.membrane.label === "individual") ?? laid[0];
   const rest = laid.filter((item) => item !== individual);
   const membranesOut: BodyMembranePlace[] = [];
@@ -214,16 +243,18 @@ function rootLayout(data: FinancialBodyData, width: number, height: number): Bod
     orbs.push(...item.orbs.map((orb) => ({ ...orb, x: orb.x + cursorX, y: orb.y + cursorY })));
     cursorY += item.membrane.height + 20;
   }
-  return scaleAndCenter({ width: 1, height: 1, membranes: membranesOut, orbs, focusId: "" }, width, height);
+  const clustered = attachUnseenCluster(membranesOut, orbs, data.nodes);
+  return scaleAndCenter({ width: 1, height: 1, membranes: clustered.membranes, orbs: clustered.orbs, focusId: "" }, width, height);
 }
 
-function focusLayout(data: FinancialBodyData, focusId: string, width: number, height: number): BodyLayout {
+function focusLayout(data: FinancialBodyData, focusId: string, width: number, height: number, unseenExpanded: boolean): BodyLayout {
   const focus = nodeById(data.nodes, focusId);
-  if (!focus) return rootLayout(data, width, height);
+  if (!focus) return rootLayout(data, width, height, unseenExpanded);
   const maxMagnitude = largestMagnitude(data.nodes);
   if (focus.kind === "entity") {
-    const laid = layoutMembraneContents(data.nodes, focus, 0, 0, maxMagnitude);
-    return scaleAndCenter({ width: laid.membrane.width, height: laid.membrane.height, membranes: [laid.membrane], orbs: laid.orbs, focusId }, width, height);
+    const laid = layoutMembraneContents(data.nodes, focus, 0, 0, maxMagnitude, unseenExpanded);
+    const clustered = attachUnseenCluster([laid.membrane], laid.orbs, data.nodes.filter((node) => node.parentId === focus.id || node.id === focus.id));
+    return scaleAndCenter({ width: laid.membrane.width, height: laid.membrane.height, membranes: clustered.membranes, orbs: clustered.orbs, focusId }, width, height);
   }
   const diameter = Math.min(width, height) * 0.5;
   const orbs: BodyOrbPlace[] = [{ id: focus.id, x: width / 2, y: height / 2, diameter, nested: false }];
@@ -249,9 +280,9 @@ export function layoutSilhouettes(width = BODY_FIELD_WIDTH, height = BODY_FIELD_
   };
 }
 
-export function layoutFinancialBody(data: FinancialBodyData, focusId: string, width = BODY_FIELD_WIDTH, height = BODY_FIELD_HEIGHT): BodyLayout {
-  if (focusId) return focusLayout(data, focusId, width, height);
-  return rootLayout(data, width, height);
+export function layoutFinancialBody(data: FinancialBodyData, focusId: string, width = BODY_FIELD_WIDTH, height = BODY_FIELD_HEIGHT, unseenExpanded = false): BodyLayout {
+  if (focusId) return focusLayout(data, focusId, width, height, unseenExpanded);
+  return rootLayout(data, width, height, unseenExpanded);
 }
 
 export function bodyParentId(data: FinancialBodyData, id: string): string {
