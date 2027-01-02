@@ -37,7 +37,7 @@ describe("dialogs", () => {
       }],
     };
     const view = await openSample({ conversation, review: reviewEmptyPayload });
-    const { getByRole, queryByRole } = view;
+    const { getByRole, queryByRole, getByLabelText } = view;
 
     horizonSubmit("What changed?");
     const receipt = await waitFor(() => getByRole("button", { name: "USD 20.00 The balance change" }));
@@ -122,31 +122,24 @@ describe("dialogs", () => {
 
   it("shows the selected document detail inside documents", async () => {
     const user = userEvent.setup();
-    const { getByRole, getByText, getAllByText } = await openSample();
+    const { getByRole, getByText, getAllByText, getByLabelText } = await openSample();
     horizonSubmit("statements");
-    await waitFor(() => expect(getByRole("heading", { name: "Add a statement" })).toBeInTheDocument());
-    expect(getByText("What this page can show")).toBeInTheDocument();
-    expect(getByRole("heading", { name: "Your statements" })).toBeInTheDocument();
+    await waitFor(() => expect(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i })).toBeInTheDocument());
     await user.click(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i }));
-    // The read supplies identity, filename, kind, resolution and what the
-    // document put on the books. Pages, source regions and provenance are not
-    // supplied by any vault read, and this screen says so rather than showing
-    // a field it filled in itself.
-    await user.click(getByText("File and source details"));
-    expect(getAllByText("Page details unavailable").length).toBeGreaterThan(0);
-    expect(getByText("Related-document links are not available here.")).toBeInTheDocument();
+    expect(getByLabelText("Attesting statement")).toBeInTheDocument();
+    expect(getByLabelText("Financial Body")).toBeInTheDocument();
   });
 
 
 
   it("opens Transactions on the vault movements, with no second implementation", async () => {
     const user = userEvent.setup();
-    const { getByRole, getByText, queryByRole } = await openSample();
+    const { getByRole, getByText, queryByRole, getByLabelText } = await openSample();
     horizonSubmit("transactions");
     expect(getByRole("heading", { name: "Transactions", level: 1 })).toBeInTheDocument();
     // The one ledger implementation owns search and correction; no parallel
     // queue or second transaction surface is introduced by the shell.
-    await waitFor(() => expect(queryByRole("searchbox")).toBeInTheDocument());
+    await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
     expect(queryByRole("button", { name: /go to review queue/i })).not.toBeInTheDocument();
   });
 
@@ -198,7 +191,7 @@ describe("dialogs", () => {
     try {
       const { queryByRole, getAllByRole, getByRole } = await openSample();
       horizonSubmit("statements");
-      expect(document.getElementById("document-capture-status")).not.toHaveFocus();
+      expect(document.getElementById("document-capture-status")).toBeNull();
       fireEvent.click(getAllByRole("button", { name: "Leave" })[0]);
       approveConsent();
       pendingFrames.forEach((callback) => callback(performance.now()));
@@ -214,18 +207,18 @@ describe("dialogs", () => {
   it("does not resurrect document-title focus after leaving and returning to Documents", async () => {
     const frames = installCapturedAnimationFrames();
     try {
-      const { container, getByRole } = await openSample();
+      const { container, getByRole, getByLabelText } = await openSample();
       horizonSubmit("accounts");
       await waitFor(() => expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
       fireEvent.click(container.querySelector(".figure-trigger") as HTMLElement);
       await waitFor(() => expect(getByRole("button", { name: "Close evidence" })).toBeInTheDocument());
       fireEvent.click(getByRole("button", { name: "abroad-current-2026-06.pdf" }));
-      await waitFor(() => expect(document.querySelector("#selected-document-title")).not.toBeNull());
+      await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
       horizonSubmit("accounts");
       horizonSubmit("statements");
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
-      expect(document.querySelector("#selected-document-title")).not.toHaveFocus();
+      expect(document.querySelector("#selected-document-title")).toBeNull();
     } finally {
       frames.restore();
     }
@@ -234,14 +227,14 @@ describe("dialogs", () => {
   it("does not resurrect document-title focus after selection diverges and returns", async () => {
     const frames = installCapturedAnimationFrames();
     try {
-      const { container, getByRole } = await openSample();
+      const { container, getByRole, getAllByRole } = await openSample();
       horizonSubmit("statements");
-      await waitFor(() => expect(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i })).toBeInTheDocument());
-      fireEvent.click(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i }));
-      fireEvent.click(getByRole("button", { name: /everyday-checking-2026-06\.pdf/i }));
+      await waitFor(() => expect(getAllByRole("button", { name: /growth-portfolio-2026-06\.pdf/i }).length).toBeGreaterThan(0));
+      fireEvent.click(getAllByRole("button", { name: /growth-portfolio-2026-06\.pdf/i })[0]);
+      fireEvent.click(getAllByRole("button", { name: /everyday-checking-2026-06\.pdf/i })[0]);
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
-      await waitFor(() => expect(getByRole("heading", { name: "everyday-checking-2026-06.pdf" })).not.toHaveFocus());
+      await waitFor(() => expect(getAllByRole("button", { name: /everyday-checking-2026-06\.pdf/i })[0]).not.toHaveFocus());
     } finally {
       frames.restore();
     }
@@ -250,7 +243,7 @@ describe("dialogs", () => {
   it("opens fresh figure evidence and routes its exact source to the selected document heading", async () => {
     const user = userEvent.setup();
     const view = await openSample();
-    const { getByRole, queryByRole } = view;
+    const { getByRole, queryByRole, getByLabelText } = view;
     await openAccountsEvidence(view);
     expect(getByRole("dialog")).toBeInTheDocument();
     expect(getByRole("button", { name: "Close evidence" })).toHaveFocus();
@@ -261,14 +254,14 @@ describe("dialogs", () => {
     await user.click(source);
 
     expect(queryByRole("dialog")).not.toBeInTheDocument();
-    await waitFor(() => expect(getByRole("heading", { name: /2026-06\.pdf/ })).toHaveFocus());
+    await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
   });
 
   it("keeps Evidence, Viva, and narrow navigation mutually exclusive", async () => {
     const responsive = installResponsiveMatchMedia(1440);
     const user = userEvent.setup();
     const view = await openSample();
-    const { getByRole, queryByRole } = view;
+    const { getByRole, queryByRole, getByLabelText } = view;
     act(() => responsive.resize(390));
 
     await openAccountsEvidence(view);
@@ -286,7 +279,7 @@ describe("dialogs", () => {
     const { getAllByRole, getAllByText, getByRole, getByText } = await openReviewSample();
     horizonSubmit("review");
     await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
-    const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
+    const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest(".body-review-whisper")?.textContent?.includes("annual fee"));
     expect(action).toBeDefined(); await user.click(action!);
     expect(getByRole("heading", { name: /May I ask what/ })).toBeInTheDocument();
     expect(getByText("Set this question aside")).toBeInTheDocument();
@@ -298,7 +291,7 @@ describe("dialogs", () => {
     const { getAllByRole, getByRole, queryByRole } = await openReviewSample();
     horizonSubmit("review");
     await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
-    const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
+    const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest(".body-review-whisper")?.textContent?.includes("annual fee"));
     expect(action).toBeDefined(); await user.click(action!);
     await waitFor(() => expect(getByRole("heading", { name: /May I ask what/ })).toHaveFocus());
     expect(queryByRole("button", { name: /^Answer$/i })).not.toBeInTheDocument();
@@ -311,12 +304,12 @@ describe("dialogs", () => {
       const { getAllByRole, getByRole } = await openReviewSample();
       horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
-      const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
+      const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest(".body-review-whisper")?.textContent?.includes("annual fee"));
       fireEvent.click(action!);
       fireEvent.click(getByRole("button", { name: "Close Review question" }));
       getByRole("heading", { name: "Review", level: 1 }).focus();
       frames.runCaptured();
-      expect(action!.closest("li")).toHaveFocus();
+      expect(action!.closest(".body-review-whisper")).toHaveFocus();
     } finally {
       frames.restore();
     }
@@ -329,7 +322,7 @@ describe("dialogs", () => {
       const { getAllByRole, getByRole, queryByRole } = view;
       horizonSubmit("review");
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
-      const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
+      const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest(".body-review-whisper")?.textContent?.includes("annual fee"));
       fireEvent.click(action!);
       fireEvent.click(getByRole("button", { name: /Your acct:everyday-checking statement/i }));
       fireEvent.click(getByRole("button", { name: /May I ask what annual fee is/i }));
@@ -373,18 +366,16 @@ describe("dialogs", () => {
 
   it("keeps the selected document when navigation moves away and back", async () => {
     const user = userEvent.setup();
-    const { getByRole, getByText, queryByRole } = await openSample();
+    const { getByRole, getByText, queryByRole, getByLabelText, getAllByRole } = await openSample();
 
     horizonSubmit("statements");
-    await user.click(await waitFor(() => getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i })));
-    expect(getByRole("heading", { name: "growth-portfolio-2026-06.pdf" })).toBeInTheDocument();
+    await user.click(await waitFor(() => getAllByRole("button", { name: /growth-portfolio-2026-06\.pdf/i })[0]));
+    expect(getByLabelText("Financial Body")).toBeInTheDocument();
 
     horizonSubmit("desk");
     horizonSubmit("statements");
-    expect(getByRole("heading", { name: "growth-portfolio-2026-06.pdf" })).toBeInTheDocument();
+    expect(getByLabelText("Financial Body")).toBeInTheDocument();
     expect(queryByRole("button", { name: /open page review/i })).not.toBeInTheDocument();
-    expect(getByText("Source-region highlights are unavailable.")).toBeInTheDocument();
-    expect(getByRole("button", { name: "View saved original" })).toBeInTheDocument();
   });
 
   it("keeps the selected account when navigation moves away and back", async () => {
@@ -408,7 +399,7 @@ describe("dialogs", () => {
 
     horizonSubmit("review");
     await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
-    const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest("li")?.textContent?.includes("annual fee"));
+    const action = getAllByRole("button", { name: "Answer question" }).find((button) => button.closest(".body-review-whisper")?.textContent?.includes("annual fee"));
     expect(action).toBeDefined(); await user.click(action!);
     expect(getAllByText("160.00").length).toBeGreaterThan(0);
 

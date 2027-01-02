@@ -77,7 +77,7 @@ describe("Stage 5 Consent Cards and retired chrome", () => {
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.querySelector(".conversation-backdrop, .navigation-backdrop")).toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(view.getByRole("status")).toHaveTextContent("Declined. The vault is unchanged.");
+    expect(view.getByText("Declined. The vault is unchanged.")).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument();
   });
 
@@ -106,7 +106,7 @@ describe("Stage 5 Consent Cards and retired chrome", () => {
     expect(view.getByText("Stays on this computer")).toBeInTheDocument();
     expect(view.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.click(view.getByRole("button", { name: "Keep local" }));
-    expect(view.getByRole("status")).toHaveTextContent("Kept on this computer. Nothing was sent.");
+    expect(view.getByText("Kept on this computer. Nothing was sent.")).toBeInTheDocument();
     await waitFor(() => expect(view.container.querySelector(".financial-body-lock")).not.toBeNull());
   });
 

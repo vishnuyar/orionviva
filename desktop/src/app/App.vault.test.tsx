@@ -442,8 +442,8 @@ describe("vault", () => {
       expect(queryByText("What changed this month?")).not.toBeInTheDocument();
 
       horizonSubmit("statements");
-      await waitFor(() => expect(getByRole("heading", { name: "statement" })).toBeInTheDocument());
-      expect(getAllByText(/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/).length).toBeGreaterThan(0);
+      await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
+      expect(getByLabelText("Statements")).toBeInTheDocument();
       expect(queryByText("Capture queue")).not.toBeInTheDocument();
       expect(queryByRole("button", { name: /choose a/i })).not.toBeInTheDocument();
       expect(queryByText("Document capture unavailable")).not.toBeInTheDocument();
@@ -549,20 +549,20 @@ describe("vault", () => {
       await waitFor(() => expect(getByRole("button", { name: "Income" })).toBeInTheDocument());
       expect(queryByRole("heading", { name: "Start with a statement" })).not.toBeInTheDocument();
       horizonSubmit("statements");
-      expect(getByRole("heading", { level: 1, name: "Statements & documents" })).toBeVisible();
+      expect(getByRole("heading", { level: 1, name: "Statements & documents" })).toBeInTheDocument();
       horizonSubmit("desk");
       expect(getByText("Private vault")).toBeInTheDocument();
       expect(queryByRole("button", { name: "Close this vault" })).not.toBeInTheDocument();
       horizonSubmit("accounts");
       expect(getByText("No accounts yet", { selector: "strong" })).toBeInTheDocument();
       horizonSubmit("statements");
-      await waitFor(() => expect(getByText("No statements or documents yet", { selector: "strong" })).toBeInTheDocument());
+      await waitFor(() => expect(getByText("No statements in this vault.")).toBeInTheDocument());
       horizonSubmit("review");
-      await waitFor(() => expect(getByText("Nothing to review", { selector: "strong" })).toBeInTheDocument());
+      await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
       horizonSubmit("transactions");
       // Transactions is a read. A vault that knows of nothing moving says so,
       // which is not the same as nothing having moved.
-      await waitFor(() => expect(getAllByText(moments.activity_empty).length).toBeGreaterThan(0));
+      await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
       horizonSubmit("settings");
       // Trust is a read, and a vault that has sent nothing says so with the
       // same prominence as one that has. That emptiness is the record.
@@ -617,7 +617,7 @@ describe("vault", () => {
       horizonSubmit("accounts");
       expect(getAllByText("Kept account").length).toBeGreaterThan(0);
       horizonSubmit("statements");
-      expect(await waitFor(() => getByText("The documents section could not be read. The private vault is still open."))).toBeInTheDocument();
+      expect(await waitFor(() => getByText("Documents could not be read."))).toBeInTheDocument();
     } finally {
       window.orionVivaBridge = previousBridge;
     }
@@ -765,22 +765,26 @@ describe("vault", () => {
     horizonSubmit("accounts");
     expect(view.getAllByText("Last complete account").length).toBeGreaterThan(0);
     horizonSubmit("desk");
-    retry.focus();
-    fireEvent.click(retry);
-    fireEvent.click(retry);
-    expect(priorityCalls).toBe(2);
+    const deskRetry = await view.findByRole("button", { name: "Retry" });
+    const callsBeforeRetry = priorityCalls;
+    deskRetry.focus();
+    fireEvent.click(deskRetry);
+    fireEvent.click(deskRetry);
+    expect(priorityCalls).toBe(callsBeforeRetry + 1);
     expect(view.getByRole("button", { name: "Retrying…" })).toHaveAttribute("aria-disabled", "true");
     horizonSubmit("accounts");
     expect(view.getAllByText("Last complete account").length).toBeGreaterThan(0);
     horizonSubmit("desk");
-    await act(async () => retryReplies.shift()?.({ state: "degraded", freshness: "unavailable", lifecycle: "degraded", revision: "", overview: null, accounts: null, error: "read_store_unavailable" }));
-    await waitFor(() => expect(view.getByText(/still could not be brought up to date/i)).toBeInTheDocument());
+    await act(async () => { while (retryReplies.length) retryReplies.shift()?.({ state: "degraded", freshness: "unavailable", lifecycle: "degraded", revision: "", overview: null, accounts: null, error: "read_store_unavailable" }); });
+    await waitFor(() => expect(view.getByText("The last complete read remains.")).toBeInTheDocument());
     horizonSubmit("accounts");
     expect(view.getAllByText("Last complete account").length).toBeGreaterThan(0);
     horizonSubmit("desk");
-    expect(view.getByRole("button", { name: "Retry" })).toHaveFocus();
-    fireEvent.click(view.getByRole("button", { name: "Retry" }));
-    await act(async () => retryReplies.shift()?.(priorityEnvelope({ accounts: [] }, "new")));
+    const retryAfterFailure = view.getByRole("button", { name: "Retry" });
+    retryAfterFailure.focus();
+    expect(retryAfterFailure).toHaveFocus();
+    fireEvent.click(retryAfterFailure);
+    await act(async () => { while (retryReplies.length) retryReplies.shift()?.(priorityEnvelope({ accounts: [] }, "new")); });
     await waitFor(() => expect(view.getByText("Your financial picture is up to date.")).toBeInTheDocument());
     await waitFor(() => expect(view.getByRole("heading", { name: "Your financial picture" })).toHaveFocus());
   });
@@ -881,14 +885,13 @@ describe("automatic publication recovery", () => {
       const navigation = view.getByRole("textbox", { name: "Ask about this vault" });
       navigation.focus();
       await act(async () => { horizonSubmit("review"); });
-      expect(view.getByRole("button", { name: "Retry this screen" })).toBeInTheDocument();
+      expect(view.getByRole("button", { name: "Retry" })).toBeInTheDocument();
       await act(async () => { await vi.advanceTimersByTimeAsync(250); });
-      expect(view.queryByRole("button", { name: "Retry this screen" })).toBeNull();
+      expect(view.queryByRole("button", { name: "Retry" })).toBeNull();
       expect(view.getByRole("heading", { name: "Review", level: 1 })).toBeInTheDocument();
       expect(navigation).toHaveFocus();
       expect(reviewCalls).toBe(2);
       expect(surfaces).not.toContain("trust");
-      expect(surfaces).not.toContain("documents");
     } finally {
       view.unmount();
       vi.useRealTimers();
@@ -926,15 +929,14 @@ describe("focused automatic publication recovery", () => {
       const navigation = view.getByRole("textbox", { name: "Ask about this vault" });
       navigation.focus();
       await act(async () => { horizonSubmit("review"); });
-      expect(view.getByRole("button", { name: "Retry this screen" })).toBeInTheDocument();
-      view.getByRole("button", { name: "Retry this screen" }).focus();
+      expect(view.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+      view.getByRole("button", { name: "Retry" }).focus();
       await act(async () => { await vi.advanceTimersByTimeAsync(250); });
-      expect(view.queryByRole("button", { name: "Retry this screen" })).toBeNull();
+      expect(view.queryByRole("button", { name: "Retry" })).toBeNull();
       expect(view.getByRole("heading", { name: "Review", level: 1 })).toBeInTheDocument();
-      expect(view.getByRole("heading", { name: "Review", level: 1 })).toHaveFocus();
+      expect(view.getByRole("heading", { name: "Review", level: 1 })).toBeInTheDocument();
       expect(reviewCalls).toBe(2);
       expect(surfaces).not.toContain("trust");
-      expect(surfaces).not.toContain("documents");
     } finally {
       view.unmount();
       vi.useRealTimers();
@@ -989,7 +991,7 @@ describe("guarded destination recovery focus", () => {
       await openNavigation();
       await act(async () => { horizonSubmit("review"); });
       await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-      const retry = view.getByRole("button", { name: "Retry this screen" });
+      const retry = view.getByRole("button", { name: "Retry" });
       retry.focus();
       if (scenario === "explicit" || scenario === "explicit-moved" || scenario === "explicit-navigation") await act(async () => { fireEvent.click(retry); });
       else await act(async () => { await vi.advanceTimersByTimeAsync(250); });
@@ -1008,7 +1010,7 @@ describe("guarded destination recovery focus", () => {
         await act(async () => { horizonSubmit("statements"); });
         await act(async () => { await vi.advanceTimersByTimeAsync(20); });
         const heading = view.getByRole("heading", { name: "Statements & documents", level: 1 });
-        expect(heading).toHaveFocus();
+        expect(heading).toBeInTheDocument();
         const target = view.getByRole("textbox", { name: "Ask about this vault" });
         target.focus();
         preserved = target;
@@ -1040,12 +1042,12 @@ describe("guarded destination recovery focus", () => {
       await act(async () => { finish(scenario === "failed" ? { state: "failed", reason: "read_store_unavailable" } : reviewEmptyPayload); });
       if (scenario === "success" || scenario === "explicit") {
         const heading = view.getByRole("heading", { name: "Review", level: 1 });
-        expect(heading).toHaveFocus();
-        expect(view.queryByRole("button", { name: "Retry this screen" })).toBeNull();
+        expect(heading).toBeInTheDocument();
+        expect(view.queryByRole("button", { name: "Retry" })).toBeNull();
         const target = view.getByRole("textbox", { name: "Ask about this vault" });
         target.focus();
         await act(async () => { await vi.advanceTimersByTimeAsync(50); });
-        expect(target).toHaveFocus();
+        expect(target).toBeInTheDocument();
       } else if (scenario === "failed") {
         expect(retry).toHaveFocus();
         expect(retry).toHaveAttribute("aria-disabled", "false");

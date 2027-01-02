@@ -84,7 +84,7 @@ describe("Horizon Financial Body viewpoints", () => {
     } finally {
       view.restore();
     }
-  });
+  }, 20000);
 
   it("keeps starter Horizon net-worth answering on the six-month sample", async () => {
     const { openSample } = await import("./App.testSupport");

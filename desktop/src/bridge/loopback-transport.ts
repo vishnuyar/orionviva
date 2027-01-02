@@ -23,6 +23,15 @@ export function createLoopbackTransport(location: Pick<Location, "hostname" | "h
       if (!response.ok) throw new Error(`loopback bridge returned HTTP ${response.status}`);
       return await response.json() as BridgeResponse<T>;
     },
+    pickDocumentPaths: async () => {
+      const response = await fetchRequest("/__orionviva/pick-file", {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) return [];
+      const body = await response.json() as { path?: string };
+      return body.path ? [body.path] : [];
+    },
   };
 }
 

@@ -33,9 +33,9 @@ export function ConsentCard({
       <ul>{request.staysLocal.map((item) => <li key={item}>{item}</li>)}</ul>
     </div>
     {settlement ? <p className="consent-settled" role="status">{settlement.message}</p> : <div className="consent-actions">
-      <button ref={approveRef} className="consent-approve" type="button" onClick={() => onDecide("approved")}>{request.approveLabel}</button>
-      {request.keepLocalLabel ? <button className="consent-keep" type="button" onClick={() => onDecide("kept_local")}>{request.keepLocalLabel}</button> : null}
-      <button className="consent-decline" type="button" onClick={() => onDecide("declined")}>{request.declineLabel}</button>
+      <button ref={approveRef} className="consent-approve text-button" type="button" onClick={() => onDecide("approved")}>{request.approveLabel}</button>
+      {request.keepLocalLabel ? <button className="consent-keep text-button" type="button" onClick={() => onDecide("kept_local")}>{request.keepLocalLabel}</button> : null}
+      <button className="consent-decline text-button" type="button" onClick={() => onDecide("declined")}>{request.declineLabel}</button>
     </div>}
   </section>;
 }

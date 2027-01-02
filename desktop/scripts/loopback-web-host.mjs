@@ -76,6 +76,19 @@ const vite = await createViteServer({
   plugins: [{
     name: "orionviva-loopback-bridge",
     configureServer(server) {
+      server.middlewares.use("/__orionviva/pick-file", async (request, response) => {
+        if (request.method !== "POST") {
+          response.writeHead(405).end();
+          return;
+        }
+        if (request.headers.authorization !== `Bearer ${token}`) {
+          response.writeHead(403).end();
+          return;
+        }
+        const path = process.env.ORIONVIVA_LOOPBACK_DOCUMENT || "";
+        response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+        response.end(JSON.stringify(path ? { path } : {}));
+      });
       server.middlewares.use("/__orionviva/bridge", async (request, response) => {
         if (request.method !== "POST") {
           response.writeHead(405).end();
