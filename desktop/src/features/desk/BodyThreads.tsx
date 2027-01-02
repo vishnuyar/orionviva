@@ -11,7 +11,7 @@ function curve(from: BodyOrbPlace, to: BodyOrbPlace): string {
   return `M ${from.x} ${from.y} Q ${mx} ${my} ${to.x} ${to.y}`;
 }
 
-export function BodyThreads({ connections, orbs, focusId, hoverId, width, height, litIds = [] }: {
+export function BodyThreads({ connections, orbs, focusId, hoverId, width, height, litIds = [], brightenFlows = false }: {
   connections: readonly BodyConnectionView[];
   orbs: readonly BodyOrbPlace[];
   focusId: string;
@@ -19,6 +19,7 @@ export function BodyThreads({ connections, orbs, focusId, hoverId, width, height
   width: number;
   height: number;
   litIds?: readonly string[];
+  brightenFlows?: boolean;
 }) {
   const active = focusId || hoverId;
   const lit = new Set(litIds);
@@ -34,7 +35,7 @@ export function BodyThreads({ connections, orbs, focusId, hoverId, width, height
       if (!rest && active && !involved && !viewpointLit) return null;
       const visible = rest || involved;
       if (!visible) return null;
-      const tone = viewpointLit || (!rest && involved) ? " body-thread-focus" : " body-thread-rest";
+      const tone = brightenFlows && connection.type === "flow" ? " body-thread-bright" : viewpointLit || (!rest && involved) ? " body-thread-focus" : " body-thread-rest";
       const fade = lit.size > 0 && !viewpointLit ? " body-thread-recede" : "";
       return <path key={connection.id} className={`body-thread body-thread-${connection.type}${tone}${fade}`} d={curve(from, to)} />;
     })}

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import pathlib
 import re
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from .ledger.financial_body import build_graph
@@ -306,6 +307,19 @@ def _strain(graph: dict, filenames: dict) -> tuple[str, list[dict], str]:
     return (" ".join(parts), figures, _grade(figures))
 
 
+def _ratio_percent(value: object) -> str:
+    """Write a locked ratio as a percentage, such as 8.8%."""
+    try:
+        ratio = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        return str(value)
+    pct = (ratio * Decimal("100")).quantize(Decimal("0.1"))
+    text = format(pct, "f")
+    if text.endswith(".0"):
+        text = text[:-2]
+    return f"{text}%"
+
+
 def _why(row: dict, filenames: dict) -> str:
     bits = []
     figure = row.get("figure") or {}
@@ -317,21 +331,21 @@ def _why(row: dict, filenames: dict) -> str:
         doc = evidence.get("doc_id") or figure.get("doc_id") or ""
         cite = f" (source {_source(doc, filenames)})" if doc else ""
         if name == "utilization":
-            bits.append(f"utilization {value}{cite}")
+            bits.append(f"utilization {_ratio_percent(value)}{cite}")
         elif name == "apr_drag":
             bits.append(f"APR {value}%{cite}")
         elif name == "reserve_runway_months":
             bits.append(f"reserve runway {value} months{cite}")
         elif name == "debt_service_ratio":
-            bits.append(f"debt service {value}{cite}")
+            bits.append(f"debt service {_ratio_percent(value)}{cite}")
         elif name == "equity_ratio":
-            bits.append(f"equity ratio {value}{cite}")
+            bits.append(f"equity ratio {_ratio_percent(value)}{cite}")
     thin = row.get("thin_equity")
     if thin:
         bits.append(
             f"net equity {_shown_money(thin.get('net_equity'), thin.get('currency'))} "
             f"on {_shown_money(thin.get('gross'), thin.get('currency'))} gross "
-            f"(ratio {thin.get('ratio')})"
+            f"(ratio {_ratio_percent(thin.get('ratio'))})"
             + (f", source {_source(thin['doc_id'], filenames)}" if thin.get("doc_id") else ""))
     if figure.get("amount") not in (None, "") and not bits:
         bits.append(_shown_money(figure.get("amount"), figure.get("currency")) + source)

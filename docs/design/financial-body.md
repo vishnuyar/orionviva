@@ -152,6 +152,45 @@ Opening a figure's source brings the attesting statement forward as a
 sheet beside the orb it backs up. The body stays on screen. The page and
 the figure stay linked. There is no evidence drawer.
 
+## Intake and paper
+
+Dropping a file anywhere on the canvas and using Attach do the same
+thing. Neither gesture opens a Documents page. Import progress is a
+ghost sheet that settles into the orb it posted to, or creates that
+orb. A parked statement with no reader chosen is a dashed sheet that
+says "Saved. No reader chosen." Voice intake stays a pulse on the
+horizon field.
+
+`documents` zooms a ring of sheets around the body. Each sheet is a
+small rectangle with issuer and period. Opening one brings it forward
+beside its orb. The body stays on screen. A quiet `Back` word, or Esc,
+returns to the full body.
+
+## Transactions and review
+
+`transactions` brightens the flow threads. A movement is a dated
+whisper on its thread. The Desk does not draw a ledger table.
+
+`review` puts strain or watch on the organ that needs a decision, with
+the question beneath that orb. The body stays on screen.
+
+## Consent
+
+A consent card tightens the membrane of the organ or vault it affects.
+The facts sit on the canvas. Approve and Decline are text. There is no
+dimmed backdrop, no floating dialog, and no header bar. Esc declines.
+
+## Errors
+
+A failed read draws a dashed halo on the organ that failed, or on the
+paper ring for a documents read. One sentence and a `Retry` word sit
+with that halo. These flows do not use an orange banner.
+
+## Ratios
+
+A locked ratio is written as a percentage. Utilization `0.0884` reads
+as `utilization 8.8%`. Missing data is never drawn as zero.
+
 ## Next sample scope
 
 The next milestone after 0.2.0 expands Alex Morgan's six-month sample

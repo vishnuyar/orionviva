@@ -1,20 +1,21 @@
-/* Consent cards sit on the Desk canvas. They use a raised sheet and a
-   hairline, never a dimmed backdrop or a boxed header bar. */
+/* Consent sits on the Desk canvas. Facts stay on the membrane they affect.
+   Approve and Decline are text. There is no dimmed backdrop or header bar. */
 
 .consent-card {
   position: fixed;
   z-index: 16;
-  right: var(--space-xl);
+  left: 50%;
   bottom: calc(var(--space-3xl) + var(--space-3xl) + var(--space-lg));
+  transform: translateX(-50%);
   display: grid;
   gap: var(--space-sm);
   width: min(var(--measure-readable), calc(100% - var(--space-3xl)));
   max-height: calc(100vh - var(--space-3xl) - var(--space-3xl) - var(--space-3xl));
   overflow: auto;
-  padding: var(--space-lg);
-  border: var(--stroke-width) solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--canvas-raised);
+  padding: var(--space-md) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   box-shadow: none;
 }
@@ -77,24 +78,22 @@
 .consent-keep,
 .consent-decline {
   min-height: var(--control-min-height);
-  padding: var(--space-sm) var(--space-lg);
-  border: var(--stroke-width) solid var(--line);
-  border-radius: var(--radius-pill);
-  background: var(--canvas);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--ink);
   font: inherit;
 }
 
 .consent-approve {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--canvas-raised);
+  font-weight: var(--weight-medium);
 }
 
 @media (max-width: 760px) {
   .consent-card {
-    right: var(--space-lg);
     left: var(--space-lg);
+    right: var(--space-lg);
     width: auto;
+    transform: none;
   }
 }

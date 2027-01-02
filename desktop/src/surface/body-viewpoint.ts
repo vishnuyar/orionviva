@@ -1,4 +1,5 @@
 import { financialBodyQuestion } from "./body-questions";
+import { ratioPercent } from "./ratio";
 import type {
   AskActionState,
   BodyConnectionView,
@@ -293,11 +294,11 @@ function sharedAsOf(nodes: readonly BodyNodeView[], fallback: string): string {
 }
 
 function metricPhrase(name: string, value: string): string {
-  if (name === "utilization") return `utilization ${value}`;
+  if (name === "utilization") return `utilization ${ratioPercent(value)}`;
   if (name === "apr_drag") return `APR ${value}%`;
   if (name === "reserve_runway_months") return `reserve runway ${value} months`;
-  if (name === "debt_service_ratio") return `debt service ${value}`;
-  if (name === "equity_ratio") return `equity ratio ${value}`;
+  if (name === "debt_service_ratio") return `debt service ${ratioPercent(value)}`;
+  if (name === "equity_ratio") return `equity ratio ${ratioPercent(value)}`;
   return "";
 }
 

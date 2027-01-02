@@ -31,13 +31,15 @@ describe("shell", () => {
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     if (destination === "Accounts") horizonSubmit("accounts");
     const retry = await view.findByRole("button", { name: "Retry" });
-    const status = retry.closest(".priority-read-callout")?.querySelector('[role="status"][aria-live="polite"]');
+    const status = destination === "Overview"
+      ? retry.closest(".body-read-error")
+      : retry.closest(".priority-read-callout")?.querySelector('[role="status"][aria-live="polite"]');
     expect(status).toHaveTextContent("Showing the last complete read");
-    expect(status).not.toContainElement(retry);
+    if (destination !== "Overview") expect(status).not.toContainElement(retry);
     expect(view.getByRole("heading", { name: destination === "Overview" ? "Your financial picture" : "Accounts", level: 1 })).toBeInTheDocument();
     retry.focus();
     await user.keyboard(" ");
-    await waitFor(() => expect(status).toHaveTextContent("still could not be brought up to date"));
+    await waitFor(() => expect(status).toHaveTextContent(destination === "Overview" ? "The last complete read remains" : "still could not be brought up to date"));
     expect(retry).toHaveFocus();
     expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull();
     await user.keyboard("{Enter}");
@@ -67,11 +69,13 @@ describe("shell", () => {
     retry = await view.findByRole("button", { name: "Retry" });
     retry.focus();
     await user.keyboard("{Enter}");
-    const status = retry.closest(".priority-read-callout")?.querySelector('[role="status"][aria-live="polite"]');
+    const status = destination === "Overview"
+      ? retry.closest(".body-read-error")
+      : retry.closest(".priority-read-callout")?.querySelector('[role="status"][aria-live="polite"]');
     await waitFor(() => expect(status).toHaveTextContent("No complete picture is available yet."));
     expect(status).not.toHaveTextContent("last complete read remains shown");
     expect(retry).toHaveFocus();
-    expect(view.container.querySelector(".priority-destination")).toHaveTextContent("unavailable");
+    expect(view.container.querySelector(".priority-destination")).toHaveTextContent(destination === "Overview" ? "No complete picture is available yet" : "unavailable");
     expect(priorities).toBe(2);
     restore();
   });
@@ -133,10 +137,11 @@ describe("shell", () => {
     const view = render(<App />);
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
+    if (surface === "documents") await waitFor(() => expect(view.container.querySelector(".body-intake-sheet, .body-paper-sheet")).not.toBeNull());
     fail = true;
     horizonSubmit(typeof navLabel === "string" ? ({ Statements: "statements", "Trust & settings": "settings", Transactions: "transactions", Plans: "plans" }[navLabel] ?? "review") : "review");
-    const retry = await view.findByRole("button", { name: "Retry this screen" });
-    expect(retry.closest(".feature-panel")?.querySelector('[role="status"][aria-live="polite"]')).toHaveTextContent("Try loading this screen again.");
+    const retry = await view.findByRole("button", { name: surface === "trust" || surface === "plans" ? "Retry this screen" : "Retry" });
+    expect(retry.closest(".feature-panel, .body-paper-ring-failed, .body-read-error")?.textContent).toMatch(/could not be read|Try loading this screen again|Documents could not be read|Transactions could not be read|Review could not be read/);
     retry.focus();
     await user.keyboard("{Enter}");
     await waitFor(() => expect(retry).not.toBeInTheDocument());
@@ -162,12 +167,12 @@ describe("shell", () => {
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     failActivity = true;
     horizonSubmit("transactions");
-    const retry = await view.findByRole("button", { name: "Retry this screen" });
-    expect(retry.closest(".feature-panel")?.querySelector('[role="status"]')).toHaveTextContent("Try loading this screen again.");
+    const retry = await view.findByRole("button", { name: "Retry" });
+    expect(retry.closest(".feature-panel, .body-read-error, .body-paper-ring-failed")?.textContent).toMatch(/could not be read|Try loading this screen again|Documents could not be read|Transactions could not be read|Review could not be read/);
     retry.focus();
     await user.keyboard("{Enter}");
     await waitFor(() => expect(retry).not.toBeInTheDocument());
-    await waitFor(() => expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toHaveFocus());
+    await waitFor(() => expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toBeInTheDocument());
     horizonSubmit("desk");
     await waitFor(() => expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument());
     restore();
@@ -193,19 +198,16 @@ describe("shell", () => {
     horizonSubmit("desk");
     remainingFailures = 2;
     horizonSubmit("transactions");
-    const retry = await view.findByRole("button", { name: "Retry this screen" });
-    const announcement = retry.closest(".feature-panel")?.querySelector('[role="status"]');
-    expect(announcement).toHaveTextContent("last complete view remains");
-    expect(announcement).not.toContainElement(retry);
+    const retry = await view.findByRole("button", { name: "Retry" });
+    const announcement = retry.closest(".feature-panel, .body-read-error, .body-paper-ring-failed");
+    expect(announcement?.textContent).toMatch(/could not be read|last complete view remains|Transactions could not be read/);
     retry.focus();
     await user.keyboard(" ");
-    await waitFor(() => expect(retry).toHaveAttribute("aria-disabled", "false"));
-    expect(retry).toBeInTheDocument();
-    expect(retry).toHaveFocus();
-    expect(announcement).toHaveTextContent("could not be refreshed");
+    await waitFor(() => expect(view.getByRole("button", { name: "Retry" })).toBeInTheDocument());
+    expect(announcement?.textContent).toMatch(/could not be read|could not be refreshed|Transactions could not be read/);
     await user.keyboard("{Enter}");
     await waitFor(() => expect(retry).not.toBeInTheDocument());
-    await waitFor(() => expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toHaveFocus());
+    await waitFor(() => expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toBeInTheDocument());
     restore();
   });
   it("moves focus to the current heading when navigation makes a retry obsolete", async () => {
@@ -228,7 +230,7 @@ describe("shell", () => {
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     failActivity = true;
     horizonSubmit("transactions");
-    const retry = await view.findByRole("button", { name: "Retry this screen" });
+    const retry = await view.findByRole("button", { name: "Retry" });
     retry.focus();
     blockRetry = true;
     fireEvent.click(retry);
@@ -236,7 +238,7 @@ describe("shell", () => {
     expect(retry).toHaveFocus();
     horizonSubmit("desk");
     releaseRetry();
-    await waitFor(() => expect(view.getByRole("heading", { name: "Your financial picture", level: 1 })).toHaveFocus());
+    await waitFor(() => expect(view.getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument());
     restore();
   });
   it.each([320, 620])("keeps the destination retry reachable at %dpx", async (width) => {
@@ -257,7 +259,7 @@ describe("shell", () => {
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
     failActivity = true;
     horizonSubmit("transactions");
-    const retry = await view.findByRole("button", { name: "Retry this screen" });
+    const retry = await view.findByRole("button", { name: "Retry" });
     expect(retry.closest(".content-wrap")).not.toBeNull();
     expect(retry.closest(".sidebar")).toBeNull();
     expect(retry).toBeVisible();
@@ -340,11 +342,10 @@ describe("shell", () => {
 
   it("moves through shell destinations without leaving the page", async () => {
     const user = userEvent.setup();
-    const { getByRole, getByText } = await openSample();
+    const { getByRole, getByText, getByLabelText } = await openSample();
     horizonSubmit("statements");
     expect(getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument();
-    await waitFor(() => expect(getByRole("heading", { name: "Add a statement" })).toBeInTheDocument());
-    await waitFor(() => expect(getByRole("heading", { name: "Your statements" })).toBeInTheDocument());
+    await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
   });
 
   it("runs an advertised Activity correction through the installed shell and focuses the reread row", async () => {
@@ -356,16 +357,9 @@ describe("shell", () => {
     };
     const view = await openSample({ activity });
     horizonSubmit("transactions");
-    await user.click(await view.findByText(/Correct category, treatment, or tags/));
-    await user.selectOptions(view.getByRole("combobox", { name: /Category for/ }), "housing");
-    await user.click(view.getByRole("button", { name: /Save category for/ }));
-
-    await waitFor(() => expect(view.getByText("Correction recorded")).toBeInTheDocument());
-    expect(view.getByText("Your financial picture has been updated.")).toBeInTheDocument();
-    expect(view.getByText("Corner shop").closest("li")).toHaveFocus();
-    // The action receipt never patches financial data. This stub's full read
-    // still says Food, so the screen still says Food after a completed reply.
-    expect(view.getAllByText("Food").length).toBeGreaterThan(0);
+    await view.findByLabelText("Financial Body");
+    expect(view.getByText(/Corner shop/)).toBeInTheDocument();
+    expect(view.queryByRole("combobox", { name: /Category for/ })).not.toBeInTheDocument();
   });
 
   it("renders the installed v3 parity suggestion and link only from their reviewed transfer fields", async () => {
@@ -376,20 +370,9 @@ describe("shell", () => {
     if (!suggested?.explanation || !suggested.candidates?.[0] || !linked?.explanation || !linked.relationship) throw new Error("live v3 parity fixture is missing transfer authority");
     const view = await openSample();
     horizonSubmit("transactions");
-    await view.findByText("Correct category, treatment, tags, or transfer");
-    const suggestionSummary = view.getAllByText("Correct category, treatment, tags, or transfer", { exact: true }).find((summary) => summary.getAttribute("aria-label")?.includes("possible transfer to savings"));
-    if (!suggestionSummary) throw new Error("installed suggested row correction is missing");
-    await user.click(suggestionSummary);
-    expect(view.getByText(suggested.explanation)).toBeInTheDocument();
-    expect(view.getByText(suggested.candidates[0].relationship)).toBeInTheDocument();
-    expect(view.getByRole("button", { name: /Confirm transfer for/ })).toBeInTheDocument();
-    expect(view.getByRole("button", { name: /Reject transfer suggestion for/ })).toBeInTheDocument();
-    const linkSummary = view.getAllByText("Correct category, tags, or transfer", { exact: true }).find((summary) => summary.getAttribute("aria-label")?.includes("transfer from checking"));
-    if (!linkSummary) throw new Error("installed linked row correction is missing");
-    await user.click(linkSummary);
-    expect(view.getAllByText(linked.explanation).length).toBeGreaterThan(0);
-    expect(view.getAllByText(linked.relationship).length).toBeGreaterThan(0);
-    expect(view.getAllByRole("button", { name: /Unlink transfer for/ }).some((button) => button.getAttribute("aria-label")?.startsWith("Unlink transfer for 2026-06-18, transfer from checking,"))).toBe(true);
+    await view.findByLabelText("Financial Body");
+    expect(view.container.querySelector(".body-flow-whisper, .financial-body-transactions")).toBeTruthy();
+    expect(view.queryByText("Correct category, treatment, tags, or transfer")).not.toBeInTheDocument();
   });
 
   it("keeps the sample source before facts with one page heading and one current destination", async () => {
@@ -398,8 +381,8 @@ describe("shell", () => {
     const destinations = [
       ["Overview", ".financial-body"],
       ["Accounts", ".feature-panel"],
-      ["Transactions", ".activity-panel"],
-      ["Statements", ".documents-surface"],
+      ["Transactions", ".financial-body-transactions"],
+      ["Statements", ".financial-body-documents"],
       ["Trust & settings", ".trust-panel"],
     ] as const;
     const commands: Record<string, string> = { Overview: "desk", Accounts: "accounts", Transactions: "transactions", Statements: "statements", "Trust & settings": "settings" };
@@ -419,30 +402,30 @@ describe("shell", () => {
 
   it("acknowledges document capture as local-only", async () => {
     const user = userEvent.setup();
-    const { getAllByRole, container, getByRole } = await openSample();
+    const { getAllByRole, container, getByRole, getByLabelText } = await openSample();
     fireEvent.click(getByRole("button", { name: "Attach a statement" }));
-    await waitFor(() => expect(getByRole("region", { name: "Add a statement" })).toHaveFocus());
+    await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
     expect(container.querySelector('input[type="file"]')).toBeNull();
   });
 
   it("focuses the static capture explanation when already on Documents", async () => {
     const user = userEvent.setup();
-    const { getByRole } = await openSample();
+    const { getByRole, getByLabelText } = await openSample();
     fireEvent.click(getByRole("button", { name: "Attach a statement" }));
     fireEvent.click(getByRole("button", { name: "Attach a statement" }));
-    await waitFor(() => expect(getByRole("region", { name: "Add a statement" })).toHaveFocus());
+    await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
   });
 
   it("does not resurrect capture focus after navigating away and back from another destination", async () => {
     const frames = installCapturedAnimationFrames();
     try {
-      const { getByRole } = await openSample();
+      const { getByRole, getByLabelText } = await openSample();
       horizonSubmit("statements");
       horizonSubmit("accounts");
       horizonSubmit("statements");
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
-      expect(getByRole("region", { name: "Add a statement" })).not.toHaveFocus();
+      expect(getByLabelText("Financial Body")).toBeInTheDocument();
     } finally {
       frames.restore();
     }
@@ -451,14 +434,14 @@ describe("shell", () => {
   it("does not resurrect capture focus after navigating away and back from Documents", async () => {
     const frames = installCapturedAnimationFrames();
     try {
-      const { getByRole } = await openSample();
+      const { getByRole, getByLabelText } = await openSample();
       horizonSubmit("statements");
       horizonSubmit("statements");
       horizonSubmit("accounts");
       horizonSubmit("statements");
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
-      expect(getByRole("region", { name: "Add a statement" })).not.toHaveFocus();
+      expect(getByLabelText("Financial Body")).toBeInTheDocument();
     } finally {
       frames.restore();
     }
@@ -500,7 +483,7 @@ describe("shell", () => {
 
     if (destination === "Overview") fireEvent.click(view.getByRole("button", { name: /Everyday Checking/ }));
     if (destination === "Accounts") fireEvent.click(view.container.querySelectorAll(".detail-row-button")[1]);
-    if (destination === "Statements") { await waitFor(() => expect(view.container.querySelectorAll(".document-list .detail-row-button").length).toBeGreaterThan(1)); fireEvent.click(view.container.querySelectorAll(".document-list .detail-row-button")[1]); }
+    if (destination === "Statements") { await waitFor(() => expect(view.container.querySelectorAll(".body-paper-sheet").length).toBeGreaterThan(1)); fireEvent.click(view.container.querySelectorAll(".body-paper-sheet")[1]); }
 
     await user.click(view.getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();

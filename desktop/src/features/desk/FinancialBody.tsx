@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { anatomyBody, bodyHasLiveNodes, bodyNodeSlot, emptySilhouetteBody } from "../../surface/body-anatomy";
 import { bodyFocusPath, bodyOrbIsCompact, bodyParentId, layoutFinancialBody, layoutSilhouettes, BODY_FIELD_HEIGHT, BODY_FIELD_WIDTH } from "../../surface/body-layout";
 import { UNSEEN_CLUSTER_ID, strainReason, unseenGhosts, unseenLabel, type BodyAnswerCopy, type BodyEvidenceFocus, type BodyViewpoint } from "../../surface/body-viewpoint";
-import type { BodyNodeView, DocumentPreview, EvidenceLink, FeatureResult, FinancialBodyData } from "../../surface/types";
+import type { PaperSheet } from "../../surface/body-paper";
+import type { ActivityData, BodyNodeView, DocumentPreview, DocumentsData, EvidenceLink, FeatureResult, FinancialBodyData, ReviewData } from "../../surface/types";
+import { BodyCanvasLayer, reviewOrganId, type BodyIntake, type BodyReadError, type BodyZoom } from "./BodyCanvasLayer";
 import { BodyThreads } from "./BodyThreads";
 import { EvidenceSheet } from "./EvidenceSheet";
 
@@ -117,7 +119,9 @@ function litClass(id: string, viewpoint: BodyViewpoint | null): string {
 
 export function FinancialBody({
   result, viewpoint = null, answer = null, explaining = false, evidence = null, preview = null,
-  onDismissViewpoint, onOpenSource, onEvidencePage, onCloseEvidence,
+  zoom = null, documents = null, activity = null, review = null, intake = null,
+  documentsFailed = false, documentsRetrying = false, documentsLoading = false, error = null, consentOpen = false,
+  onDismissViewpoint, onOpenSource, onEvidencePage, onCloseEvidence, onBackZoom, onOpenSheet, onRetryDocuments, onOpenReview,
 }: {
   result: FeatureResult<FinancialBodyData>;
   viewpoint?: BodyViewpoint | null;
@@ -125,10 +129,24 @@ export function FinancialBody({
   explaining?: boolean;
   evidence?: BodyEvidenceFocus | null;
   preview?: DocumentPreview | null;
+  zoom?: BodyZoom;
+  documents?: FeatureResult<DocumentsData> | null;
+  activity?: FeatureResult<ActivityData> | null;
+  review?: FeatureResult<ReviewData> | null;
+  intake?: BodyIntake | null;
+  documentsFailed?: boolean;
+  documentsRetrying?: boolean;
+  documentsLoading?: boolean;
+  error?: BodyReadError;
+  consentOpen?: boolean;
   onDismissViewpoint?: () => void;
   onOpenSource?: (nodeId: string, link: EvidenceLink, figure: string, figureId?: string) => void;
   onEvidencePage?: (page: number) => void;
   onCloseEvidence?: () => void;
+  onBackZoom?: () => void;
+  onOpenSheet?: (sheet: PaperSheet) => void;
+  onRetryDocuments?: () => void;
+  onOpenReview?: (questionId: string, itemId: string) => void;
 }) {
   const [focusId, setFocusId] = useState("");
   const [hoverId, setHoverId] = useState("");
@@ -138,18 +156,19 @@ export function FinancialBody({
     setUnseenOpen(Boolean(viewpoint?.expandUnseen));
   }, [viewpoint]);
   useEffect(() => {
-    if (!viewpoint && !evidence) return undefined;
+    if (!viewpoint && !evidence && !zoom) return undefined;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
       if (evidence) onCloseEvidence?.();
-      else onDismissViewpoint?.();
+      else if (viewpoint) onDismissViewpoint?.();
+      else onBackZoom?.();
     };
     globalThis.addEventListener("keydown", onKey);
     return () => globalThis.removeEventListener("keydown", onKey);
-  }, [viewpoint, evidence, onCloseEvidence, onDismissViewpoint]);
-  if (result.state !== "ready" && result.state !== "partial" && result.state !== "needs_input") return null;
-  const live = visibleBody(result.data);
+  }, [viewpoint, evidence, zoom, onCloseEvidence, onDismissViewpoint, onBackZoom]);
+  const ready = result.state === "ready" || result.state === "partial" || result.state === "needs_input" ? result.data : emptySilhouetteBody();
+  const live = visibleBody(ready);
   const empty = !bodyHasLiveNodes(live);
   const data = empty ? emptySilhouetteBody() : anatomy ? anatomyBody(live) : live;
   const unseen = empty ? [] : unseenGhosts(data);
@@ -167,18 +186,21 @@ export function FinancialBody({
     : Math.max(layout.width / 2 - sheetWidth / 2, 8);
   const sheetTop = evidenceOrb ? Math.max(evidenceOrb.y - evidenceOrb.diameter / 2, 8) : 8;
   const lockShift = anchor && "x" in anchor ? Math.max(Math.min(anchor.x - layout.width / 2, 180), -180) : 0;
-  return <section className={viewpoint ? "financial-body financial-body-viewpoint" : "financial-body"} aria-label="Financial Body">
+  const reviewId = zoom === "review" ? reviewOrganId(review, data) : "";
+  const reviewWatch = zoom === "review" ? new Set(data.nodes.filter((node) => node.vitality === "strain" || node.vitality === "watch").map((node) => node.id)) : new Set<string>();
+  const zoomClass = zoom === "documents" ? " financial-body-documents" : zoom === "transactions" ? " financial-body-transactions" : zoom === "review" ? " financial-body-review" : "";
+  return <section className={`${viewpoint ? "financial-body financial-body-viewpoint" : "financial-body"}${zoomClass}${consentOpen ? " financial-body-consent" : ""}`} aria-label="Financial Body">
     <div className="financial-body-crumb">
       {path.length ? <button type="button" className="text-button" onClick={() => setFocusId(bodyParentId(data, focusId))}>The Body</button> : <span>The Body</span>}
       {path.map((node) => <span key={node.id}><span className="financial-body-crumb-sep">›</span><button type="button" className="text-button" onClick={() => setFocusId(node.id)}>{spokenName(node.name)}</button></span>)}
-      {viewpoint ? <button type="button" className="text-button financial-body-back" onClick={() => onDismissViewpoint?.()}>Back</button> : null}
+      {viewpoint || zoom ? <button type="button" className="text-button financial-body-back" onClick={() => { if (viewpoint) onDismissViewpoint?.(); else onBackZoom?.(); }}>Back</button> : null}
       {empty ? null : <button type="button" className="text-button financial-body-anatomy" aria-pressed={anatomy} onClick={() => { setAnatomy((value) => !value); setFocusId(""); }}>Full anatomy{" "}<span className="financial-body-anatomy-state">{anatomy ? "on" : "off"}</span></button>}
     </div>
     <div className="financial-body-stage" style={{ width: `${layout.width}px`, height: `${layout.height}px` }} onClick={() => setFocusId("")}>
-      {layout.membranes.map((membrane) => <button type="button" key={membrane.id} className={`body-membrane body-membrane-${membrane.label} ${viewpoint?.litMembranes.includes(membrane.id) ? "body-membrane-lit" : viewpoint ? "body-recede" : ""}`} style={{ left: `${membrane.x}px`, top: `${membrane.y}px`, width: `${membrane.width}px`, height: `${membrane.height}px` }} aria-label={membraneTitle(membrane.label)} onClick={(event) => { event.stopPropagation(); setFocusId(membrane.id); }}>
+      {layout.membranes.map((membrane) => <button type="button" key={membrane.id} className={`body-membrane body-membrane-${membrane.label} ${viewpoint?.litMembranes.includes(membrane.id) ? "body-membrane-lit" : viewpoint ? "body-recede" : ""} ${consentOpen ? "body-membrane-consent" : ""}`} style={{ left: `${membrane.x}px`, top: `${membrane.y}px`, width: `${membrane.width}px`, height: `${membrane.height}px` }} aria-label={membraneTitle(membrane.label)} onClick={(event) => { event.stopPropagation(); setFocusId(membrane.id); }}>
         <span className="body-membrane-label">{membraneTitle(membrane.label)}</span>
       </button>)}
-      <BodyThreads connections={data.connections} orbs={layout.orbs} focusId={viewpoint?.litThreads ? viewpoint.anchorId : focusId} hoverId={hoverId} width={layout.width} height={layout.height} litIds={viewpoint?.litThreads ? viewpoint.litIds : []} />
+      <BodyThreads connections={data.connections} orbs={layout.orbs} focusId={viewpoint?.litThreads ? viewpoint.anchorId : focusId} hoverId={hoverId} width={layout.width} height={layout.height} litIds={viewpoint?.litThreads ? viewpoint.litIds : []} brightenFlows={zoom === "transactions"} />
       {layout.orbs.map((orb) => {
         if (orb.id === UNSEEN_CLUSTER_ID) {
           return <button type="button" key={orb.id} className={`body-orb body-unseen-ring ${viewpoint ? litClass(orb.id, viewpoint) : ""}`} style={{ left: `${orb.x - orb.diameter / 2}px`, top: `${orb.y - orb.diameter / 2}px`, width: `${orb.diameter}px`, height: `${orb.diameter}px` }} aria-expanded={expanded} aria-label={unseenLabel(unseen.length)} onClick={(event) => { event.stopPropagation(); setUnseenOpen((value) => !value); }}>
@@ -189,7 +211,7 @@ export function FinancialBody({
         if (!node || node.kind === "entity") return null;
         const compact = bodyOrbIsCompact(orb.diameter) && !orb.nested;
         const slot = bodyNodeSlot(node);
-        return <button type="button" key={node.id} className={`body-orb ${roleClass(node.role)} ${vitalityClass(node.vitality)} ${clarityClass(node)} ${orb.nested ? "body-orb-nested" : ""} ${compact ? "body-orb-compact" : ""} ${node.kind === "real_asset" ? "body-orb-home" : ""} ${slot !== "live" ? "body-orb-template" : ""} ${litClass(node.id, viewpoint)}`} style={{ left: `${orb.x - orb.diameter / 2}px`, top: `${orb.y - orb.diameter / 2}px`, width: `${orb.diameter}px`, height: `${orb.diameter}px` }} aria-label={slot === "live" ? nodeLabel(node) : node.name} onMouseEnter={() => setHoverId(node.id)} onMouseLeave={() => setHoverId("")} onClick={(event) => { event.stopPropagation(); if (!empty && slot === "live") setFocusId(node.id); }}>
+        return <button type="button" key={node.id} className={`body-orb ${roleClass(node.role)} ${vitalityClass(node.vitality)} ${clarityClass(node)} ${orb.nested ? "body-orb-nested" : ""} ${compact ? "body-orb-compact" : ""} ${node.kind === "real_asset" ? "body-orb-home" : ""} ${slot !== "live" ? "body-orb-template" : ""} ${litClass(node.id, viewpoint)} ${reviewId === node.id || reviewWatch.has(node.id) ? "body-review-strain" : ""} ${error && zoom !== "documents" ? "body-read-failed" : ""}`} style={{ left: `${orb.x - orb.diameter / 2}px`, top: `${orb.y - orb.diameter / 2}px`, width: `${orb.diameter}px`, height: `${orb.diameter}px` }} aria-label={slot === "live" ? nodeLabel(node) : node.name} onMouseEnter={() => setHoverId(node.id)} onMouseLeave={() => setHoverId("")} onClick={(event) => { event.stopPropagation(); if (!empty && slot === "live") setFocusId(node.id); }}>
           <span className="body-orb-name">{slot === "live" ? shortName(node.name) : node.name}</span>
           {node.figure?.display && !(orb.nested && orb.diameter < 110 && !focusId) ? <span className="body-orb-figure">{node.figure.display}</span> : null}
           {!node.figure?.display && slot === "live" ? <span className="body-orb-ghost-label">{compact ? "No statement" : (node.inferredFrom || "Statement not in this vault")}</span> : null}
@@ -199,6 +221,7 @@ export function FinancialBody({
         </button>;
       })}
       {evidence ? <EvidenceSheet link={evidence.link} figure={evidence.figure} page={evidence.page} preview={preview} left={sheetLeft} top={sheetTop} receipt={answer?.figures.find((item) => (evidence.figureId && item.id === evidence.figureId) || `${item.written} ${item.what}` === evidence.figure || item.written === evidence.figure) ?? null} onClose={() => onCloseEvidence?.()} onPage={(page) => onEvidencePage?.(page)} /> : null}
+      <BodyCanvasLayer zoom={zoom} documents={documents} activity={activity} review={review} body={data} orbs={layout.orbs} connections={data.connections} intake={intake} documentsFailed={documentsFailed} documentsRetrying={documentsRetrying} documentsLoading={documentsLoading} error={error} onOpenSheet={(sheet) => onOpenSheet?.(sheet)} onRetryDocuments={onRetryDocuments} onOpenReview={onOpenReview} />
     </div>
     {answer?.locked ? <div className="financial-body-lock" style={lockShift ? { transform: `translateX(${lockShift}px)` } : undefined}>
       <p className="financial-body-lock-figure">{answer.locked}</p>

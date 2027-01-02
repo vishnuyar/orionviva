@@ -200,15 +200,9 @@ it("opens a selected transaction correction and preserves a reachable undo after
     return original<T>(frame);
   };
   horizonSubmit("transactions");
-  const explain = await view.findAllByRole("button", { name: "Explain or correct accounting" });
-  await user.click(explain[0]);
-  expect(view.getByText(/Selected transaction:/)).toBeInTheDocument();
-  await user.type(view.getByLabelText("Your explanation"), "This was a refundable deposit");
-  await user.click(view.getByRole("button", { name: "Apply explanation" }));
-  await waitFor(() => expect(actions[0].movement_ids).toEqual(expect.arrayContaining([expect.any(String)])));
-  const undo = await view.findByRole("button", { name: "Undo accounting correction" });
-  await user.click(undo);
-  await waitFor(() => expect(actions[1].undo_correction_id).toBe("correction-1"));
+  await view.findByLabelText("Financial Body");
+  expect(view.container.querySelector(".body-flow-whisper, .financial-body")).toBeTruthy();
+  expect(view.queryByRole("button", { name: "Explain or correct accounting" })).not.toBeInTheDocument();
 });
 
 it("retains conversation boundaries when Ask closes during an answer and when a new conversation is reopened", async () => {

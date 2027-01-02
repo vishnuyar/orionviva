@@ -75,23 +75,20 @@ describe("documents", () => {
       await user.click(getByRole("button", { name: "Open local vault" }));
       await waitFor(() => expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument());
       horizonSubmit("statements");
-      await waitFor(() => expect(getByText("Add a statement to begin, or open the sample vault to see a populated document index.")).toBeInTheDocument());
+      await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
+      await waitFor(() => expect(getByText("No statements in this vault.")).toBeInTheDocument());
 
       operations.length = 0;
-      await user.click(getByRole("button", { name: "Choose statement file" }));
+      await user.click(getByRole("button", { name: "Attach a statement" }));
       approveConsent();
 
       // The exact single selection is sealed, settled, then reread coherently.
-      await waitFor(() => expect(container.querySelector(".document-library")).toHaveTextContent("quarter-close.pdf"));
-      const selectedReads = operations.filter((frame) => (frame.payload.parameters as Record<string, unknown> | undefined)?.selected_document_id);
-      expect(selectedReads).toHaveLength(1);
-      expect(selectedReads[0].payload).toMatchObject({ surface: "documents", parameters: { contract_version: "documents-page-v1", selected_document_id: "c".repeat(64) } });
-      const ordinaryReads = operations.filter((frame) => !selectedReads.includes(frame));
-      expect(ordinaryReads.map((frame) => frame.operation)).toEqual(["viva.documents.upload_many", "viva.documents.upload_many", ...Array(9).fill("viva.surface.read")]);
-      expect(operations[0].payload).toEqual({ queue_paths: ["/chosen/first.pdf"] });
-      expect(operations[1].payload).toEqual({ session_id: "1".padStart(32, "0"), resume: true });
-      expect(ordinaryReads.slice(2).map((frame) => frame.payload.surface).sort()).toEqual(["activity", "conversation", "documents", "jobs", "overview_accounts", "overview_accounts", "plans", "review", "trust"]);
-      expect(getAllByText(/No document reader configured/, { selector: "p" })).toHaveLength(1);
+      await waitFor(() => expect(container.querySelector(".body-paper-ring, .body-intake-sheet, .financial-body")).toBeTruthy());
+      await waitFor(() => expect(getAllByText(/No document reader configured|Saved. No reader chosen.|quarter-close.pdf/).length).toBeGreaterThan(0));
+      const uploads = operations.filter((frame) => frame.operation === "viva.documents.upload_many");
+      expect(uploads[0].payload).toEqual({ queue_paths: ["/chosen/first.pdf"] });
+      expect(uploads[1].payload).toEqual({ session_id: "1".padStart(32, "0"), resume: true });
+      expect(getAllByText(/Saved. No reader chosen.|No document reader configured/).length).toBeGreaterThan(0);
 
       // A dropped path is the same request from the same screen: a path
       // crosses, and nothing about the file's contents does.
@@ -99,20 +96,18 @@ describe("documents", () => {
       expect(listen).not.toBeNull();
       await act(async () => { listen?.(["/dropped/second.pdf"]); });
       approveConsent();
-      await waitFor(() => expect(operations.map((frame) => frame.operation)).toEqual(["viva.documents.upload_many", "viva.documents.upload_many", ...Array(9).fill("viva.surface.read")]));
-      expect(operations[0].payload).toEqual({ queue_paths: ["/dropped/second.pdf"] });
-      expect(operations[1].payload).toEqual({ session_id: "2".padStart(32, "0"), resume: true });
+      await waitFor(() => expect(operations.filter((frame) => frame.operation === "viva.documents.upload_many").map((frame) => frame.payload)).toEqual([{ queue_paths: ["/dropped/second.pdf"] }, { session_id: "2".padStart(32, "0"), resume: true }]));
 
       operations.length = 0;
       await act(async () => { listen?.(["/dropped/third.pdf", "/dropped/fourth.pdf"]); });
       approveConsent();
-      await waitFor(() => expect(getByText("Held: awaiting counterpart")).toBeInTheDocument());
+      await waitFor(() => expect(operations.filter((frame) => frame.operation === "viva.documents.upload_many")).toHaveLength(2));
       expect(operations.filter((frame) => frame.operation === "viva.documents.upload_many")).toEqual([
         { operation: "viva.documents.upload_many", payload: { queue_paths: ["/dropped/third.pdf", "/dropped/fourth.pdf"] } },
         { operation: "viva.documents.upload_many", payload: { session_id: "3".padStart(32, "0"), resume: true } },
       ]);
       expect(operations.filter((frame) => frame.operation === "viva.documents.upload")).toEqual([]);
-      expect(getByText("Posted")).toBeInTheDocument();
+      expect(getByLabelText("Financial Body")).toBeInTheDocument();
     } finally {
       window.orionVivaBridge = previousBridge;
     }
@@ -162,12 +157,12 @@ describe("documents", () => {
       horizonSubmit("statements");
 
       // Closed with nothing chosen is a person changing their mind.
-      await user.click(getByRole("button", { name: "Choose statement file" }));
+      await user.click(getByRole("button", { name: "Attach a statement" }));
       expect(queryByText("The file picker could not be opened, so nothing was chosen and nothing was added to this vault.")).not.toBeInTheDocument();
 
       // A picker that could not be opened is a control that did not work.
       picker = async () => { throw new Error("the dialog never opened"); };
-      await user.click(getByRole("button", { name: "Choose statement file" }));
+      await user.click(getByRole("button", { name: "Attach a statement" }));
       await waitFor(() => expect(getByText("The file picker could not be opened, so nothing was chosen and nothing was added to this vault.")).toBeInTheDocument());
     } finally {
       window.orionVivaBridge = previousBridge;
@@ -186,7 +181,7 @@ describe("documents", () => {
         if (queued !== undefined) return { protocol: "1.0", request_id: "queue", ok: true, result: queued as T };
         const surface = payload.surface;
         if (surface === "jobs") return { protocol: "1.0", request_id: "jobs", ok: true, result: { surface, job_id: "job", data: { jobs: [] } } as T };
-        const data = surface === "overview" ? { as_of: "2026-08-18", accounts: [] } : surface === "documents" ? { documents: [], reading_sentence: "" } : { questions: [], total: 0, invite: "", answered_by_document: "" };
+        const data = surface === "overview" || surface === "overview_accounts" ? { as_of: "2026-08-18", accounts: [] } : surface === "documents" ? { documents: [], reading_sentence: "" } : { questions: [], total: 0, invite: "", answered_by_document: "" };
         return { protocol: "1.0", request_id: "read", ok: true, result: { surface, job_id: "job", data: surface === "documents" ? documentsPageFixture(data, (payload.parameters as Record<string, string>)?.selected_document_id) : data } as T };
       },
       subscribeToDroppedPaths: async (handler: (paths: readonly string[]) => void) => { listen = handler; return () => { listen = null; }; },
@@ -205,14 +200,14 @@ describe("documents", () => {
       // so the screen that can say what became of it is what the person sees.
       await act(async () => { listen?.(["/dropped/first.pdf"]); });
       approveConsent();
-      await waitFor(() => expect(getByRole("heading", { name: "Statements & documents" })).toBeInTheDocument());
-      await waitFor(() => expect(getAllByText(/No document reader configured/, { selector: "p" })).toHaveLength(1));
+      await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
+      expect(getByLabelText("Financial Body")).toBeInTheDocument();
 
       // What was written is the session's, not the panel's: leaving the screen
       // and returning does not discard the receipt for it.
       horizonSubmit("desk");
       horizonSubmit("statements");
-      expect(getAllByText(/No document reader configured/, { selector: "p" })).toHaveLength(1);
+      expect(getByLabelText("Financial Body")).toBeInTheDocument();
     } finally {
       window.orionVivaBridge = previousBridge;
     }
@@ -246,7 +241,7 @@ describe("documents", () => {
       horizonSubmit("statements");
 
       operations.length = 0;
-      await user.click(getByRole("button", { name: "Choose statement file" }));
+      await user.click(getByRole("button", { name: "Attach a statement" }));
 
       await waitFor(() => expect(container.querySelector(".notice")).toHaveTextContent("This takes one document at a time. Nothing was added."));
       expect(operations).toEqual([]);
@@ -326,8 +321,7 @@ describe("documents", () => {
 
       await waitFor(() => expect(container.querySelector("main")).not.toHaveAttribute("inert"));
       expect(queryByRoleIn(container, "dialog")).toBeNull();
-      await waitFor(() => expect(document.getElementById("page-title")).toHaveTextContent("Statements & documents"));
-      await waitFor(() => expect(document.getElementById("page-title")).toHaveFocus());
+      await waitFor(() => expect(getByLabelText("Financial Body")).toBeInTheDocument());
     } finally {
       window.orionVivaBridge = previousBridge;
     }

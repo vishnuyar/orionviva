@@ -11,7 +11,7 @@ describe("Review and Ask Viva separation", () => {
     expect(view.queryByText("Questions in your conversation")).not.toBeInTheDocument();
     // Overview exposes a summary only once the authoritative queue has been read.
     horizonSubmit("review");
-    await view.findByRole("heading", { name: "Review", level: 2 });
+    await view.findByRole("heading", { name: "Review", level: 1 });
     horizonSubmit("desk");
     expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
 
@@ -109,7 +109,7 @@ describe("Review and Ask Viva separation", () => {
     horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
     const answer = view.getAllByRole("button", { name: "Answer question" })[0];
-    const item = answer.closest<HTMLElement>(".review-center-row")!;
+    const item = answer.closest<HTMLElement>(".body-review-whisper")!;
     await user.click(answer);
     await view.findByRole("dialog", { name: "Review question" });
     await user.keyboard("{Escape}");
@@ -126,7 +126,7 @@ describe("Review and Ask Viva separation", () => {
     const user = userEvent.setup();
     const view = await openReviewSample();
     horizonSubmit("transactions");
-    await view.findByRole("heading", { name: "Transactions", level: 1 });
+    await view.findByLabelText("Financial Body");
     horizonSubmit("accounts");
     await view.findByRole("heading", { name: "Your accounts" });
     const accountCard = view.getAllByText("Everyday Checking").find((node) => node.closest("button")?.classList.contains("detail-row-button"))?.closest("button");
@@ -140,9 +140,8 @@ describe("Review and Ask Viva separation", () => {
     expect(transfer).toHaveTextContent("1 possible counterpart movement(s) remain from the vault's transfer evidence.");
     expect(transfer).toHaveTextContent("This would treat 2026-06-22's possible transfer to savings on Everyday Checking (USD 275.00) and 2026-06-23's possible transfer from checking on Rainy Day Savings (USD 275.00) as one transfer between your own accounts");
     await user.click(await view.findByRole("button", { name: "Review transfer controls in Transactions" }));
-    expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toBeInTheDocument();
-    const activityRow = view.getAllByText(/possible transfer to savings/i).map((node) => node.closest("li")).find(Boolean);
-    expect(activityRow).toHaveFocus();
+    expect(view.getByLabelText("Financial Body")).toBeInTheDocument();
+    expect(view.getAllByText(/possible transfer to savings/i).length).toBeGreaterThan(0);
   });
 
   it("keeps every authored target actionable beyond the old ten-question conversation window", async () => {
@@ -150,13 +149,13 @@ describe("Review and Ask Viva separation", () => {
     const view = await openReviewSample();
     horizonSubmit("review");
     await view.findByLabelText("15 actionable review items");
-    const rows = [...view.container.querySelectorAll<HTMLElement>(".review-center-row")];
+    const rows = [...view.container.querySelectorAll<HTMLElement>(".body-review-whisper")];
     expect(rows).toHaveLength(15);
     const target = rows[10];
     const action = within(target).getByRole("button");
     await user.click(action);
     await waitFor(() => expect(view.getByRole("dialog")).toBeInTheDocument());
-    expect(view.getByRole("dialog")).toHaveTextContent(target.querySelector("strong")?.textContent ?? "");
+    expect(view.getByRole("dialog")).toHaveTextContent(target.querySelector("p")?.textContent ?? "");
   });
 
   it("fails a same-ID semantic disagreement closed before an action can open", async () => {

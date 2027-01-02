@@ -3402,11 +3402,11 @@
     },
     "Where is there strain or high utilization?": {
       "kind": "completed",
-      "message": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
+      "message": "Harborline Card shows strain: utilization 8.8% (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 14.2%), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
       "state": {
         "state": "ready",
         "question": "Where is there strain or high utilization?",
-        "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
+        "text": "Harborline Card shows strain: utilization 8.8% (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 14.2%), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
         "answered": true,
         "status": "answered",
         "outcome_tag": "financial_body_strain",
@@ -3573,7 +3573,7 @@
             "grade",
             "citations"
           ],
-          "text": "Harborline Card shows strain: utilization 0.0884 (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 0.1417), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
+          "text": "Harborline Card shows strain: utilization 8.8% (source card-2021-06.pdf); APR 18.99% (source card-2021-06.pdf). Household joint checking shows watch: reserve runway 2.95 months (source joint-2021-06.pdf). Northline HSA shows strain: reserve runway 0.43 months (source hsa-2021-06.pdf). Primary residence shows strain: net equity USD 102,000.00 on USD 720,000.00 gross (ratio 14.2%), source appraisal-2021-06.pdf. Ridgeline personal loan shows strain: APR 11.90% (source personal-loan-2021-06.pdf).",
           "grade_sentence": "Read this answer as corroborated: the available records support what it rests on; this is a step below verified.",
           "citation_sentence": "What that figure rests on is on the screen beside this. I cannot read a document aloud, and a document read aloud would not be evidence anyway.",
           "local_only": "Speaking and listening happen on this machine or not at all. Sending your voice to somebody else's computer would be a new way for your things to leave here, and that is a decision nobody has made, so I do not offer it."

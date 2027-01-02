@@ -399,10 +399,18 @@
   z-index: 50;
   display: grid;
   place-items: center;
-  background: var(--checking-tint);
+  background: transparent;
   color: var(--ink);
   pointer-events: none;
   transition: opacity var(--duration-settle) var(--ease-spring);
+}
+.desk-shell .notice,
+.desk-shell .notice.notice-refused {
+  margin: var(--space-sm) auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
 }
 .desk-drop-overlay p {
   margin: 0;
