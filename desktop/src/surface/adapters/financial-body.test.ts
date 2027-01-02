@@ -37,4 +37,13 @@ describe("adaptFinancialBody", () => {
     });
     expect(data?.nodes[0]?.ageCue).toBe("May");
   });
+
+  it("keeps locked vitality metrics for a strain reason", () => {
+    const data = adaptFinancialBody({
+      contract: "FinancialBody.v1", read_on: "2021-06-30", roots: [],
+      nodes: [node({ health: { role: "high_friction_drag", vitality: { state: "strain", metrics: [{ name: "apr_drag", value: "18.99" }] }, clarity: { state: "fresh", as_of: "2021-06-30" } } })],
+      connections: [],
+    });
+    expect(data?.nodes[0]?.metrics).toEqual([{ name: "apr_drag", value: "18.99" }]);
+  });
 });

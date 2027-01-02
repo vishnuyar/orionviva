@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { anatomyBody, bodyHasLiveNodes, bodyNodeSlot, emptySilhouetteBody } from "../../surface/body-anatomy";
 import { bodyFocusPath, bodyOrbIsCompact, bodyParentId, layoutFinancialBody, layoutSilhouettes, BODY_FIELD_HEIGHT, BODY_FIELD_WIDTH } from "../../surface/body-layout";
-import { UNSEEN_CLUSTER_ID, unseenGhosts, unseenLabel, type BodyAnswerCopy, type BodyEvidenceFocus, type BodyViewpoint } from "../../surface/body-viewpoint";
+import { UNSEEN_CLUSTER_ID, strainReason, unseenGhosts, unseenLabel, type BodyAnswerCopy, type BodyEvidenceFocus, type BodyViewpoint } from "../../surface/body-viewpoint";
 import type { BodyNodeView, DocumentPreview, EvidenceLink, FeatureResult, FinancialBodyData } from "../../surface/types";
 import { BodyThreads } from "./BodyThreads";
 import { EvidenceSheet } from "./EvidenceSheet";
@@ -195,6 +195,7 @@ export function FinancialBody({
           {!node.figure?.display && slot === "live" ? <span className="body-orb-ghost-label">{compact ? "No statement" : (node.inferredFrom || "Statement not in this vault")}</span> : null}
           {slot === "template" ? <span className="body-orb-ghost-label">Slot</span> : null}
           {node.ageCue ? <span className="body-orb-age">{node.ageCue}</span> : null}
+          {viewpoint?.kind === "strain" && viewpoint.litIds.includes(node.id) && strainReason(node) ? <span className="body-orb-reason">{strainReason(node)}</span> : null}
         </button>;
       })}
       {evidence ? <EvidenceSheet link={evidence.link} figure={evidence.figure} page={evidence.page} preview={preview} left={sheetLeft} top={sheetTop} receipt={answer?.figures.find((item) => (evidence.figureId && item.id === evidence.figureId) || `${item.written} ${item.what}` === evidence.figure || item.written === evidence.figure) ?? null} onClose={() => onCloseEvidence?.()} onPage={(page) => onEvidencePage?.(page)} /> : null}

@@ -36,6 +36,7 @@ export type BodyAnswerCopy = {
   figures: readonly BodyAnswerFigure[];
   assertions: readonly { id: string; written: string; association: string; associationLabel: string; documentId: string; page: number; claim: string }[];
   premises: readonly { written: string }[];
+  reasons: readonly { id: string; written: string }[];
   figureMissing: boolean;
 };
 
@@ -273,8 +274,39 @@ function answerPremises(turn: TurnView | null): BodyAnswerCopy["premises"] {
   return (turn?.targetPremises ?? []).map((item) => ({ written: item.written }));
 }
 
-function withTurn(copy: Omit<BodyAnswerCopy, "figures" | "assertions" | "premises">, turn: TurnView | null): BodyAnswerCopy {
-  return { ...copy, figures: answerFigures(turn), assertions: answerAssertions(turn), premises: answerPremises(turn) };
+function withTurn(copy: Omit<BodyAnswerCopy, "figures" | "assertions" | "premises" | "reasons"> & { reasons?: BodyAnswerCopy["reasons"] }, turn: TurnView | null): BodyAnswerCopy {
+  return { ...copy, reasons: copy.reasons ?? [], figures: answerFigures(turn), assertions: answerAssertions(turn), premises: answerPremises(turn) };
+}
+
+function organWord(count: number): string {
+  return count === 1 ? "1 organ" : `${count} organs`;
+}
+
+function dependentWord(count: number): string {
+  return count === 1 ? "1 dependent" : `${count} dependents`;
+}
+
+function sharedAsOf(nodes: readonly BodyNodeView[], fallback: string): string {
+  const dates = [...new Set(nodes.map((node) => node.figure?.asOf || "").filter((item) => item.trim()))];
+  if (dates.length === 1) return dates[0];
+  return dates.length ? "" : fallback;
+}
+
+function metricPhrase(name: string, value: string): string {
+  if (name === "utilization") return `utilization ${value}`;
+  if (name === "apr_drag") return `APR ${value}%`;
+  if (name === "reserve_runway_months") return `reserve runway ${value} months`;
+  if (name === "debt_service_ratio") return `debt service ${value}`;
+  if (name === "equity_ratio") return `equity ratio ${value}`;
+  return "";
+}
+
+export function strainReason(node: BodyNodeView): string {
+  return (node.metrics ?? []).map((metric) => metricPhrase(metric.name, metric.value)).filter((item) => item.trim()).join(" · ");
+}
+
+function strainNodes(data: FinancialBodyData): BodyNodeView[] {
+  return liveNodes(data).filter((node) => node.vitality === "strain" || node.vitality === "watch");
 }
 
 export function bodyAnswerCopy(
@@ -292,7 +324,7 @@ export function bodyAnswerCopy(
   const kind = viewpointKind(question, turn?.outcomeTag ?? "");
   const sources = figureLinks(turn);
   if (working && !turn) {
-    return { locked: "", support: "", explanation: "", sources: [], figures: [], assertions: [], premises: [], figureMissing: true };
+    return { locked: "", support: "", explanation: "", sources: [], figures: [], assertions: [], premises: [], reasons: [], figureMissing: true };
   }
   if (kind === "equity" && data) {
     const home = homeNode(data);
@@ -327,31 +359,81 @@ export function bodyAnswerCopy(
   if (kind === "absence" && data) {
     const stale = liveNodes(data).filter((node) => node.presence === "present_stale");
     const missing = ghosts(data).filter((node) => !node.id.startsWith("ghost:") && !/^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/.test(node.name.trim()));
-    const lead = stale[0];
-    const locked = lead?.figure?.display
-      ? datedCopy(lead.figure.display, lead.figure.asOf, "")
-      : (missing[0] ? `${missing[0].name}. Statement not in this vault.` : "No missing or stale figure.");
-    const names = [...stale.map((node) => node.name), ...missing.map((node) => node.name)];
+    const held = [...stale, ...missing];
+    const locked = held.length
+      ? `Missing or stale on ${organWord(held.length)}${data.readOn ? ` as of ${data.readOn}` : ""}.`
+      : "No missing or stale figure.";
+    const names = held.map((node) => node.figure?.display ? `${node.name} ${node.figure.display}` : `${node.name}, no statement`);
     return withTurn({
       locked,
       support: names.slice(0, 4).join(" · "),
       explanation: "Missing statements stay unstated.",
       sources,
-      figureMissing: !lead?.figure?.display,
+      reasons: held.map((node) => ({ id: node.id, written: node.figure?.display ? `${node.name} · ${node.figure.display}${node.figure.asOf ? ` · ${node.figure.asOf}` : ""}` : `${node.name} · no statement` })),
+      figureMissing: !held.length,
+    }, turn);
+  }
+  if (kind === "strain" && data) {
+    const lit = strainNodes(data);
+    const strained = lit.filter((node) => node.vitality === "strain").length;
+    const watched = lit.filter((node) => node.vitality === "watch").length;
+    const asOf = sharedAsOf(lit, data.readOn);
+    const locked = !lit.length
+      ? "No strain or watch on this read."
+      : strained && watched
+        ? `Strain on ${organWord(strained)}, watch on ${organWord(watched)}${asOf ? ` as of ${asOf}` : ""}.`
+        : watched
+          ? `Watch on ${organWord(watched)}${asOf ? ` as of ${asOf}` : ""}.`
+          : `Strain on ${organWord(strained)}${asOf ? ` as of ${asOf}` : ""}.`;
+    return withTurn({
+      locked,
+      support: "",
+      explanation: "Strain stays on the lit rings.",
+      sources: [],
+      reasons: lit.map((node) => ({ id: node.id, written: strainReason(node) ? `${node.name} · ${strainReason(node)}` : node.name })),
+      figureMissing: !lit.length,
+    }, turn);
+  }
+  if (kind === "membrane" && data) {
+    const membranes = membraneIds(data, question);
+    const members = membraneMembers(data, membranes).map((id) => data.nodes.find((node) => node.id === id)).filter((node): node is BodyNodeView => Boolean(node));
+    const titles = data.nodes.filter((node) => membranes.includes(node.id)).map((node) => node.membrane === "individual" ? "Individual" : node.membrane === "joint" ? "Joint" : node.membrane === "trust" ? "Trust" : node.name);
+    const asOf = sharedAsOf(members, data.readOn);
+    const locked = titles.length ? `${titles.join(" and ")}${asOf ? ` as of ${asOf}` : ""}.` : "No legal membrane in this read.";
+    return withTurn({
+      locked,
+      support: members.filter((node) => node.figure?.display).map((node) => `${node.name} ${node.figure!.display}`).slice(0, 4).join(" · "),
+      explanation: "Legal membranes stay as drawn.",
+      sources: [],
+      reasons: members.filter((node) => node.figure?.display).map((node) => ({ id: node.id, written: `${node.name} · ${node.figure!.display}` })),
+      figureMissing: !members.length,
+    }, turn);
+  }
+  if (kind === "dependency" && data) {
+    const starts = dependencyStarts(data, question);
+    const lit = walkDependents(data, starts);
+    const start = data.nodes.find((node) => node.id === starts[0]);
+    const dependents = Math.max(lit.length - starts.length, 0);
+    const locked = start
+      ? `${start.name} · ${dependentWord(dependents)}${data.readOn ? ` as of ${data.readOn}` : ""}.`
+      : "No paycheck flow in this read.";
+    return withTurn({
+      locked,
+      support: "",
+      explanation: "The lit threads are the dependents.",
+      sources: [],
+      reasons: lit.map((id) => data.nodes.find((node) => node.id === id)).filter((node): node is BodyNodeView => Boolean(node)).map((node) => ({ id: node.id, written: node.figure?.display ? `${node.name} · ${node.figure.display}` : node.name })),
+      figureMissing: !start,
     }, turn);
   }
   const leadFigure = turn?.figures[0];
   const locked = leadFigure?.written
     ? datedCopy(leadFigure.written, leadFigure.dated || "", leadFigure.what || "locked figure")
     : firstSentences(turn?.text || "", 1);
-  const explanation = kind === "strain" ? "Strain stays on the lit rings."
-    : kind === "membrane" ? "Legal membranes stay as drawn."
-    : kind === "dependency" ? "The lit threads are the dependents."
-    : (turn?.text?.trim() || "");
   return withTurn({
     locked: locked || (working ? "" : "No locked vault figure in this read."),
     support: "",
-    explanation,
+    explanation: turn?.text?.trim() || "",
     sources,
     figureMissing: !leadFigure?.written,
   }, turn);

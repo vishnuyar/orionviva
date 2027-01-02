@@ -1,4 +1,4 @@
-import type { BodyClarity, BodyConnectionType, BodyConnectionView, BodyFigureView, BodyNodeView, BodyPresence, BodyRole, BodyRollupView, BodyVitality, FinancialBodyData } from "../types";
+import type { BodyClarity, BodyConnectionType, BodyConnectionView, BodyFigureView, BodyMetricView, BodyNodeView, BodyPresence, BodyRole, BodyRollupView, BodyVitality, FinancialBodyData } from "../types";
 import { isRecord, record, textValue } from "./primitives";
 
 const ROLES: readonly BodyRole[] = ["liquidity", "growth", "real_asset", "secured_obligation", "high_friction_drag", "legal_membrane", "income_source", "protection"];
@@ -42,6 +42,18 @@ function inferredFrom(value: unknown): string {
   return textValue(row.description);
 }
 
+function metrics(value: unknown): BodyMetricView[] {
+  if (!Array.isArray(value)) return [];
+  const held: BodyMetricView[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const name = textValue(item.name);
+    const metricValue = textValue(item.value);
+    if (name && metricValue) held.push({ name, value: metricValue });
+  }
+  return held;
+}
+
 function node(value: unknown): BodyNodeView | null {
   const row = record(value);
   const id = textValue(row.id);
@@ -68,6 +80,7 @@ function node(value: unknown): BodyNodeView | null {
     figure: held,
     inferredFrom: inferredFrom(row.inferred_from),
     rollup: rollup(row.rollup),
+    metrics: metrics(record(health.vitality).metrics),
   };
 }
 

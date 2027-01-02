@@ -45,7 +45,7 @@ export function useDeskViewpoint({
 
   return {
     viewpoint,
-    answer: working && !answer?.locked ? { locked: "Locking vault records…", support: "", explanation: "", sources: [], figures: [], assertions: [], premises: [], figureMissing: true } : answer,
+    answer: working && !answer?.locked ? { locked: "Locking vault records…", support: "", explanation: "", sources: [], figures: [], assertions: [], premises: [], reasons: [], figureMissing: true } : answer,
     explaining: explaining && Boolean(answer?.explanation),
     evidence,
     preview,

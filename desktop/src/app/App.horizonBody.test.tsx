@@ -5,12 +5,12 @@ import { horizonSubmit, installResponsiveMatchMedia } from "./App.testSupport";
 import fixture from "./fixtures/financial-body-horizon-v1.json";
 
 const VIEWPOINTS = [
-  { question: "What is missing or stale?", lit: ["Fieldstone Savings", "Hearth Cover"], recede: ["Harborline Card"], lock: "USD 132,750.00", forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "What is missing or stale?", lit: ["Fieldstone Savings", "Hearth Cover"], recede: ["Harborline Card"], lock: "Missing or stale on", forbid: ["USD 0.00", "USD 564,983.88"] },
   { question: "What is my real equity in the home?", lit: ["Primary residence", "Stonepath mortgage"], recede: ["Harborline Card"], lock: "USD 102,000.00 net equity", forbid: ["USD 0.00", "USD 564,983.88"] },
-  { question: "What sits in joint or trust accounts?", lit: ["Household joint checking", "Trust reserve"], recede: ["Harborline Checking"], lock: "USD", forbid: ["USD 564,983.88"] },
-  { question: "What is exposed individually?", lit: ["Harborline Checking"], recede: ["Trust reserve"], lock: "USD", forbid: ["USD 564,983.88"] },
-  { question: "What breaks if my paycheck stops?", lit: ["Lumenfield wages", "Harborline Checking"], recede: ["Trust reserve"], lock: "USD", forbid: ["USD 0.00", "USD 564,983.88"] },
-  { question: "Where is there strain or high utilization?", lit: ["Harborline Card"], recede: ["Trust reserve"], lock: "USD", forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "What sits in joint or trust accounts?", lit: ["Household joint checking", "Trust reserve"], recede: ["Harborline Checking"], lock: "Joint and Trust", forbid: ["USD 564,983.88"] },
+  { question: "What is exposed individually?", lit: ["Harborline Checking"], recede: ["Trust reserve"], lock: "Individual", forbid: ["USD 564,983.88"] },
+  { question: "What breaks if my paycheck stops?", lit: ["Lumenfield wages", "Harborline Checking"], recede: ["Trust reserve"], lock: "Lumenfield wages", forbid: ["USD 0.00", "USD 564,983.88"] },
+  { question: "Where is there strain or high utilization?", lit: ["Harborline Card"], recede: ["Trust reserve"], lock: "Strain on", forbid: ["USD 0.00", "USD 564,983.88", "USD 442.00 Harborline Card"] },
 ] as const;
 
 function installBodyBridge() {

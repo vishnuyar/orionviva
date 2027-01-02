@@ -134,7 +134,16 @@
 .body-orb-name { font-size: var(--text-fine); font-weight: var(--weight-medium); color: var(--ink); }
 .body-orb-figure { font-size: var(--text-fine); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
 .body-orb-ghost-label,
-.body-orb-age { font-size: var(--text-fine); color: var(--muted); }
+.body-orb-age,
+.body-orb-reason { font-size: var(--text-fine); color: var(--muted); }
+.body-orb-compact .body-orb-reason {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + var(--space-xl));
+  transform: translateX(-50%);
+  max-width: 7.5rem;
+  white-space: nowrap;
+}
 .body-role-liquidity { border-color: var(--body-liquidity); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-liquidity-tint)); }
 .body-role-growth { border-color: var(--body-growth); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-growth-tint)); }
 .body-role-secured { border-color: var(--body-secured); background: radial-gradient(circle at 35% 30%, var(--canvas-raised), var(--body-secured-tint)); }

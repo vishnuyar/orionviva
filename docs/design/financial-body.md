@@ -137,10 +137,12 @@ never drawn as zero.
 
 Net worth lights every live orb and writes the total under the body.
 Home equity lights Home and nested Mortgage and states equity with gross
-and mortgage. Missing or stale lights the dashed halos. Paycheck and
-dependency light the wage flow threads and their dependents. Legal
-questions highlight the Individual, Joint, or Trust membranes. Strain
-lights the strain rings.
+and mortgage. Missing or stale lights the dashed halos and summarizes
+those organs. Paycheck and dependency light the wage flow threads and
+their dependents. Legal questions highlight the Individual, Joint, or
+Trust membranes. Strain lights the strain rings and summarizes the lit
+organs. Each lit strain organ states its locked reason when the vault
+holds one.
 
 A quiet `Back` word, or Esc, returns to the full body.
 
