@@ -98,13 +98,28 @@ def test_starter_sample_keeps_known_figures_and_infers_the_mortgage_ghost(tmp_pa
         assert names["Fieldstone Savings"]["presence"] == "present_stale"
         ghosts = [node for node in graph["nodes"]
                   if node["presence"] == "inferred_absent"]
-        assert any("LOAN-A" in (node["name"] or "") or
-                   (node.get("inferred_from") or {}).get("description", "").find("LOAN-A") >= 0
+        ghost_names = {node["name"] for node in ghosts}
+        assert "Stonepath Lending" in ghost_names
+        assert "Brightcard" in ghost_names
+        assert "Westmere" in ghost_names
+        assert "Harborline Checking" not in ghost_names
+        assert "Harborline Card" not in ghost_names
+        assert "Fieldstone Savings" not in ghost_names
+        assert all(node["name"] not in {
+            "CHECK-A", "SAVE-A", "CARD-A", "CARD-B", "CARD-C", "CARD-D",
+            "CARD-E", "BROKER-A", "BROKER-B", "LOAN-A", "CD-A"}
                    for node in ghosts)
+        live = [node for node in graph["nodes"]
+                if node["kind"] != "entity" and node["presence"] != "inferred_absent"]
+        assert len(live) == 3
+        assert len(ghosts) <= 8
         vault.synchronize_read_store()
         payload = OpenedVaultSurfaceProvider(vault).read_surface(
             "financial_body", {"read_on": "2021-06-30"})
         assert payload["contract"] == "FinancialBody.v1"
+        sql_ghosts = {node["name"] for node in payload["nodes"]
+                      if node["presence"] == "inferred_absent"}
+        assert sql_ghosts == ghost_names
         overview = OpenedVaultSurfaceProvider(vault).read_surface(
             "overview", {"read_on": "2021-06-30"})
         assert overview["state"] == "ready"

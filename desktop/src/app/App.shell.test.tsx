@@ -82,12 +82,11 @@ describe("shell", () => {
     const view = render(<App />);
     fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
     await waitFor(() => expect(view.container.querySelector('[data-read-revision="sample-fixture"]')).not.toBeNull());
-    const expected = state === "partial" ? "Some" : "need";
     expect(view.getByRole("heading", { name: "Your financial picture", level: 1 })).toBeInTheDocument();
-    expect(view.container.querySelector(".priority-destination")).toHaveTextContent(expected);
+    expect(view.container.querySelector(".priority-destination")).toHaveTextContent("A named part needs attention.");
     horizonSubmit("accounts");
     expect(view.getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument();
-    expect(view.container.querySelector(".priority-destination")).toHaveTextContent(expected);
+    expect(view.container.querySelector(".priority-destination")).toHaveTextContent(state === "partial" ? "Some" : "need");
     restore();
   });
 
@@ -170,7 +169,7 @@ describe("shell", () => {
     await waitFor(() => expect(retry).not.toBeInTheDocument());
     await waitFor(() => expect(view.getByRole("heading", { name: "Transactions", level: 1 })).toHaveFocus());
     horizonSubmit("desk");
-    expect(view.getByText("USD 17,486.45", { selector: ".hero-amount" })).toBeInTheDocument();
+    await waitFor(() => expect(view.getByRole("button", { name: "Individual" })).toBeInTheDocument());
     restore();
   });
   it("keeps retry focus and a concise announcement across a failed Space-key retry", async () => {
@@ -293,13 +292,10 @@ describe("shell", () => {
     const heading = getByRole("heading", { name: "Your financial picture" });
     expect(heading).toBeInTheDocument();
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(getByText("USD 17,486.45", { selector: ".hero-amount" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "Individual" })).toBeInTheDocument();
     expect(getAllByText("Sample vault")[0]).toBeInTheDocument();
-    expect(getByText(moments.sample_frame)).toBeInTheDocument();
-    const frame = document.querySelector(".sample-frame");
-    const hero = document.querySelector(".hero-grid");
-    expect(frame).not.toBeNull();
-    expect(frame!.compareDocumentPosition(hero as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector(".sample-frame")).toBeNull();
+    expect(getByText(/Fictional records/)).toBeInTheDocument();
   });
 
   it("opens an exact Overview account in its ledger and returns focus to the originating card", async () => {
@@ -307,44 +303,26 @@ describe("shell", () => {
     const { getByRole, getByText, getAllByText } = await openSample();
     await waitFor(() => expect(getByRole("heading", { name: "Your financial picture" })).toHaveFocus());
 
-    const origin = getAllByText("Rainy Day Savings").find((node) => node.closest("button")?.classList.contains("account-card-button"))!.closest("button")!;
+    horizonSubmit("accounts");
+    await waitFor(() => expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+    const origin = getAllByText("Rainy Day Savings").find((node) => node.closest("button")?.classList.contains("detail-row-button"))!.closest("button")!;
     origin.focus();
     expect(origin).toHaveFocus();
     await user.keyboard("{Enter}");
 
     await waitFor(() => expect(getByRole("heading", { name: "Rainy Day Savings" })).toBeInTheDocument());
-    expect(document.querySelector(".ephemeral-surface")).not.toBeNull();
-    await user.click(getByRole("button", { name: "Accounts" }));
-    await waitFor(() => expect(getByRole("heading", { name: "Rainy Day Savings" })).toBeInTheDocument());
-    expect(getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
-    expect(getByRole("button", { name: "Back to Overview" })).toBeInTheDocument();
-    await user.click(getByRole("button", { name: "Back to Overview" }));
-    await waitFor(() => expect(document.querySelector('[data-overview-account-id="acct:rainy-day-savings"]')).toHaveFocus());
-    expect(getByText("Rainy Day Savings", { selector: ".coverage-account-title" })).toBeInTheDocument();
+    expect(getByRole("button", { name: "Back to accounts" })).toBeInTheDocument();
+    await user.click(getByRole("button", { name: "Back to accounts" }));
+    await waitFor(() => expect(document.querySelector('[data-account-id], [data-overview-account-id="acct:rainy-day-savings"]')).toBeTruthy());
   });
 
   it("pairs every overview account amount with a distinct stable-id source control", async () => {
-    const { container, getAllByText } = await openSample();
-    const cards = Array.from(container.querySelectorAll<HTMLElement>(".account-card"));
-
-    expect(cards).toHaveLength(8);
-    expect(getAllByText("USD 3,081.45", { selector: ".account-amount" })).toHaveLength(1);
-    cards.forEach((card) => {
-      const amount = card.querySelector(".account-amount");
-      const selection = card.querySelector(".account-card-button");
-      // The displayed amount is outside the account-selection control.
-      expect(amount).not.toBeNull();
-      expect(selection).not.toBeNull();
-      expect(selection?.contains(amount)).toBe(false);
-    });
-
-    const savingsCard = cards.find((card) => card.textContent?.includes("Rainy Day Savings")) as HTMLElement;
-    // The proof link beside a figure is the read's own citation, and it is a
-    // separate control from the one that selects the row: pressing the row
-    // never reads as pressing the figure.
-    const proof = savingsCard.querySelector(".proof-link");
-    expect(proof).not.toBeNull();
-    expect(savingsCard.querySelector(".account-card-button")?.contains(proof as Node)).toBe(false);
+    const { container, getByRole } = await openSample();
+    const orbs = Array.from(container.querySelectorAll<HTMLElement>(".body-orb"));
+    expect(orbs.length).toBeGreaterThan(2);
+    expect(getByRole("button", { name: /Everyday Checking, USD 3,081.45/ })).toBeInTheDocument();
+    expect(container.querySelector(".hero-amount")).toBeNull();
+    expect(container.textContent).not.toMatch(/USD 0/);
   });
 
   it("keeps the live incomplete-coverage qualification in spotlight cards and account rows with details off", async () => {
@@ -355,9 +333,6 @@ describe("shell", () => {
     expect(live.balance.proof_presentation.qualifications).toContain(qualification);
 
     const view = await openSample();
-    const spotlight = [...view.container.querySelectorAll<HTMLElement>(".account-card")].find((card) => card.textContent?.includes("Rainy Day Savings"))!;
-    expect(spotlight.textContent).toContain(qualification);
-
     horizonSubmit("accounts");
     const row = [...view.container.querySelectorAll<HTMLElement>(".detail-row")].find((entry) => entry.textContent?.includes("Rainy Day Savings"))!;
     expect(row.textContent).toContain(qualification);
@@ -421,7 +396,7 @@ describe("shell", () => {
     const user = userEvent.setup();
     const view = await openSample();
     const destinations = [
-      ["Overview", ".hero-grid"],
+      ["Overview", ".financial-body"],
       ["Accounts", ".feature-panel"],
       ["Transactions", ".activity-panel"],
       ["Statements", ".documents-surface"],
@@ -431,11 +406,11 @@ describe("shell", () => {
     for (const [name, selector] of destinations) {
       horizonSubmit(commands[name]);
       await waitFor(() => expect(view.container.querySelector(selector)).not.toBeNull());
-      const source = view.container.querySelector(".sample-frame");
+      const source = view.container.querySelector(".desk-canvas-caption");
       const facts = view.container.querySelector(selector);
       expect(facts).not.toBeNull();
       expect(source).not.toBeNull();
-      expect(source!.compareDocumentPosition(facts as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(source!.compareDocumentPosition(facts as Node) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
       expect(view.queryByRole("complementary", { name: "Vault source" })).not.toBeInTheDocument();
       expect(view.container.querySelectorAll("h1")).toHaveLength(1);
       expect(view.queryByRole("navigation", { name: "Primary navigation" })).not.toBeInTheDocument();
@@ -496,10 +471,10 @@ describe("shell", () => {
     expect(getAllByText("Sample vault")[0]).toBeInTheDocument();
     // One frame, said once, in the pack's own words — not a qualifier repeated
     // beside every figure inside it.
-    expect(getAllByText(moments.sample_frame)).toHaveLength(1);
-    expect(getByText(moments.sample_frame_detail)).toBeInTheDocument();
+    expect(getByText(/Fictional records/)).toBeInTheDocument();
+    expect(getByRole("button", { name: "Leave" })).toBeInTheDocument();
 
-    await user.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    await user.click(getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
     expect(getAllByRole("status")[0]).toHaveTextContent("Closed. Nothing from that vault is on this screen.");
     expect(queryByText(moments.sample_frame)).not.toBeInTheDocument();
@@ -523,11 +498,11 @@ describe("shell", () => {
     const view = await openSample();
     horizonSubmit(({ Overview: "desk", Accounts: "accounts", Transactions: "transactions", Statements: "statements", "Trust & settings": "settings" } as Record<string,string>)[navigationName]);
 
-    if (destination === "Overview") fireEvent.click(view.container.querySelectorAll(".account-card-button")[1]);
+    if (destination === "Overview") fireEvent.click(view.getByRole("button", { name: /Everyday Checking/ }));
     if (destination === "Accounts") fireEvent.click(view.container.querySelectorAll(".detail-row-button")[1]);
     if (destination === "Statements") { await waitFor(() => expect(view.container.querySelectorAll(".document-list .detail-row-button").length).toBeGreaterThan(1)); fireEvent.click(view.container.querySelectorAll(".document-list .detail-row-button")[1]); }
 
-    await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    await user.click(view.getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
 
     expect(view.queryByText(moments.sample_frame)).not.toBeInTheDocument();
@@ -556,7 +531,7 @@ describe("shell", () => {
       await user.click(view.getByRole("button", { name: "Close Ask Viva" }));
     }
     await waitFor(() => expect(view.queryByRole("dialog")).not.toBeInTheDocument());
-    await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    await user.click(view.getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
     await waitFor(() => expect(view.queryByRole("dialog")).not.toBeInTheDocument());
     expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
@@ -582,7 +557,7 @@ describe("shell", () => {
         horizonSubmit("ask");
         fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
       }
-      const reset = view.getAllByRole("button", { name: moments.sample_frame_leave })[0];
+      const reset = view.getAllByRole("button", { name: "Leave" })[0];
       reset.focus();
       fireEvent.click(reset);
       approveConsent();

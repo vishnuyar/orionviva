@@ -13,12 +13,10 @@ import { ConversationDrawer } from "../features/conversation/ConversationDrawer"
 import { Documents } from "../features/documents/Documents";
 import { HorizonIntake } from "../features/desk/HorizonIntake";
 import { DropOverlay } from "../features/desk/DropOverlay";
-import { LivingBrief } from "../features/desk/LivingBrief";
 import { FinancialBody } from "../features/desk/FinancialBody";
 import { EphemeralSurface } from "../features/desk/EphemeralSurface";
 import { ConsentCard } from "../features/desk/ConsentCard";
 import { importConsent, modelConsent, vaultConsent } from "../surface/consent";
-import { useDeskCoverage } from "./useDeskCoverage";
 import { useDeskFinancialBody } from "./useDeskFinancialBody";
 import { useDeskConsent } from "./useDeskConsent";
 import { useDeskEphemeral } from "./useDeskEphemeral";
@@ -27,7 +25,7 @@ import { Plans } from "../features/plans/Plans";
 import { Review } from "../features/review/Review";
 import { Trust } from "../features/trust/Trust";
 import { resolveEvidenceTarget } from "../surface/evidence";
-import type { ActionResult, ConversationData, ConversationGoalDraft, DeclineReason, Destination, EvidenceLink, FeatureResult, NoticeKind, PlanDraftResult, PlanPayload, QuestionActionState, ReviewTransactionTarget } from "../surface/types";
+import type { ActionResult, ConversationData, ConversationGoalDraft, DeclineReason, Destination, EvidenceLink, FeatureResult, FinancialBodyData, NoticeKind, PlanDraftResult, PlanPayload, QuestionActionState, ReviewTransactionTarget } from "../surface/types";
 import { deskCommand } from "./deskRouting";
 import type { LazyDestination } from "./session";
 import { useEvidenceDialog } from "./useEvidenceDialog";
@@ -48,11 +46,6 @@ const pageCopy: Record<Destination, { title: string; intro: string }> = {
   trust: { title: "Trust & settings", intro: "This vault stays on this computer." },
 };
 
-function leadSentence(detail: string): string {
-  const trimmed = detail.trim();
-  const period = trimmed.indexOf(". ");
-  return period === -1 ? trimmed : trimmed.slice(0, period + 1);
-}
 // Notice kinds select their marks. Success uses a tick; refusal uses only its border.
 const noticeIcons: Record<NoticeKind, ReactNode> = { acknowledged: <Check />, refused: null };
 type Overlay = null | { kind: "conversation"; requestId: number; mode: "ask" | "review" } | { kind: "evidence"; selection: { figureId: string; requestId: number } } | { kind: "account_transaction"; requestId: number; accountId: string };
@@ -82,7 +75,7 @@ export function ConversationDialogShell({ resetKey, drawerRef, closeRef, onDismi
   return <><div className="conversation-backdrop" aria-hidden="true" onClick={onDismiss} /><aside ref={drawerRef} id="viva-conversation-drawer" className="conversation-drawer" role="dialog" aria-modal="true" aria-labelledby="viva-conversation-title" aria-describedby="viva-conversation-description" tabIndex={-1}><header className="conversation-topline"><div><h2 id="viva-conversation-title">{title}</h2><p id="viva-conversation-description">{description}</p></div><button ref={closeRef} className="conversation-close" type="button" onClick={onDismiss} aria-label={`Close ${title}`}><X size={18} /></button></header><FeatureBoundary resetKey={resetKey}>{children}</FeatureBoundary></aside></>;
 }
 
-export function App() {
+export function App({ browserSession = false }: { browserSession?: boolean } = {}) {
   const control = useSurfaceSession((gesture, paths) => documentDropped(gesture, paths));
   const proofPreference = useProofPreference();
   const { session } = control;
@@ -90,12 +83,15 @@ export function App() {
   const surface = { ...session.snapshot, documents: documentPages.result };
   const plansResult = surface.plans ?? { state: "absent" as const, reason: "not_read" };
   const reviewResult = surface.review ?? { state: "unavailable" as const, reason: "not_served" };
-  const deskAccounts = surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input" ? surface.overview.data.accounts : [];
-  const deskCoverage = useDeskCoverage(deskAccounts.map((account) => account.id), control.readAccountLedger, session.readRevision);
   const financialBody = useDeskFinancialBody(control.readFinancialBody, session.readRevision, Boolean(session.source) && session.destination === "overview");
   const financialBodyReady = financialBody.state === "ready" || financialBody.state === "partial" || financialBody.state === "needs_input";
-  const financialBodyExpanded = financialBodyReady && financialBody.data.nodes.some((node) => node.membrane === "joint" || node.membrane === "trust");
-  const financialBodyEmpty = financialBodyReady && surface.overview.state === "ready" && surface.overview.data.accounts.length === 0 && !financialBody.data.nodes.some((node) => node.kind !== "entity");
+  const overviewSettledEmpty = (surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input") && surface.overview.data.accounts.length === 0;
+  const emptyDeskBody: FinancialBodyData = { contract: "FinancialBody.v1", readOn: "", roots: ["entity:individual"], nodes: [{ id: "entity:individual", kind: "entity", parentId: "", name: "Individual", presence: "present_current", membrane: "individual", role: "legal_membrane", vitality: "calm", clarity: "fresh", ageCue: "", figure: null, inferredFrom: "", rollup: null }], declaredAbsent: [], connections: [] };
+  const deskBody: FeatureResult<FinancialBodyData> = financialBodyReady
+    ? financialBody
+    : overviewSettledEmpty
+      ? { state: "ready", data: emptyDeskBody }
+      : financialBody;
   const modelConnected = (session.settings.state === "ready" || session.settings.state === "partial" || session.settings.state === "needs_input") && session.settings.data.canSend;
   const ephemeral = useDeskEphemeral({ overview: surface.overview, activity: surface.activity, conversation: surface.conversation, ask: session.askAction, readAccountLedger: control.readAccountLedger, revision: session.readRevision, modelConnected });
   const [vaultDirectory, setVaultDirectory] = useState("");
@@ -155,6 +151,12 @@ export function App() {
   const priorityRetryRef = useRef<HTMLButtonElement>(null);
   // Focus ownership is recorded while Retry exists and ends when focus or context moves.
   const destinationRetryFocus = useRef<{ source: typeof session.source; requestId: number; destination: Destination; button: HTMLButtonElement; navigationDestination?: Destination } | null>(null);
+  useLayoutEffect(() => {
+    if (!session.source || session.phase === "opening") return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) return;
+    pageTitleRef.current?.focus();
+  }, [session.source, session.requestId, session.phase]);
   useLayoutEffect(() => {
     const held = destinationRetryFocus.current;
     if (!held) return;
@@ -307,7 +309,7 @@ export function App() {
     setOverlay(null);
     try {
       const opened = await control.openSampleVault(sampleVersion);
-      if (opened) requestAnimationFrame(() => pageTitleRef.current?.focus());
+      if (opened) pageTitleRef.current?.focus();
     } finally {
       anyVaultOpen.current = false;
     }
@@ -382,17 +384,6 @@ export function App() {
     setSelectedMovement(movementId);
     control.selectMovement(movementId);
     control.navigate("activity");
-  }
-  async function inspectOverviewDocument(documentId: string) {
-    control.navigate("documents");
-    if (!await control.ensureDestination("documents")) return;
-    control.selectDocument(documentId);
-    setPendingDocumentFocus({ target: "document", documentId, requestId: session.requestId, nonce: ++pendingFocusNonce.current });
-  }
-  async function inspectOverviewAccount(accountId: string) {
-    control.selectAccount(accountId);
-    ephemeral.open({ kind: "account", accountId });
-    void control.ensureDestination("activity");
   }
   async function openAccountLedger(accountId: string) {
     ephemeral.dismiss();
@@ -604,27 +595,15 @@ export function App() {
   </main>;
   return <div className={frame ? "app-shell desk-shell app-shell-sample" : "app-shell desk-shell"} inert={accountTransactionOpen ? true : undefined} aria-hidden={accountTransactionOpen ? true : undefined}>
     <DropOverlay active={control.dragHovering} />
-    {/* One frame, said once, around the whole place — never a qualifier on
-        each sentence inside it. A qualifier on one figure quietly claims the
-        unqualified figures beside it are different, and a person weighing up
-        this product ends up reading our disclaimers instead of the picture we
-        say we can draw. Its words are the engine's, and leaving is the one
-        action beside them. */}
     {openingVault ? samplePreparationStatus || <div className="action-explanation" id="vault-application-waiting" role="status">The vault is opening and its first authoritative read is still pending. Other actions are unavailable until it answers.</div> : null}
-    {openingVault && control.hostAvailable ? vaultForm : null}
     {control.closingVault && <div className="action-explanation" id="vault-close-waiting" role="status">Closing vault… Wait for OrionViva to end access.</div>}
-    {frame ? <div className="sample-frame" role="note" aria-label={frame.title}><div className="sample-frame-copy"><strong>{frame.title}</strong><span>{leadSentence(frame.detail)}</span><span className="sample-frame-rest">{frame.detail}</span></div><button className="secondary-button sample-frame-leave" type="button" aria-disabled={openingVault || control.closingVault} aria-describedby={control.closingVault ? "vault-close-waiting" : openingVault ? "vault-application-waiting" : undefined} onClick={requestLeave}>{control.closingVault ? "Closing vault…" : frame.leave}</button></div> : null}
     <span className="visually-hidden">{surface.disclosure.title}</span>
     <span className="visually-hidden">{surface.disclosure.subtitle}</span>
     <span className="visually-hidden">{surface.disclosure.detail}</span>
     <main className="main-content" aria-hidden={accountTransactionOpen ? true : undefined} inert={openingVault || Boolean(evidenceSelection) || conversationOpen || accountTransactionOpen ? true : undefined}>
-      {session.destination !== "overview" ? <button className="text-button desk-back" type="button" onClick={() => navigate("overview")}>← Back to Desk</button> : null}
-      {!frame && session.source ? <button className="text-button desk-close-vault" type="button" aria-disabled={control.closingVault} onClick={requestLeave}>{control.closingVault ? "Closing vault…" : "Close this vault"}</button> : null}
-      {session.destination === "trust" && control.hostAvailable ? vaultForm : null}
       <StatusNotice notice={session.notice} onDismiss={() => control.setNotice(null)} icons={noticeIcons} dismissIcon={<X size={15} />} />
       {documentPages.detail.state === "pending" && !evidenceSelection ? <p className="action-explanation" role="status">Finding the source document in the active vault…</p> : null}
       <div className="content-wrap" data-read-revision={session.readRevision || undefined}><div className="page-heading"><div><div className="kicker">{pageCopy[session.destination].intro}</div><h1 ref={pageTitleRef} id="page-title" tabIndex={-1}>{pageCopy[session.destination].title}</h1></div></div>
-        {session.destination === "overview" && session.source && !session.source.frame && !priorityLoading && !session.priorityRetryable && surface.overview.state === "ready" && surface.overview.data.accounts.length === 0 ? <section className="feature-panel first-statement-guide" aria-labelledby="first-statement-title"><h2 id="first-statement-title">Start with a statement</h2><p>Add one statement. The original is saved here, and the result says what posted.</p><div className="first-statement-actions">{control.settingsAvailable ? <button className="secondary-button" type="button" onClick={() => { navigate("trust"); requestAnimationFrame(() => pageTitleRef.current?.focus()); }}>Check document-reading settings</button> : null}<button className="primary-button" type="button" onClick={openDocuments}>Go to statements</button></div></section> : null}
         {session.source && lazyDestination && (destinationRead === "loading" || destinationRead === "retrying" || destinationRead === "failed") ? <div className="feature-panel priority-read-callout">
           <div className="empty-state"><div role="status" aria-live="polite" aria-atomic="true"><strong>{destinationRead === "retrying" ? `Retrying ${pageCopy[lazyDestination].title}` : destinationRead === "loading" ? `Reading ${pageCopy[lazyDestination].title}` : destinationHasPreviousData ? `${pageCopy[lazyDestination].title} could not be refreshed` : `${pageCopy[lazyDestination].title} could not be read`}</strong><span>{destinationRead === "loading" ? "This screen is loading. Other screens remain available." : destinationRead === "retrying" ? "Trying this screen again." : destinationHasPreviousData ? "The last complete view remains below and may be stale." : "Try loading this screen again."}</span></div>{destinationRead !== "loading" ? <button onFocus={(event) => { if (!overlay) destinationRetryFocus.current = { source: session.source, requestId: session.requestId, destination: session.destination, button: event.currentTarget }; }} onBlur={() => { destinationRetryFocus.current = null; }} className="secondary-button" type="button" aria-disabled={destinationRead === "retrying"} onClick={() => { if (destinationRead === "failed") void control.retryDestinationRead(lazyDestination); }}>Retry this screen</button> : null}</div>
         </div> : null}
@@ -635,7 +614,8 @@ export function App() {
             : session.priorityRetryOutcome === "succeeded" ? <span role="status" aria-live="polite">Your financial picture is up to date.</span> : null}
         </div> : null}
         {priorityLoading && (session.destination === "overview" || session.destination === "accounts") ? null : <FeatureBoundary key={`destination-${session.requestId}-${session.destination}`} resetKey={`${session.requestId}-${session.destination}`}>
-          {session.destination === "overview" && (financialBodyExpanded || financialBodyEmpty) ? <FinancialBody result={financialBody} /> : session.destination === "overview" ? <LivingBrief result={surface.overview} reviewResult={reviewResult} activityResult={surface.activity} selectedAccount={session.selectedAccount} showVerificationDetails={proofPreference.showVerificationDetails} coverageByAccount={deskCoverage} onOpenEvidence={openEvidenceDocument} onInspectAccount={inspectOverviewAccount} onOpenNetWorth={(figureId) => ephemeral.open({ kind: "net_worth", figureId })} onOpenGroup={(label) => ephemeral.open({ kind: "group", label })} onOpenCoverage={(accountId, month) => { ephemeral.open({ kind: "coverage", accountId, month }); void control.ensureDestination("activity"); }} onNavigate={navigate} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} /> : null}
+          {session.destination === "overview" && (surface.overview.state === "partial" || surface.overview.state === "needs_input") ? surface.overview.issues.map((issue) => <p className="picture-status" key={issue.code}>{issue.message}</p>) : null}
+          {session.destination === "overview" ? <FinancialBody result={deskBody} /> : null}
           {session.destination === "review" && resolvedReview ? <p className="review-next-step" role="status">{reviewReceipt} {nextReviewItem ? "The next available item is marked below." : reviewData && reviewData.remainingCount === 0 && reviewData.actionableCount === 0 ? "Nothing else needs your review." : "Check the review list for remaining items."}</p> : null}
           {session.destination === "review" && <Review onOpenSourceDocument={(documentId, page) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Source section needing review", relation: "attests", page: String(page ?? 1) }, false, page)} nextItemId={nextReviewItem?.id} result={reviewResult} onOpenQuestion={openReviewQuestion} onOpenTransaction={openReviewTransaction} />}
           {session.destination === "accounts" && openedAccount && (surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input") ? <AccountLedger accountId={openedAccount} loadingAccountName={surface.overview.data.accounts.find((account) => account.id === openedAccount)?.name} requestedReviewTarget={reviewTransaction?.target} backLabel={reviewTransaction ? "Back to Review" : accountOrigin?.kind === "overview" ? "Back to Overview" : undefined} read={control.readAccountLedger} activityResult={surface.activity} conversationResult={surface.conversation} correction={control.activityCorrectionAvailable ? { state: session.activityAction, onAssignClassification: async (movementIds, categoryId, subcategoryId) => await control.assignActivityClassification(movementIds, categoryId, subcategoryId) ?? null, onAddTags: async (movementIds, tagIds) => await control.addActivityTags(movementIds, tagIds) ?? null, onRemoveTags: async (movementIds, tagIds) => await control.removeActivityTags(movementIds, tagIds) ?? null } : null} onBack={reviewTransaction ? returnToReview : returnFromAccount} onOpenEvidence={openEvidenceDocument} onOpenQuestion={(questionId, movementId) => openReviewQuestion(questionId, reviewTransaction?.itemId ?? "", movementId)} onReviewTransfer={reviewMovement} onDrawerOpenChange={setAccountTransactionOverlay} drawerActive={accountTransactionOpen} renderOverlay={(content) => createPortal(content, document.body)} pageTitleRef={pageTitleRef} /> : session.destination === "accounts" ? <Accounts result={surface.overview} selectedAccount={session.selectedAccount} onOpenAccount={(accountId) => { setAccountOrigin({ kind: "accounts", accountId }); setOpenedAccount(accountId); }} showVerificationDetails={proofPreference.showVerificationDetails} onSelectAccount={control.selectAccount} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onExploreSample={openSampleVault} openingSample={openingVault} /> : null}
@@ -646,7 +626,10 @@ export function App() {
         </FeatureBoundary>}
         </section>
       </div>
-      <HorizonIntake askAvailable={control.askAvailable} voiceAvailable={voice.available} voiceListening={voice.listening} voiceTranscript={voice.transcript} voiceNote={voice.note} working={session.askAction.state === "working"} attachAvailable={control.captureAvailable} onAsk={askFromHorizon} onVoice={voice.start} onVoiceStop={voice.stop} onVoiceCancel={voice.cancel} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} />
+      <div className="desk-horizon-stack">
+        {browserSession || frame ? <p className="desk-canvas-caption">{browserSession ? "Browser session. Vault stays here." : null}{browserSession && frame ? " " : null}{frame ? <>Fictional records. <button className="text-button desk-sample-leave" type="button" aria-disabled={openingVault || control.closingVault} aria-describedby={control.closingVault ? "vault-close-waiting" : openingVault ? "vault-application-waiting" : undefined} onClick={requestLeave}>{control.closingVault ? "Closing vault…" : "Leave"}</button></> : null}</p> : null}
+        <HorizonIntake askAvailable={control.askAvailable} voiceAvailable={voice.available} voiceListening={voice.listening} voiceTranscript={voice.transcript} voiceNote={voice.note} working={session.askAction.state === "working"} attachAvailable={control.captureAvailable} onAsk={askFromHorizon} onVoice={voice.start} onVoiceStop={voice.stop} onVoiceCancel={voice.cancel} onAttach={() => { openDocuments(); if (control.filePickerAvailable) void chooseDocuments(); }} />
+      </div>
     </main>
     {conversationOpen && <ConversationDialogShell mode={conversationSelection?.mode} resetKey={`${session.requestId}-conversation-${conversationSelection?.mode}`} drawerRef={conversationDrawerRef} closeRef={conversationCloseRef} onDismiss={conversationDialog.dismissAndRestore}><ConversationDrawer onOpenTrust={() => { conversationDialog.cancelPendingRestore(); setOverlay(null); navigate("trust"); }} onOpenSourceDocument={(documentId: string, page: number) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Saved source", relation: "attests", page: String(page) }, false, page)} onContinueAllocation={conversationContext.continueAllocation} context={{ mode: conversationContext.contextMode, onNewConversation: conversationContext.startNewConversation, canContinue: conversationContext.canContinuePreviousConversation, onContinueConversation: conversationContext.continuePreviousConversation }} starterQuestions={starterQuestions} onClearAccountingContext={() => setAccountingContext(null)} accountingContext={accountingContext} onUndoCorrection={control.undoAccountingCorrection} mode={conversationSelection?.mode} result={surface.conversation} selectedQueue={session.selectedQueue} onSelectQueue={control.selectQueue} onOpenFigure={openConversationFigure} onReviewPlan={(draft: ConversationGoalDraft) => { conversationDialog.cancelPendingRestore(); setPlanActionReceipt(null); setConversationPlanDraft({ state: "settled", kind: draft.kind, message: draft.message, reason: draft.reason, draft: draft.draft }); control.navigate("plans"); setOverlay(null); requestAnimationFrame(() => (document.getElementById("plans-draft-title") ?? pageTitleRef.current)?.focus()); }} ask={control.askAvailable ? { state: session.askAction, onAsk: (question: string, mirrored: boolean, planRequest = false, contextMode = "new_question", movementIds?: readonly string[]) => { const recovery = conversationContext.consumeContinuationRecovery(contextMode, Boolean(movementIds?.length)); conversationContext.questionSubmitted(question, Boolean(movementIds?.length)); void control.askViva(question, mirrored, planRequest, contextMode, movementIds, recovery); } } : null} controls={{ state: session.questionAction, onAnswer: answerQuestion, onConfirm: confirmProposal, onDecline: declineQuestion }} />{conversationSelection?.mode === "review" && resolvedReview && nextReviewItem ? <div className="review-next-step"><span>{reviewReceipt}</span><button className="secondary-button" type="button" onClick={() => {
       if (nextReviewItem.target.kind === "transaction") { conversationDialog.cancelPendingRestore(); setOverlay(null); openReviewTransaction(nextReviewItem.target, nextReviewItem.id); }

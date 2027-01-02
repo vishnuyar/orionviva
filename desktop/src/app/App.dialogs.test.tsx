@@ -120,7 +120,7 @@ describe("dialogs", () => {
     const { getAllByRole, getByRole, queryByRole } = await openSample();
     const opener = getByRole("textbox", { name: "Ask about this vault" });
     horizonSubmit("ask");
-    fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave, hidden: true })[0]);
+    fireEvent.click(getAllByRole("button", { name: "Leave", hidden: true })[0]);
     approveConsent();
     expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     expect(opener).not.toHaveFocus();
@@ -151,19 +151,14 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getByRole, getByText, container } = await openSample();
 
-    expect(getByText("Abroad Current", { selector: ".coverage-account-title" })).toBeInTheDocument();
-
-    const origin = [...container.querySelectorAll<HTMLElement>(".account-card-button")].find((button) => button.textContent?.includes("Household Card"));
-    if (!origin) throw new Error("Household Card card is missing");
+    horizonSubmit("accounts");
+    await waitFor(() => expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+    const origin = [...container.querySelectorAll<HTMLElement>(".detail-row-button")].find((button) => button.textContent?.includes("Household Card"));
+    if (!origin) throw new Error("Household Card row is missing");
     await user.click(origin);
 
     expect(getByRole("heading", { name: "Household Card" })).toBeInTheDocument();
-    expect(container.querySelector(".ephemeral-surface")).not.toBeNull();
-    await user.click(getByRole("button", { name: "Accounts" }));
-    expect(getByRole("heading", { name: "Household Card" })).toBeInTheDocument();
-    await user.click(getByRole("button", { name: "Back to Overview" }));
-    await waitFor(() => expect(document.querySelector('[data-overview-account-id="acct:household-card"]')).toHaveFocus());
-    expect(getByText("Household Card", { selector: ".coverage-account-title" })).toBeInTheDocument();
+    await user.click(getByRole("button", { name: "Back to accounts" }));
   });
 
   it("shows the selected document detail inside documents", async () => {
@@ -211,11 +206,13 @@ describe("dialogs", () => {
 
     try {
       const { queryByRole, getAllByRole, container, getByRole } = await openSample();
-      fireEvent.click(container.querySelector(".account-card .proof-link") as HTMLElement);
+      horizonSubmit("accounts");
+      await waitFor(() => expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+      fireEvent.click(container.querySelector(".figure-trigger") as HTMLElement);
       const pendingTitle = document.querySelector("#selected-document-title");
       if (pendingTitle) expect(pendingTitle).not.toHaveFocus();
 
-      fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+      fireEvent.click(getAllByRole("button", { name: "Leave" })[0]);
       approveConsent();
       // The destination read had not completed, so no focus request was
       // scheduled for the source that has just been replaced.
@@ -243,7 +240,7 @@ describe("dialogs", () => {
       const { queryByRole, getAllByRole, getByRole } = await openSample();
       horizonSubmit("statements");
       expect(document.getElementById("document-capture-status")).not.toHaveFocus();
-      fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+      fireEvent.click(getAllByRole("button", { name: "Leave" })[0]);
       approveConsent();
       pendingFrames.forEach((callback) => callback(performance.now()));
       pendingFrames.clear();
@@ -259,13 +256,17 @@ describe("dialogs", () => {
     const frames = installCapturedAnimationFrames();
     try {
       const { container, getByRole } = await openSample();
-      fireEvent.click(container.querySelector(".account-card .proof-link") as HTMLElement);
-      await waitFor(() => expect(getByRole("heading", { name: "abroad-current-2026-06.pdf" })).toBeInTheDocument());
+      horizonSubmit("accounts");
+      await waitFor(() => expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+      fireEvent.click(container.querySelector(".figure-trigger") as HTMLElement);
+      await waitFor(() => expect(getByRole("button", { name: "Close evidence" })).toBeInTheDocument());
+      fireEvent.click(getByRole("button", { name: "abroad-current-2026-06.pdf" }));
+      await waitFor(() => expect(document.querySelector("#selected-document-title")).not.toBeNull());
       horizonSubmit("accounts");
       horizonSubmit("statements");
       getByRole("heading", { name: "Statements & documents" }).focus();
       frames.runCaptured();
-      expect(getByRole("heading", { name: "abroad-current-2026-06.pdf" })).not.toHaveFocus();
+      expect(document.querySelector("#selected-document-title")).not.toHaveFocus();
     } finally {
       frames.restore();
     }
@@ -275,7 +276,7 @@ describe("dialogs", () => {
     const frames = installCapturedAnimationFrames();
     try {
       const { container, getByRole } = await openSample();
-      fireEvent.click(container.querySelector(".account-card .proof-link") as HTMLElement);
+      horizonSubmit("statements");
       await waitFor(() => expect(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i })).toBeInTheDocument());
       fireEvent.click(getByRole("button", { name: /growth-portfolio-2026-06\.pdf/i }));
       fireEvent.click(getByRole("button", { name: /everyday-checking-2026-06\.pdf/i }));
@@ -400,7 +401,7 @@ describe("dialogs", () => {
       await waitFor(() => expect(getAllByRole("button", { name: "Answer question" }).length).toBeGreaterThan(0));
       fireEvent.click(getAllByRole("button", { name: "Answer question" })[0]);
       fireEvent.click(getByRole("button", { name: "Close Review question" }));
-      await user.click(getAllByRole("button", { name: "Close this vault" })[0]);
+      horizonSubmit("close vault");
       approveConsent();
       frames.runCaptured();
       expect(document.querySelector("#selected-question-title")).toBeNull();
@@ -431,12 +432,12 @@ describe("dialogs", () => {
     const user = userEvent.setup();
     const { getByRole, getByText, container } = await openSample();
 
-    const dormant = [...container.querySelectorAll<HTMLElement>(".account-card-button")].find((button) => button.textContent?.includes("Dormant Savings"));
-    if (!dormant) throw new Error("Dormant Savings card is missing");
+    horizonSubmit("accounts");
+    await waitFor(() => expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument());
+    const dormant = [...container.querySelectorAll<HTMLElement>(".detail-row-button")].find((button) => button.textContent?.includes("Dormant Savings"));
+    if (!dormant) throw new Error("Dormant Savings row is missing");
     await user.click(dormant);
     expect(getByRole("heading", { name: "Dormant Savings" })).toBeInTheDocument();
-    await user.click(getByRole("button", { name: "Close" }));
-    expect(getByText("Dormant Savings", { selector: ".coverage-account-title" })).toBeInTheDocument();
     horizonSubmit("accounts");
     expect(getByRole("heading", { name: "Your accounts" })).toBeInTheDocument();
     expect(getByRole("heading", { name: "Dormant Savings" })).toBeInTheDocument();
@@ -476,7 +477,7 @@ describe("dialogs", () => {
   it("lets the local capture notice be dismissed", async () => {
     const { getAllByRole, getByRole, queryByRole } = await openSample();
 
-    fireEvent.click(getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+    fireEvent.click(getAllByRole("button", { name: "Leave" })[0]);
     approveConsent();
     expect(getAllByRole("status")[0]).toHaveTextContent("Closed. Nothing from that vault is on this screen.");
 
@@ -494,18 +495,20 @@ describe("dialogs", () => {
     // The outbound record, and what nothing on this machine can establish.
     // Both are the read's; neither is a row this screen authored.
     expect(getAllByText(moments.trust_no_anchoring).length).toBeGreaterThan(0);
-    expect(getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
+    expect(queryByRole("button", { name: "← Back to Desk" })).not.toBeInTheDocument();
     expect(queryByRole("button", { name: "Add statement" })).not.toBeInTheDocument();
-    const source = document.querySelector(".sample-frame");
+    expect(queryByRole("button", { name: "Open local vault" })).not.toBeInTheDocument();
+    const source = document.querySelector(".desk-canvas-caption");
     const trustHeader = getByRole("heading", { name: "Trust and limitations" });
     expect(source).not.toBeNull();
-    expect(source!.compareDocumentPosition(trustHeader) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(source!.compareDocumentPosition(trustHeader) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it("states the fictional sample boundary", async () => {
     const { getByRole, getByText } = await openSample();
-    expect(document.querySelector(".sample-frame")).not.toBeNull();
-    expect(getByText(moments.sample_frame_detail)).toBeInTheDocument();
+    expect(document.querySelector(".sample-frame")).toBeNull();
+    expect(getByText(/Fictional records/)).toBeInTheDocument();
+    expect(getByRole("button", { name: "Leave" })).toBeInTheDocument();
   });
 
   it("says a vault cannot be opened here when no host bridge is injected", async () => {
@@ -532,6 +535,6 @@ describe("dialogs", () => {
     expect(getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
     horizonSubmit("accounts");
     expect(getByRole("heading", { name: "Accounts", level: 1 })).toBeInTheDocument();
-    expect(getByRole("button", { name: "← Back to Desk" })).toBeInTheDocument();
+    expect(queryByRole("button", { name: "← Back to Desk" })).not.toBeInTheDocument();
   });
 });

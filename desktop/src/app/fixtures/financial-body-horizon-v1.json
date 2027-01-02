@@ -1514,8 +1514,8 @@
           "liquidity": "253425.88",
           "complete": false,
           "missing": [
-            "ghost:HO-POLICY",
-            "ghost:LOAN-A",
+            "ghost:hearth-cover",
+            "ghost:stonepath-lending",
             "protection:hearth-cover"
           ],
           "gross_assets_display": "USD 1,129,425.88",
@@ -2231,10 +2231,10 @@
         }
       },
       {
-        "id": "ghost:LOAN-A",
+        "id": "ghost:stonepath-lending",
         "kind": "obligation",
         "parent_id": "entity:individual",
-        "name": "LOAN-A",
+        "name": "Stonepath Lending",
         "presence": "inferred_absent",
         "membrane": null,
         "ownership": null,
@@ -2266,7 +2266,7 @@
           "liquidity": null,
           "complete": false,
           "missing": [
-            "ghost:LOAN-A"
+            "ghost:stonepath-lending"
           ],
           "gross_assets_display": "",
           "gross_liabilities_display": "",
@@ -2275,10 +2275,10 @@
         }
       },
       {
-        "id": "ghost:HO-POLICY",
+        "id": "ghost:hearth-cover",
         "kind": "protection",
         "parent_id": "entity:individual",
-        "name": "HO-POLICY",
+        "name": "Hearth Cover",
         "presence": "inferred_absent",
         "membrane": null,
         "ownership": null,
@@ -2310,7 +2310,7 @@
           "liquidity": null,
           "complete": false,
           "missing": [
-            "ghost:HO-POLICY"
+            "ghost:hearth-cover"
           ],
           "gross_assets_display": "",
           "gross_liabilities_display": "",
@@ -2435,10 +2435,10 @@
         }
       },
       {
-        "id": "flow:6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0:ghost:LOAN-A",
+        "id": "flow:6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0:ghost:stonepath-lending",
         "type": "flow",
         "from_id": "acct:harborline-checking",
-        "to_id": "ghost:LOAN-A",
+        "to_id": "ghost:stonepath-lending",
         "evidence": {
           "movement": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-28|-3488.12|Stonepath Lending LOAN-A mortgage installment|0",
           "date": "2021-06-28",
@@ -2448,10 +2448,10 @@
         }
       },
       {
-        "id": "flow:6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0:ghost:HO-POLICY",
+        "id": "flow:6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0:ghost:hearth-cover",
         "type": "flow",
         "from_id": "acct:harborline-checking",
-        "to_id": "ghost:HO-POLICY",
+        "to_id": "ghost:hearth-cover",
         "evidence": {
           "movement": "6c554a02bf0fef1f7e5b5c0f3d749afbe5f1125fa40afd43c48a188e44b9d096|acct:harborline-checking|2021-06-12|-86.00|Hearth Cover HO-POLICY-A premium|0",
           "date": "2021-06-12",

@@ -69,19 +69,29 @@ describe("FinancialBody", () => {
     expect(view.getByRole("button", { name: "Cash" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Investments" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Debt" })).toBeInTheDocument();
-    expect(view.queryByRole("button", { name: "Full anatomy" })).not.toBeInTheDocument();
+    expect(view.queryByRole("button", { name: /Full anatomy/ })).not.toBeInTheDocument();
     expect(view.container.textContent).not.toMatch(/USD 0/);
+  });
+
+  it("does not draw a ghost whose name is an internal account code", () => {
+    const coded: FeatureResult<FinancialBodyData> = { state: "ready", data: { ...data, nodes: [...data.nodes, node({ id: "ghost:card-b", name: "CARD-B", presence: "inferred_absent", clarity: "inferred", figure: null, inferredFrom: "Payment to Brightcard CARD-B", rollup: null })] } };
+    const view = render(<FinancialBody result={coded} />);
+    expect(view.queryByText("CARD-B")).not.toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Primary residence, USD 720,000.00" })).toBeInTheDocument();
   });
 
   it("toggles Full anatomy template slots and returns to the live Desk", () => {
     const partial: FeatureResult<FinancialBodyData> = { state: "ready", data: { ...data, roots: ["entity:individual", "entity:joint"], nodes: data.nodes.filter((item) => item.membrane !== "trust" && item.parentId !== "entity:trust") } };
     const view = render(<FinancialBody result={partial} />);
     expect(view.queryByRole("button", { name: "Trust" })).not.toBeInTheDocument();
-    fireEvent.click(view.getByRole("button", { name: "Full anatomy" }));
+    expect(view.getByRole("button", { name: "Full anatomy off" })).toHaveAttribute("aria-pressed", "false");
+    expect(view.container.querySelector(".body-orb-template")).toBeNull();
+    fireEvent.click(view.getByRole("button", { name: "Full anatomy off" }));
+    expect(view.getByRole("button", { name: "Full anatomy on" })).toHaveAttribute("aria-pressed", "true");
     expect(view.getByRole("button", { name: "Trust" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Reserve" })).toBeInTheDocument();
     expect(view.container.querySelector(".body-orb-template")).not.toBeNull();
-    fireEvent.click(view.getByRole("button", { name: "Full anatomy" }));
+    fireEvent.click(view.getByRole("button", { name: "Full anatomy on" }));
     expect(view.queryByRole("button", { name: "Trust" })).not.toBeInTheDocument();
     expect(view.getByRole("button", { name: "Primary residence, USD 720,000.00" })).toBeInTheDocument();
   });

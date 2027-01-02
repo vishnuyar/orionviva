@@ -206,7 +206,7 @@ it('loads later rows and their source links through the actual bridge client and
   try{
     const app=render(<App/>);
     fireEvent.click(app.getByRole('button',{name:'Try sample data'}));
-    await waitFor(()=>expect(app.getByRole('note',{name:'Invented vault'})).toBeInTheDocument());
+    await waitFor(()=>expect(app.getByLabelText('Financial Body')).toBeInTheDocument());
     horizonSubmit('transactions');
     await waitFor(()=>expect(app.container.querySelectorAll('.activity-movement')).toHaveLength(50));
     for(const count of [100,150,160]){

@@ -63,7 +63,7 @@ STATED_ENVIRONMENT: dict[str, str | None] = {
 # suite renders these same bytes rather than a set of rows composed in the
 # shell, and a screen that drifts from what the backend sends fails here.
 SURFACES = ("overview", "spending", "documents", "conversation", "review", "trust", "activity",
-            "account_ledger", "plans")
+            "account_ledger", "plans", "financial_body")
 
 # What each surface is read with. The day the picture is read on is stated here
 # rather than left to the machine's clock: a total is good as of the day it was
@@ -77,7 +77,8 @@ PARAMETERS: dict[str, dict] = {"overview": {"read_on": TODAY},
                                    "account_id": "acct:everyday-checking",
                                    "limit": 3,
                                },
-                               "plans": {"read_on": TODAY}}
+                               "plans": {"read_on": TODAY},
+                               "financial_body": {"read_on": TODAY}}
 
 
 def _import_path() -> None:

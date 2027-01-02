@@ -16,7 +16,7 @@ async function opened(response: WireResponse) {
   window.orionVivaBridge = { ...base, request: async <T,>(request: { requestId: string; operation: string; payload: Record<string, unknown> }) => { requests.push(request.operation); return base.request<T>(request); } };
   const view = render(<App />);
   fireEvent.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-  await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+  await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
   horizonSubmit("ask");
   await waitFor(() => expect(view.getByText(response.state.text, { normalizer: (text) => text })).toBeInTheDocument());
   return { ...view, restore, requests };

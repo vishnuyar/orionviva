@@ -45,10 +45,10 @@ describe("live Plans handoffs", () => {
       expect(view.getByText("Draft review")).toBeInTheDocument();
       expect(view.getAllByLabelText("Plan name")[0]).toHaveValue("Trip");
 
-      await user.click(view.getAllByRole("button", { name: moments.sample_frame_leave })[0]);
+      await user.click(view.getAllByRole("button", { name: "Leave" })[0]);
       approveConsent();
       await user.click(view.getAllByRole("button", { name: "Try sample data" })[0]);
-      await waitFor(() => expect(view.getByText(moments.sample_frame)).toBeInTheDocument());
+      await waitFor(() => expect(view.getByLabelText("Financial Body")).toBeInTheDocument());
       horizonSubmit("plans");
 
       expect(view.queryByText("Draft review")).not.toBeInTheDocument();
