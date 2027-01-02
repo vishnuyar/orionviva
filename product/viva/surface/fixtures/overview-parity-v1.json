@@ -1905,6 +1905,7 @@
                 "currency": "EUR",
                 "display": "EUR 642.10",
                 "doc_id": "3ccd51ae5b3d150f42f32bdf363bc21bf5714425ea04189ea4d4f184bc8eb4b1",
+                "filename": "abroad-current-2026-06.pdf",
                 "grade": "corroborated"
               },
               "health": {
@@ -1948,6 +1949,7 @@
                 "currency": "USD",
                 "display": "USD 1,250.00",
                 "doc_id": "d260bce3405f23ceac4a368fd4552fb5e59399bef3c2e9e22c1bd2e3438108c2",
+                "filename": "dormant-savings-2025-11.pdf",
                 "grade": "corroborated"
               },
               "health": {
@@ -1991,6 +1993,7 @@
                 "currency": "USD",
                 "display": "USD 3,081.45",
                 "doc_id": "b2f284c31bda0c5d966ee946ae46a6c50621d52117f99885d09b1b0c0754b5e6",
+                "filename": "everyday-checking-2026-06.pdf",
                 "grade": "corroborated"
               },
               "health": {
@@ -2034,6 +2037,7 @@
                 "currency": "USD",
                 "display": "USD 12,500.00",
                 "doc_id": "3782cf884917f3d2794075b6c084cf994e0cd59f7c4a94b46657599682a5d7bd",
+                "filename": "growth-portfolio-2026-06.pdf",
                 "grade": "corroborated"
               },
               "health": {
@@ -2077,6 +2081,7 @@
                 "currency": "USD",
                 "display": "USD 400.00",
                 "doc_id": "a4f4a08820d946b4a77974e840ac16fc66a7462f6102eb539026a80eb6ccc7ef",
+                "filename": "household-card-2026-06.pdf",
                 "grade": "corroborated"
               },
               "health": {
@@ -2120,6 +2125,7 @@
                 "currency": "USD",
                 "display": "USD 980.00",
                 "doc_id": "895b60bc4471d0578f7263cf74ba57ed553c5bcfa3381716c3cf7dd683c69c73",
+                "filename": "joint-checking-2026-06.pdf",
                 "grade": "corroborated"
               },
               "health": {
@@ -2200,6 +2206,7 @@
                 "currency": "USD",
                 "display": "USD 75.00",
                 "doc_id": "0ea3d7d4441eef067e35c39ec91898390d8e9b973585de8c741d737a96d00660",
+                "filename": "travel-card-2026-06.pdf",
                 "grade": "corroborated"
               },
               "health": {
