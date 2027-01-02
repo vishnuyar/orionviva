@@ -42,8 +42,13 @@ describe("FinancialBody", () => {
     expect(view.getByRole("button", { name: "Primary residence, USD 720,000.00" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Stonepath mortgage, -USD 618,000.00" })).toBeInTheDocument();
     expect(view.getByText("May")).toBeInTheDocument();
+    expect(view.getByRole("button", { name: "1 unseen account" })).toBeInTheDocument();
+    expect(view.queryByRole("button", { name: /Hearth Cover premium/ })).not.toBeInTheDocument();
+    fireEvent.click(view.getByRole("button", { name: "1 unseen account" }));
     expect(view.getByText("No statement")).toBeInTheDocument();
     expect(view.getByRole("button", { name: /Hearth Cover premium/ })).toBeInTheDocument();
+    fireEvent.click(view.getByRole("button", { name: "1 unseen account" }));
+    expect(view.queryByRole("button", { name: /Hearth Cover premium/ })).not.toBeInTheDocument();
     expect(view.container.textContent).not.toMatch(/USD 0/);
     expect(view.queryByText("Former brokerage")).not.toBeInTheDocument();
   });

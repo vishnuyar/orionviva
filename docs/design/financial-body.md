@@ -52,7 +52,7 @@ Each node has one presence state.
 | --- | --- | --- |
 | `present_current` | The vault holds a current figure | Solid orb |
 | `present_stale` | The vault holds a figure whose statement is old | Dashed freshness halo |
-| `inferred_absent` | A pay stub or checking outflow names an account or loan whose statement is not yet in the vault | Quiet ghost orb |
+| `inferred_absent` | A pay stub or checking outflow names an account or loan whose statement is not yet in the vault | Named ghost after the unseen ring is expanded |
 | `declared_absent` | The person has said this node is not theirs | Stays out of sight |
 
 `inferred_absent` is a blind spot, not a zero balance. `declared_absent`
@@ -64,13 +64,17 @@ An empty vault shows four quiet silhouettes: Income, Cash, Investments,
 and Debt. They disappear as soon as a real statement arrives.
 
 A populated Desk draws only nodes the vault holds, plus evidence-driven
-ghosts. A checking outflow or pay stub can imply a missing statement. Each
-ghost is one distinct gap, named from the counterparty or issuer in the
-record. An internal account code never appears on the Desk. A citation
-that already belongs to a held account is not drawn again. If the record
-does not name the gap, the Desk leaves it out. The Desk does not keep
-unused slots such as Trust or Mortgage on screen for a household that has
-no such record.
+gaps. A checking outflow or pay stub can imply a missing statement. Each
+gap is named from the counterparty or issuer in the record. An internal
+account code never appears on the Desk. A citation that already belongs
+to a held account is not drawn again. If the record does not name the
+gap, the Desk leaves it out. The Desk does not keep unused slots such as
+Trust or Mortgage on screen for a household that has no such record.
+
+Evidence-backed gaps collapse into one quiet dashed ring, labelled by
+count, such as `9 unseen accounts`. Real orbs dominate. Clicking the ring
+expands the named ghosts; clicking it again collapses them. The Missing
+or stale viewpoint may expand the ring while that viewpoint is lit.
 
 **Full anatomy** is an understated text control beside The Body. It stays
 off until asked, shows **off** or **on** beside the label, and previews
@@ -119,6 +123,34 @@ point: thin cash runway, high utilization, or rising drag.
 
 A dashed halo marks stale data or an inferred-absent blind spot. It does
 not mark a bad balance.
+
+## Viewpoint answers
+
+A question does not open a card over the body. It changes the body's
+viewpoint. The organs the question is about stay lit. The rest recede in
+opacity and chroma and stay on screen.
+
+The locked figure sits under the relevant organ or membrane. The
+explanation follows as a second beat of one or two short financial
+sentences. Every figure comes from locked vault facts. Missing data is
+never drawn as zero.
+
+Net worth lights every live orb and writes the total under the body.
+Home equity lights Home and nested Mortgage and states equity with gross
+and mortgage. Missing or stale lights the dashed halos and summarizes
+those organs. Paycheck and dependency light the wage flow threads and
+their dependents. Legal questions highlight the Individual, Joint, or
+Trust membranes. Strain lights the strain rings and summarizes the lit
+organs. Each lit strain organ states its locked reason when the vault
+holds one.
+
+A quiet `Back` word, or Esc, returns to the full body.
+
+## Evidence sheets
+
+Opening a figure's source brings the attesting statement forward as a
+sheet beside the orb it backs up. The body stays on screen. The page and
+the figure stay linked. There is no evidence drawer.
 
 ## Next sample scope
 

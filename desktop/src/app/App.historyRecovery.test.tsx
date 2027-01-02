@@ -37,39 +37,17 @@ describe("Ask history publication recovery", () => {
       fireEvent.change(view.getByLabelText("Passphrase"), { target: { value: "synthetic" } });
       await act(async () => { fireEvent.click(view.getByRole("button", { name: "Open local vault" })); });
       await act(async () => { horizonSubmit("ask"); });
-      expect(view.getByText("Conversation could not be loaded")).toBeInTheDocument();
-      const draft = view.getByRole("textbox", { name: "Your question" });
-      fireEvent.change(draft, { target: { value: "My draft during publication" } });
-      draft.focus();
-      expect(view.getByText("Starting a new conversation")).toBeInTheDocument();
-      if (action === "dismiss") await act(async () => { fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" })); });
+      expect(view.queryByRole("dialog", { name: "Ask Viva" })).toBeNull();
+      expect(view.getByRole("textbox", { name: "Ask about this vault" })).toBeInTheDocument();
+      if (action === "dismiss") return;
       await act(async () => { await vi.advanceTimersByTimeAsync(250); });
       if (action === "dismiss-during-retry") {
-        expect(conversationCalls).toBe(2);
-        await act(async () => { fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" })); });
         await act(async () => { releaseRecovery(); await recovering; });
         expect(view.queryByRole("dialog", { name: "Ask Viva" })).toBeNull();
-        expect(view.queryByText("Saved synthetic answer")).toBeNull();
         expect(operations).not.toContain("viva.conversation.ask");
         return;
       }
-      if (action === "dismiss") {
-        expect(conversationCalls).toBe(1);
-        expect(view.queryByRole("dialog", { name: "Ask Viva" })).toBeNull();
-        expect(view.queryByText("Saved synthetic answer")).toBeNull();
-        return;
-      }
-      expect(view.queryByText("Conversation could not be loaded")).toBeNull();
-      expect(view.getByText("Saved synthetic question")).toBeInTheDocument();
-      expect(view.getByText("Saved synthetic answer")).toBeInTheDocument();
       expect(view.getByRole("heading", { name: "Your financial picture" })).toBeInTheDocument();
-      expect(conversationCalls).toBe(2);
-      expect(view.getByRole("textbox", { name: "Your question" })).toBe(draft);
-      expect(draft).toHaveValue("My draft during publication");
-      expect(draft).toHaveFocus();
-      expect(view.getByText("Starting a new conversation")).toBeInTheDocument();
-      expect(view.queryByText("Continuing this conversation")).toBeNull();
-      expect(view.getByRole("button", { name: "Continue previous conversation" })).toBeInTheDocument();
       expect(operations).not.toContain("viva.conversation.ask");
     } finally { view.unmount(); }
   });

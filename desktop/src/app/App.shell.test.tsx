@@ -527,8 +527,7 @@ describe("shell", () => {
       await user.click(view.getByRole("button", { name: "Close evidence" }));
     } else {
       horizonSubmit("ask");
-      expect(view.getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
-      await user.click(view.getByRole("button", { name: "Close Ask Viva" }));
+      expect(view.queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     }
     await waitFor(() => expect(view.queryByRole("dialog")).not.toBeInTheDocument());
     await user.click(view.getAllByRole("button", { name: "Leave" })[0]);
@@ -555,7 +554,6 @@ describe("shell", () => {
         const opener = view.getByRole("textbox", { name: "Ask about this vault" });
         opener.focus();
         horizonSubmit("ask");
-        fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" }));
       }
       const reset = view.getAllByRole("button", { name: "Leave" })[0];
       reset.focus();
@@ -578,7 +576,7 @@ describe("shell", () => {
     const { getByRole, queryByRole } = await openSample();
     horizonSubmit("ask");
     expect(queryByRole("heading", { name: "Questions for you" })).not.toBeInTheDocument();
-    await user.click(getByRole("button", { name: "Close Ask Viva" }));
+    expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
     const reviewTotal = (sampleReads.review.result.data as { actionable_count: number }).actionable_count;
     horizonSubmit("review");
     expect(getByRole("heading", { name: "Review", level: 1 })).toBeInTheDocument();

@@ -437,10 +437,9 @@ describe("vault", () => {
       horizonSubmit("desk");
 
       horizonSubmit("ask");
-      expect(getByRole("button", { name: /^Ask$/i })).toBeInTheDocument();
+      expect(queryByRole("dialog", { name: "Ask Viva" })).not.toBeInTheDocument();
       expect(document.body).not.toHaveTextContent("Recorded conversation is unavailable");
       expect(queryByText("What changed this month?")).not.toBeInTheDocument();
-      await user.click(getByRole("button", { name: /close ask viva/i }));
 
       horizonSubmit("statements");
       await waitFor(() => expect(getByRole("heading", { name: "statement" })).toBeInTheDocument());
@@ -450,6 +449,7 @@ describe("vault", () => {
       expect(queryByText("Document capture unavailable")).not.toBeInTheDocument();
 
       horizonSubmit("review");
+      await waitFor(() => expect(getByRole("button", { name: "Answer question" })).toBeInTheDocument());
       await user.click(getByRole("button", { name: "Answer question" }));
       expect(getByRole("heading", { name: "Is this your account?" })).toBeInTheDocument();
       expect(queryByRole("textbox", { name: "Your answer" })).not.toBeInTheDocument();
@@ -1031,14 +1031,10 @@ describe("guarded destination recovery focus", () => {
       } else if (scenario === "dialog" || scenario === "dialog-return") {
         await act(async () => { horizonSubmit("ask"); });
         await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-        preserved = document.activeElement;
-        expect(view.getByRole("dialog")).toContainElement(preserved as HTMLElement);
+        expect(view.queryByRole("dialog")).not.toBeInTheDocument();
+        preserved = view.getByRole("textbox", { name: "Ask about this vault" });
         if (scenario === "dialog-return") {
-          await act(async () => { fireEvent.click(view.getByRole("button", { name: "Close Ask Viva" })); });
-          await act(async () => { await vi.advanceTimersByTimeAsync(20); });
-          const target = view.getByRole("textbox", { name: "Ask about this vault" });
-          target.focus();
-          preserved = target;
+          (preserved as HTMLElement).focus();
         }
       }
       await act(async () => { finish(scenario === "failed" ? { state: "failed", reason: "read_store_unavailable" } : reviewEmptyPayload); });

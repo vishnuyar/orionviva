@@ -37,6 +37,12 @@ describe("layoutFinancialBody", () => {
     const dy = mortgage!.y - home!.y;
     expect(Math.sqrt(dx * dx + dy * dy) + mortgage!.diameter / 2).toBeLessThanOrEqual(home!.diameter / 2 + 1);
     expect(layout.membranes.map((item) => item.label).sort()).toEqual(["individual", "joint"]);
+    const withGhost: FinancialBodyData = { ...data, nodes: [...data.nodes, node({ id: "ghost", name: "Gap", parentId: "entity:individual", presence: "inferred_absent", figure: null })] };
+    const collapsed = layoutFinancialBody(withGhost, "");
+    expect(collapsed.orbs.some((orb) => orb.id === "ghost")).toBe(false);
+    expect(collapsed.orbs.some((orb) => orb.id === "unseen:cluster")).toBe(true);
+    expect(layoutFinancialBody(withGhost, "", 1104, 536, true).orbs.some((orb) => orb.id === "ghost")).toBe(true);
+    expect(layoutFinancialBody(withGhost, "", 1104, 536, true).orbs.some((orb) => orb.id === "unseen:cluster")).toBe(true);
     expect(layout.width).toBe(1104);
     const left = Math.min(...layout.membranes.map((item) => item.x));
     const right = Math.max(...layout.membranes.map((item) => item.x + item.width));

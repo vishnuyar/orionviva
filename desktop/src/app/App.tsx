@@ -14,12 +14,11 @@ import { Documents } from "../features/documents/Documents";
 import { HorizonIntake } from "../features/desk/HorizonIntake";
 import { DropOverlay } from "../features/desk/DropOverlay";
 import { FinancialBody } from "../features/desk/FinancialBody";
-import { EphemeralSurface } from "../features/desk/EphemeralSurface";
 import { ConsentCard } from "../features/desk/ConsentCard";
 import { importConsent, modelConsent, vaultConsent } from "../surface/consent";
 import { useDeskFinancialBody } from "./useDeskFinancialBody";
 import { useDeskConsent } from "./useDeskConsent";
-import { useDeskEphemeral } from "./useDeskEphemeral";
+import { useDeskViewpoint } from "./useDeskViewpoint";
 import { useHorizonVoice } from "./useHorizonVoice";
 import { Plans } from "../features/plans/Plans";
 import { Review } from "../features/review/Review";
@@ -93,7 +92,8 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
       ? { state: "ready", data: emptyDeskBody }
       : financialBody;
   const modelConnected = (session.settings.state === "ready" || session.settings.state === "partial" || session.settings.state === "needs_input") && session.settings.data.canSend;
-  const ephemeral = useDeskEphemeral({ overview: surface.overview, activity: surface.activity, conversation: surface.conversation, ask: session.askAction, readAccountLedger: control.readAccountLedger, revision: session.readRevision, modelConnected });
+  const [deskQuestion, setDeskQuestion] = useState("");
+  const viewpoint = useDeskViewpoint({ question: deskQuestion, ask: session.askAction, conversation: surface.conversation, overview: surface.overview, body: deskBody, previewReader: session.source?.documentPreviewReader });
   const [vaultDirectory, setVaultDirectory] = useState("");
   const [passphrase, setPassphrase] = useState("");
   const passphraseRef = useRef<HTMLInputElement>(null);
@@ -281,7 +281,7 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
     return () => cancelAnimationFrame(frame);
   }, [conversationOpen, session.questionAction, surface.conversation]);
 
-  function navigate(destination: Destination) { if (openingVault) return; const retryFocus = destinationRetryFocus.current; if (retryFocus && document.activeElement === retryFocus.button) retryFocus.navigationDestination = destination; if (destination === "accounts") { setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); } ephemeral.dismiss(); control.navigate(destination); if (overlay) setOverlay(null); }
+  function navigate(destination: Destination) { if (openingVault) return; const retryFocus = destinationRetryFocus.current; if (retryFocus && document.activeElement === retryFocus.button) retryFocus.navigationDestination = destination; if (destination === "accounts") { setOpenedAccount(""); setAccountOrigin(null); setReviewTransaction(null); } setDeskQuestion(""); viewpoint.closeEvidence(); control.navigate(destination); if (overlay) setOverlay(null); }
   async function retryPriorityRead() {
     const retryDestination = session.destination;
     const moveFocusOnSuccess = document.activeElement === priorityRetryRef.current;
@@ -296,7 +296,7 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
   // Leaving a vault is one action, and it takes everything with it: the
   // overlays go, the session is rebuilt from nothing, and no row from the
   // vault that was open survives into the one that is not.
-  async function leaveVault() { if (openingVault) return; if (control.hostCloseAvailable && !(await control.closeVault())) return; evidenceDialog.cancelPendingRestore(); conversationDialog.cancelPendingRestore(); ephemeral.dismiss(); consent.clear(); setConversationPlanDraft(null); setPlanActionReceipt(null); control.resetDemo(); setVaultSetup(false); setPassphrase(""); setOverlay(null); requestAnimationFrame(() => pageTitleRef.current?.focus()); }
+  async function leaveVault() { if (openingVault) return; if (control.hostCloseAvailable && !(await control.closeVault())) return; evidenceDialog.cancelPendingRestore(); conversationDialog.cancelPendingRestore(); consent.clear(); setConversationPlanDraft(null); setPlanActionReceipt(null); control.resetDemo(); setVaultSetup(false); setPassphrase(""); setOverlay(null); requestAnimationFrame(() => pageTitleRef.current?.focus()); }
   function requestLeave() { if (openingVault || control.closingVault) return; consent.ask(vaultConsent(frame ? "leave_sample" : "close"), () => { void leaveVault(); }); }
   async function openSampleVault(sampleVersion: "starter-h1-2021-v1" | "five-year-life-v1" | "body-h1-2021-v1" = "starter-h1-2021-v1") {
     if (anyVaultOpen.current || openingVault || !control.hostAvailable) return;
@@ -319,12 +319,12 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
     if (openingVault) return;
     const command = deskCommand(question);
     if (command === "close") { requestLeave(); return; }
-    if (command === "ask") { openAskViva(); return; }
+    if (command === "ask") { document.getElementById("horizon-question")?.focus(); return; }
     if (command === "documents") { navigate("documents"); return; }
     if (command) { navigate(command); return; }
     if (!control.askAvailable) return;
     const send = () => {
-      ephemeral.open({ kind: "answer", question });
+      setDeskQuestion(question);
       conversationContext.questionSubmitted(question, false);
       void control.askViva(question, false, false, "new_question");
       void control.ensureDestination("activity");
@@ -339,7 +339,7 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
     ] : [{ label: "Locked facts", value: "The current vault picture" }];
     const modelName = session.settings.state === "ready" || session.settings.state === "partial" || session.settings.state === "needs_input" ? session.settings.data.model : "";
     consent.ask(modelConsent(question, facts, modelName), send, () => {
-      ephemeral.open({ kind: "answer", question });
+      setDeskQuestion(question);
     });
   }
   function openExplainMovement(movementId: string) {
@@ -386,18 +386,12 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
     control.navigate("activity");
   }
   async function openAccountLedger(accountId: string) {
-    ephemeral.dismiss();
     await Promise.all([control.ensureDestination("review"), control.ensureDestination("activity")]);
     control.selectAccount(accountId);
     setAccountOrigin({ kind: "overview", accountId });
     setOpenedAccount(accountId);
     control.navigate("accounts");
     requestAnimationFrame(() => pageTitleRef.current?.focus());
-  }
-  function inspectEphemeral(destination: "accounts" | "activity" | "documents") {
-    const accountId = ephemeral.focus?.kind === "account" || ephemeral.focus?.kind === "coverage" ? ephemeral.focus.accountId : "";
-    if (destination === "accounts" && accountId) { void openAccountLedger(accountId); return; }
-    navigate(destination);
   }
   function declineQuestion(questionId: string, reason: DeclineReason) { void control.declineQuestion(questionId, reason); }
   function answerQuestion(questionId: string, said: string) { void control.answerQuestion(questionId, said); }
@@ -615,7 +609,7 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
         </div> : null}
         {priorityLoading && (session.destination === "overview" || session.destination === "accounts") ? null : <FeatureBoundary key={`destination-${session.requestId}-${session.destination}`} resetKey={`${session.requestId}-${session.destination}`}>
           {session.destination === "overview" && (surface.overview.state === "partial" || surface.overview.state === "needs_input") ? surface.overview.issues.map((issue) => <p className="picture-status" key={issue.code}>{issue.message}</p>) : null}
-          {session.destination === "overview" ? <FinancialBody result={deskBody} /> : null}
+          {session.destination === "overview" ? <FinancialBody result={deskBody} viewpoint={viewpoint.viewpoint} answer={deskQuestion ? viewpoint.answer : null} explaining={viewpoint.explaining} evidence={viewpoint.evidence} preview={viewpoint.preview} onDismissViewpoint={() => { setDeskQuestion(""); viewpoint.closeEvidence(); }} onOpenSource={viewpoint.openSource} onEvidencePage={viewpoint.setEvidencePage} onCloseEvidence={viewpoint.closeEvidence} /> : null}
           {session.destination === "review" && resolvedReview ? <p className="review-next-step" role="status">{reviewReceipt} {nextReviewItem ? "The next available item is marked below." : reviewData && reviewData.remainingCount === 0 && reviewData.actionableCount === 0 ? "Nothing else needs your review." : "Check the review list for remaining items."}</p> : null}
           {session.destination === "review" && <Review onOpenSourceDocument={(documentId, page) => void openEvidenceDocument({ targetDocumentId: documentId, label: "Source section needing review", relation: "attests", page: String(page ?? 1) }, false, page)} nextItemId={nextReviewItem?.id} result={reviewResult} onOpenQuestion={openReviewQuestion} onOpenTransaction={openReviewTransaction} />}
           {session.destination === "accounts" && openedAccount && (surface.overview.state === "ready" || surface.overview.state === "partial" || surface.overview.state === "needs_input") ? <AccountLedger accountId={openedAccount} loadingAccountName={surface.overview.data.accounts.find((account) => account.id === openedAccount)?.name} requestedReviewTarget={reviewTransaction?.target} backLabel={reviewTransaction ? "Back to Review" : accountOrigin?.kind === "overview" ? "Back to Overview" : undefined} read={control.readAccountLedger} activityResult={surface.activity} conversationResult={surface.conversation} correction={control.activityCorrectionAvailable ? { state: session.activityAction, onAssignClassification: async (movementIds, categoryId, subcategoryId) => await control.assignActivityClassification(movementIds, categoryId, subcategoryId) ?? null, onAddTags: async (movementIds, tagIds) => await control.addActivityTags(movementIds, tagIds) ?? null, onRemoveTags: async (movementIds, tagIds) => await control.removeActivityTags(movementIds, tagIds) ?? null } : null} onBack={reviewTransaction ? returnToReview : returnFromAccount} onOpenEvidence={openEvidenceDocument} onOpenQuestion={(questionId, movementId) => openReviewQuestion(questionId, reviewTransaction?.itemId ?? "", movementId)} onReviewTransfer={reviewMovement} onDrawerOpenChange={setAccountTransactionOverlay} drawerActive={accountTransactionOpen} renderOverlay={(content) => createPortal(content, document.body)} pageTitleRef={pageTitleRef} /> : session.destination === "accounts" ? <Accounts result={surface.overview} selectedAccount={session.selectedAccount} onOpenAccount={(accountId) => { setAccountOrigin({ kind: "accounts", accountId }); setOpenedAccount(accountId); }} showVerificationDetails={proofPreference.showVerificationDetails} onSelectAccount={control.selectAccount} onOpenEvidence={openEvidenceDocument} onOpenFigure={openFigure} onExploreSample={openSampleVault} openingSample={openingVault} /> : null}
@@ -635,8 +629,7 @@ export function App({ browserSession = false }: { browserSession?: boolean } = {
       if (nextReviewItem.target.kind === "transaction") { conversationDialog.cancelPendingRestore(); setOverlay(null); openReviewTransaction(nextReviewItem.target, nextReviewItem.id); }
       else openReviewQuestion(nextReviewItem.target.questionId, nextReviewItem.id);
     }}>Next item</button></div> : null}</ConversationDialogShell>}
-    {evidenceSelection && <EvidenceDrawer documentDetail={documentPages.detail} snapshot={surface} selection={evidenceSelection} drawerRef={evidenceDrawerRef} closeRef={evidenceCloseRef} onDismiss={evidenceDialog.dismissAndRestore} onOpenDocument={(link) => openEvidenceDocument(link, true)} renderEvidenceBadge={(grade) => <EvidenceBadge grade={grade.grade} label={grade.label} description={grade.description} />} />}
-    {ephemeral.evidence && session.destination === "overview" && !consent.open ? <EphemeralSurface evidence={ephemeral.evidence} onDismiss={() => ephemeral.dismiss()} onInspect={inspectEphemeral} onOpenSource={(link) => { ephemeral.dismiss(); void openEvidenceDocument(link); }} /> : null}
+    {evidenceSelection && session.destination !== "overview" ? <EvidenceDrawer documentDetail={documentPages.detail} snapshot={surface} selection={evidenceSelection} drawerRef={evidenceDrawerRef} closeRef={evidenceCloseRef} onDismiss={evidenceDialog.dismissAndRestore} onOpenDocument={(link) => openEvidenceDocument(link, true)} renderEvidenceBadge={(grade) => <EvidenceBadge grade={grade.grade} label={grade.label} description={grade.description} />} /> : null}
     {consent.request ? <ConsentCard request={consent.request} settlement={consent.settlement} onDecide={consent.decide} /> : null}
   </div>;
 }

@@ -117,6 +117,13 @@ function installSampleBridge(overrides: Record<string, unknown> = {}) {
       if (operation === "bridge.handshake") return { protocol: "1.0", request_id: "hand", ok: true, result: { protocol: "2.0", transport: "json-lines", revision: "sample-build" } as T };
       if (operation === "viva.surface.capabilities") return { protocol: "1.0", request_id: "caps", ok: true, result: { protocol: "2.0", capabilities: [], destinations: { overview: true, accounts: true, activity: true, documents: true, plans: true, review: true, viva: true, trust: true } } as T };
       if (operation === "viva.settings.read") return { protocol: "1.0", request_id: "set", ok: true, result: { state: "ready", locale: "en-US", currency: "USD", adapter: "", model: "", base_url: "", key_set: false, can_send: false, ...(overrides.settings as Record<string, unknown> | undefined) } as T };
+      if (operation === "viva.conversation.ask") {
+        const question = String(payload.question || "");
+        const turns = ((overrides.conversation as { turns?: Array<{ prompt?: string; answer?: unknown }> } | undefined)?.turns) ?? [];
+        const match = [...turns].reverse().find((turn) => turn.prompt === question && turn.answer);
+        if (match?.answer) return { protocol: "1.0", request_id: "ask", ok: true, result: { kind: "completed", message: "Answered from saved records.", state: match.answer } as T };
+        return { protocol: "1.0", request_id: "ask", ok: true, result: { kind: "completed", message: "Done.", state: { question, text: "The vault holds no locked figure for that question.", answered: true, status: "answered", figures: [] } } as T };
+      }
       if (operation !== "viva.surface.read") return { protocol: "1.0", request_id: "act", ok: true, result: { kind: "completed", message: "Done.", state: null, reason: null } as T };
       const surface = String(payload.surface);
       const data = surface === "overview_accounts"

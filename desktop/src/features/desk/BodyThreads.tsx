@@ -11,27 +11,32 @@ function curve(from: BodyOrbPlace, to: BodyOrbPlace): string {
   return `M ${from.x} ${from.y} Q ${mx} ${my} ${to.x} ${to.y}`;
 }
 
-export function BodyThreads({ connections, orbs, focusId, hoverId, width, height }: {
+export function BodyThreads({ connections, orbs, focusId, hoverId, width, height, litIds = [] }: {
   connections: readonly BodyConnectionView[];
   orbs: readonly BodyOrbPlace[];
   focusId: string;
   hoverId: string;
   width: number;
   height: number;
+  litIds?: readonly string[];
 }) {
   const active = focusId || hoverId;
+  const lit = new Set(litIds);
   return <svg className="body-threads" width={width} height={height} aria-hidden="true">
     {connections.map((connection) => {
       const from = orbCenter(orbs, connection.fromId);
       const to = orbCenter(orbs, connection.toId);
       if (!from || !to) return null;
-      const involved = !active || connection.fromId === active || connection.toId === active;
-      const rest = connection.type === "flow" && !active;
+      const viewpointLit = lit.size > 0 && lit.has(connection.fromId) && lit.has(connection.toId);
+      const involved = viewpointLit || !active || connection.fromId === active || connection.toId === active;
+      const rest = connection.type === "flow" && !active && !lit.size;
       if (!rest && !involved) return null;
-      if (!rest && active && !involved) return null;
+      if (!rest && active && !involved && !viewpointLit) return null;
       const visible = rest || involved;
       if (!visible) return null;
-      return <path key={connection.id} className={`body-thread body-thread-${connection.type}${rest ? " body-thread-rest" : " body-thread-focus"}`} d={curve(from, to)} />;
+      const tone = viewpointLit || (!rest && involved) ? " body-thread-focus" : " body-thread-rest";
+      const fade = lit.size > 0 && !viewpointLit ? " body-thread-recede" : "";
+      return <path key={connection.id} className={`body-thread body-thread-${connection.type}${tone}${fade}`} d={curve(from, to)} />;
     })}
   </svg>;
 }

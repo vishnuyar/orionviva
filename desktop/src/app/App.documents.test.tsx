@@ -319,7 +319,7 @@ describe("documents", () => {
       // A drawer is open, so the screen under it is inert and anything landing
       // there would be announced to nobody and painted behind the drawer.
       horizonSubmit("ask");
-      expect(getByRole("dialog", { name: "Ask Viva" })).toBeInTheDocument();
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
 
       await act(async () => { listen?.(["/dropped/first.pdf"]); });
       approveConsent();
